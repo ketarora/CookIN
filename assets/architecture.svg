@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="460" viewBox="0 0 980 460" role="img" aria-label="Cook In system architecture connecting React 19 app, Express and SQLite backend, 3-tier AI failover, and 4 Swiggy MCP servers">
+  <defs>
+    <linearGradient id="archSwiggy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FC5D4B"/>
+      <stop offset="1" stop-color="#EA4735"/>
+    </linearGradient>
+    <marker id="archArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8C7E76"/>
+    </marker>
+    <marker id="archArrowCoral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FC5D4B"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="460" rx="20" fill="#FFFCFA"/>
+  <rect x="0.5" y="0.5" width="979" height="459" rx="20" fill="none" stroke="#F1E6E0"/>
+
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="40" y="44" font-size="19" font-weight="800" fill="#2E2E2E">Architecture</text>
+    <text x="40" y="66" font-size="13" fill="#8C8C8C">Four-layer stack built around one shared MCP queue, three AI fallbacks and zero optimistic billing.</text>
+
+    <!-- COL 1: CLIENT -->
+    <rect x="40" y="90" width="186" height="278" rx="16" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="56" y="114" font-size="10" font-weight="800" fill="#7D726C" letter-spacing="1">CLIENT · :4321</text>
+    <text x="56" y="135" font-size="14" font-weight="800" fill="#2E2E2E">React 19 + Vite</text>
+
+    <rect x="56" y="152" width="154" height="54" rx="10" fill="#FFF8F4" stroke="#F3E4DC"/>
+    <text x="68" y="175" font-size="12.5" font-weight="800" fill="#2E2E2E">22 mobile screens</text>
+    <text x="68" y="193" font-size="11" fill="#7C7C7C">Cook mode · Fork · Cart</text>
+
+    <line x1="133" y1="206" x2="133" y2="220" stroke="#C5B9B1" stroke-width="1.6" marker-end="url(#archArrow)"/>
+
+    <rect x="56" y="224" width="154" height="54" rx="10" fill="#FFF8F4" stroke="#F3E4DC"/>
+    <text x="68" y="247" font-size="12.5" font-weight="800" fill="#2E2E2E">Store context</text>
+    <text x="68" y="265" font-size="11" fill="#7C7C7C">Single source of truth</text>
+
+    <line x1="133" y1="278" x2="133" y2="292" stroke="#C5B9B1" stroke-width="1.6" marker-end="url(#archArrow)"/>
+
+    <rect x="56" y="296" width="154" height="54" rx="10" fill="#FFF8F4" stroke="#F3E4DC"/>
+    <text x="68" y="319" font-size="12.5" font-weight="800" fill="#2E2E2E">api.ts client</text>
+    <text x="68" y="337" font-size="11" fill="#7C7C7C">Bearer + auto refresh</text>
+
+    <!-- Connector 1 -> 2 -->
+    <line x1="226" y1="228" x2="278" y2="228" stroke="#9B8E86" stroke-width="1.8" marker-end="url(#archArrow)"/>
+    <rect x="231" y="204" width="42" height="18" rx="9" fill="#FFF1EC"/>
+    <text x="252" y="216" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B4462F">HTTPS</text>
+
+    <!-- COL 2: SERVER -->
+    <rect x="282" y="90" width="212" height="278" rx="16" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="298" y="114" font-size="10" font-weight="800" fill="#7D726C" letter-spacing="1">API SERVER · :8787</text>
+    <text x="298" y="135" font-size="14" font-weight="800" fill="#2E2E2E">Express + TypeScript</text>
+
+    <rect x="298" y="152" width="180" height="54" rx="10" fill="#FFF8F4" stroke="#F3E4DC"/>
+    <text x="310" y="175" font-size="12.5" font-weight="800" fill="#2E2E2E">JWT + Zod routes</text>
+    <text x="310" y="193" font-size="11" fill="#7C7C7C">Refresh rotation · limits</text>
+
+    <line x1="388" y1="206" x2="388" y2="220" stroke="#C5B9B1" stroke-width="1.6" marker-end="url(#archArrow)"/>
+
+    <rect x="298" y="224" width="180" height="54" rx="10" fill="#FFF8F4" stroke="#F3E4DC"/>
+    <text x="310" y="247" font-size="12.5" font-weight="800" fill="#2E2E2E">AgentService</text>
+    <text x="310" y="265" font-size="11" fill="#7C7C7C">Verdict + live SKU gap</text>
+
+    <line x1="388" y1="278" x2="388" y2="292" stroke="#C5B9B1" stroke-width="1.6" marker-end="url(#archArrow)"/>
+
+    <rect x="298" y="296" width="180" height="54" rx="10" fill="#F4F6F8" stroke="#DCE2E8"/>
+    <text x="310" y="319" font-size="12.5" font-weight="800" fill="#1F2937">SQLite (node:sqlite)</text>
+    <text x="310" y="337" font-size="11" fill="#6B7280">users · stock · logs · orders</text>
+
+    <!-- Connectors 2 -> 3 -->
+    <line x1="494" y1="178" x2="532" y2="178" stroke="#FC5D4B" stroke-width="1.8" marker-end="url(#archArrowCoral)"/>
+    <line x1="494" y1="318" x2="532" y2="318" stroke="#FC5D4B" stroke-width="1.8" marker-end="url(#archArrowCoral)"/>
+
+    <!-- COL 3 TOP: DECISION LAYER -->
+    <rect x="536" y="90" width="212" height="178" rx="16" fill="#FFF3EE" stroke="#F8C8B9"/>
+    <text x="552" y="114" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">DECISION LAYER</text>
+    <text x="552" y="135" font-size="14" font-weight="800" fill="#2E2E2E">3-tier AI failover</text>
+
+    <rect x="552" y="148" width="180" height="32" rx="8" fill="#FFFFFF"/>
+    <text x="562" y="168" font-size="11.5" font-weight="800" fill="#2E2E2E">1. Gemini</text>
+    <text x="724" y="168" text-anchor="end" font-size="10.5" fill="#7C7C7C">2 keys · ladder</text>
+
+    <rect x="552" y="186" width="180" height="32" rx="8" fill="#FFFFFF"/>
+    <text x="562" y="206" font-size="11.5" font-weight="800" fill="#2E2E2E">2. OpenRouter</text>
+    <text x="724" y="206" text-anchor="end" font-size="10.5" fill="#7C7C7C">cross-provider</text>
+
+    <rect x="552" y="224" width="180" height="32" rx="8" fill="#E9F7C8"/>
+    <text x="562" y="244" font-size="11.5" font-weight="800" fill="#3D4A10">3. Heuristic</text>
+    <text x="724" y="244" text-anchor="end" font-size="10.5" font-weight="700" fill="#546E12">always answers</text>
+
+    <!-- COL 3 BOTTOM: PACED QUEUE -->
+    <rect x="536" y="280" width="212" height="88" rx="16" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="552" y="303" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">MCP BRIDGE</text>
+    <text x="552" y="324" font-size="13" font-weight="800" fill="#2E2E2E">1 global 450 ms queue</text>
+    <text x="552" y="343" font-size="11" fill="#7C7C7C">OAuth PKCE · AES-256-GCM</text>
+    <text x="552" y="357" font-size="11" fill="#7C7C7C">Re-reads cart total after write</text>
+
+    <!-- Connector 3 -> 4 -->
+    <line x1="748" y1="324" x2="788" y2="324" stroke="#FC5D4B" stroke-width="1.8" marker-end="url(#archArrowCoral)"/>
+    <text x="768" y="314" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B4462F">MCP</text>
+
+    <!-- COL 4: SWIGGY MCP -->
+    <rect x="792" y="90" width="148" height="278" rx="16" fill="url(#archSwiggy)"/>
+    <text x="808" y="114" font-size="10" font-weight="800" fill="#FFE6DF" letter-spacing="1">BUILDERS CLUB</text>
+    <text x="808" y="135" font-size="14.5" font-weight="800" fill="#FFFFFF">Swiggy MCP</text>
+    <text x="808" y="151" font-size="11" fill="#FFF0EC">62 runtime tools</text>
+
+    <rect x="808" y="166" width="116" height="40" rx="10" fill="#FFFFFF"/>
+    <text x="820" y="185" font-size="12" font-weight="800" fill="#2E2E2E">Instamart</text>
+    <text x="820" y="199" font-size="10.5" font-weight="700" fill="#D8402C">16 tools</text>
+
+    <rect x="808" y="214" width="116" height="40" rx="10" fill="#FFFFFF"/>
+    <text x="820" y="233" font-size="12" font-weight="800" fill="#2E2E2E">Swiggy Food</text>
+    <text x="820" y="247" font-size="10.5" font-weight="700" fill="#D8402C">20 tools</text>
+
+    <rect x="808" y="262" width="116" height="40" rx="10" fill="#FFFFFF"/>
+    <text x="820" y="281" font-size="12" font-weight="800" fill="#2E2E2E">Dineout</text>
+    <text x="820" y="295" font-size="10.5" font-weight="700" fill="#D8402C">11 tools</text>
+
+    <rect x="808" y="310" width="116" height="40" rx="10" fill="#FFFFFF"/>
+    <text x="820" y="329" font-size="12" font-weight="800" fill="#2E2E2E">Scenes</text>
+    <text x="820" y="343" font-size="10.5" font-weight="700" fill="#D8402C">15 tools</text>
+
+    <!-- Bottom guarantee strip -->
+    <rect x="40" y="386" width="900" height="52" rx="12" fill="#FFF5EF" stroke="#F3E1D8"/>
+    <text x="58" y="408" font-size="10.5" font-weight="800" fill="#B4462F" letter-spacing="1">DESIGN GUARANTEES</text>
+    <text x="58" y="426" font-size="12.5" font-weight="700" fill="#3D3835">1. One global MCP queue avoids rate-limit burn</text>
+    <text x="394" y="426" font-size="12.5" font-weight="700" fill="#3D3835">2. Three-tier AI failover survives free-tier quotas</text>
+    <text x="724" y="426" font-size="12.5" font-weight="700" fill="#3D3835">3. Every cart write re-read live</text>
+  </g>
+</svg>

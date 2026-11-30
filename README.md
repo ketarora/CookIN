@@ -67,23 +67,9 @@ The loop only closes if step 06 is real. A savings claim you cannot audit is mar
 
 ### The decision, end to end
 
-```mermaid
-flowchart TD
-    A["Pantry<br/><i>photo scan · order history · manual</i>"] --> B{"What fits<br/>the time I have?"}
-    B --> C["Gemini ranks candidates<br/>pantry coverage × effort × cost"]
-    C --> D["<b>Verdict</b><br/>cook or order · confidence · reasoning"]
-    D -->|cook| E["Price the gap<br/>live Instamart SKUs"]
-    D -->|order| F["Swiggy Food<br/>restaurants that deliver now"]
-    E --> G["Basket with the real bill<br/>confirm → Swiggy checkout"]
-    F --> H["Restaurant + dish<br/>confirm → Swiggy order"]
-    G --> I["Cook mode<br/>step by step, works offline"]
-    I --> J["Receipt<br/>₹ kept · meals · CO₂ avoided"]
-    H --> J
-
-    style D fill:#FC5D4B,color:#fff,stroke:none
-    style G fill:#CBF263,color:#3d4a10,stroke:none
-    style J fill:#CBF263,color:#3d4a10,stroke:none
-```
+<div align="center">
+  <img src="assets/decision-flow.svg" alt="The 6 pm decision flow from pantry scan through Gemini verdict to Instamart basket or Swiggy Food and monthly savings receipt" width="100%">
+</div>
 
 When Swiggy throttles or the account has no serviceable address, the verdict still ships and the prices degrade to estimates with a visible note. The decision is the product; live pricing is the upgrade.
 
@@ -91,45 +77,9 @@ When Swiggy throttles or the account has no serviceable address, the verdict sti
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Client["React 19 · Vite · mobile-web"]
-        direction TB
-        S["22 screens"] --> ST["Store<br/><i>one source of truth</i>"]
-        ST --> CL["api.ts<br/><i>typed client</i>"]
-    end
-
-    subgraph Server["Express · TypeScript · node:sqlite"]
-        direction TB
-        AUT["JWT auth<br/>refresh rotation"]
-        RT["Routes<br/><i>zod on every body</i>"]
-        AG["AgentService"]
-        AUT --> RT --> AG
-        RT --> DB[("SQLite<br/>users · stock · logs<br/>swiggy_orders")]
-    end
-
-    subgraph Intel["Decision layer"]
-        direction TB
-        AI["Gemini<br/><i>2 keys · model ladder</i>"]
-        OR["OpenRouter<br/><i>cross-provider</i>"]
-        HE["Deterministic heuristic<br/><i>always answers</i>"]
-    end
-
-    subgraph Swiggy["Swiggy MCP · OAuth 2.1 PKCE"]
-        direction TB
-        M1["Instamart · 16"]
-        M2["Food · 20"]
-        M3["Dineout · 11"]
-        M4["Scenes · 15"]
-    end
-
-    CL -->|HTTPS + bearer| RT
-    AG --> AI --> OR --> HE
-    AG -->|one global queue<br/>450 ms pacing| Swiggy
-
-    style AI fill:#FFF1EC,stroke:#FC5D4B
-    style Swiggy fill:#FC5D4B,color:#fff
-```
+<div align="center">
+  <img src="assets/architecture.svg" alt="Cook In system architecture connecting React 19 app, Express and SQLite API, 3-tier AI failover, and 4 Swiggy MCP servers" width="100%">
+</div>
 
 Three deliberate choices in there:
 
@@ -143,25 +93,9 @@ Three deliberate choices in there:
 
 Four Builders Club servers, discovered at runtime — no hardcoded tool names, no mock transport anywhere in the codebase.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as User
-    participant API as Cook In API
-    participant MCP as Swiggy MCP
-    U->>API: POST /swiggy/connect
-    API->>MCP: dynamic client registration
-    MCP-->>API: client_id
-    API-->>U: approval URL (PKCE S256 + signed state)
-    U->>MCP: approve
-    MCP-->>API: GET /swiggy/callback?code&state
-    API->>MCP: token exchange with code_verifier
-    MCP-->>API: access + refresh token
-    Note over API: sealed with AES-256-GCM<br/>never returned to the client
-    API->>MCP: tools/list
-    MCP-->>API: 62 tools across 4 servers
-    API-->>U: { connected: true, tools: 62 }
-```
+<div align="center">
+  <img src="assets/mcp-oauth.svg" alt="Swiggy MCP OAuth 2.1 PKCE handshake and runtime tool discovery sequence" width="100%">
+</div>
 
 | Server | Tools | What it unlocks |
 |---|:--:|---|
@@ -298,7 +232,7 @@ server/             Express + TypeScript API
   test/             smoke tests
 research/           pre-registered protocol, survey kit, impact model, analysis scripts
 _deck/              5-slide submission PDF, 14-slide appendix, source HTML
-assets/             README banner, impact chart, product screenshots
+assets/             README banner, architecture & flow diagrams, impact chart, product screenshots
 PRD.md · ARCHITECTURE.md · SCHEMA.md · RULES.md · MEMORY.md   the source of truth
 ```
 

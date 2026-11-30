@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="552" viewBox="0 0 980 552" role="img" aria-label="Swiggy MCP OAuth 2.1 PKCE handshake and runtime tool discovery sequence">
+  <defs>
+    <marker id="seqSolid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2E2E2E"/>
+    </marker>
+    <marker id="seqReply" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D8402C"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="552" rx="20" fill="#FFFCFA"/>
+  <rect x="0.5" y="0.5" width="979" height="551" rx="20" fill="none" stroke="#F1E6E0"/>
+
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="40" y="44" font-size="19" font-weight="800" fill="#2E2E2E">Swiggy MCP OAuth 2.1 + PKCE handshake</text>
+    <text x="40" y="66" font-size="13" fill="#8C8C8C">Dynamic client registration, sealed token storage and live tools/list discovery across all 4 servers.</text>
+
+    <!-- Actor headers (centers: 170, 490, 810) -->
+    <rect x="90" y="88" width="160" height="40" rx="12" fill="#FFFFFF" stroke="#E8DAD2"/>
+    <text x="170" y="113" text-anchor="middle" font-size="13.5" font-weight="800" fill="#2E2E2E">User</text>
+
+    <rect x="400" y="88" width="180" height="40" rx="12" fill="#2E2E2E"/>
+    <text x="490" y="113" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Cook In API</text>
+
+    <rect x="720" y="88" width="180" height="40" rx="12" fill="#FC5D4B"/>
+    <text x="810" y="113" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Swiggy MCP</text>
+
+    <!-- Lifelines -->
+    <line x1="170" y1="128" x2="170" y2="500" stroke="#DECFC7" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <line x1="490" y1="128" x2="490" y2="500" stroke="#D1C7C1" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <line x1="810" y1="128" x2="810" y2="500" stroke="#F4B6AA" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- Step 1: User -> API -->
+    <line x1="170" y1="158" x2="482" y2="158" stroke="#2E2E2E" stroke-width="1.7" marker-end="url(#seqSolid)"/>
+    <circle cx="186" cy="144" r="9" fill="#2E2E2E"/>
+    <text x="186" y="148" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">1</text>
+    <text x="202" y="148" font-size="12" font-weight="700" fill="#2E2E2E">POST /swiggy/connect</text>
+
+    <!-- Step 2: API -> MCP -->
+    <line x1="490" y1="188" x2="802" y2="188" stroke="#2E2E2E" stroke-width="1.7" marker-end="url(#seqSolid)"/>
+    <circle cx="506" cy="174" r="9" fill="#2E2E2E"/>
+    <text x="506" y="178" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">2</text>
+    <text x="522" y="178" font-size="12" font-weight="700" fill="#2E2E2E">Dynamic client registration</text>
+
+    <!-- Step 3: MCP -> API -->
+    <line x1="810" y1="218" x2="498" y2="218" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="514" cy="204" r="9" fill="#FC5D4B"/>
+    <text x="514" y="208" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">3</text>
+    <text x="530" y="208" font-size="12" font-weight="600" fill="#5C5C5C">client_id</text>
+
+    <!-- Step 4: API -> User -->
+    <line x1="490" y1="248" x2="178" y2="248" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="194" cy="234" r="9" fill="#FC5D4B"/>
+    <text x="194" y="238" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">4</text>
+    <text x="210" y="238" font-size="12" font-weight="600" fill="#5C5C5C">Approval URL (PKCE S256 + signed state)</text>
+
+    <!-- Step 5: User -> MCP -->
+    <line x1="170" y1="278" x2="802" y2="278" stroke="#2E2E2E" stroke-width="1.7" marker-end="url(#seqSolid)"/>
+    <circle cx="186" cy="264" r="9" fill="#2E2E2E"/>
+    <text x="186" y="268" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">5</text>
+    <text x="202" y="268" font-size="12" font-weight="700" fill="#2E2E2E">User approves Swiggy OTP login</text>
+
+    <!-- Step 6: MCP -> API -->
+    <line x1="810" y1="308" x2="498" y2="308" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="514" cy="294" r="9" fill="#FC5D4B"/>
+    <text x="514" y="298" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">6</text>
+    <text x="530" y="298" font-size="12" font-weight="600" fill="#5C5C5C">GET /swiggy/callback?code&amp;state</text>
+
+    <!-- Step 7: API -> MCP -->
+    <line x1="490" y1="338" x2="802" y2="338" stroke="#2E2E2E" stroke-width="1.7" marker-end="url(#seqSolid)"/>
+    <circle cx="506" cy="324" r="9" fill="#2E2E2E"/>
+    <text x="506" y="328" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">7</text>
+    <text x="522" y="328" font-size="12" font-weight="700" fill="#2E2E2E">Token exchange with code_verifier</text>
+
+    <!-- Step 8: MCP -> API -->
+    <line x1="810" y1="368" x2="498" y2="368" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="514" cy="354" r="9" fill="#FC5D4B"/>
+    <text x="514" y="358" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">8</text>
+    <text x="530" y="358" font-size="12" font-weight="600" fill="#5C5C5C">access + refresh token</text>
+
+    <!-- Security Note on Cook In API -->
+    <rect x="330" y="380" width="320" height="30" rx="8" fill="#E9F7C8" stroke="#C2E45E"/>
+    <text x="490" y="399" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3D4A10">Sealed with AES-256-GCM · never returned to client</text>
+
+    <!-- Step 9: API -> MCP -->
+    <line x1="490" y1="434" x2="802" y2="434" stroke="#2E2E2E" stroke-width="1.7" marker-end="url(#seqSolid)"/>
+    <circle cx="506" cy="420" r="9" fill="#2E2E2E"/>
+    <text x="506" y="424" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">9</text>
+    <text x="522" y="424" font-size="12" font-weight="700" fill="#2E2E2E">tools/list (Instamart · Food · Dineout · Scenes)</text>
+
+    <!-- Step 10: MCP -> API -->
+    <line x1="810" y1="464" x2="498" y2="464" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="514" cy="450" r="9" fill="#FC5D4B"/>
+    <text x="514" y="454" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">10</text>
+    <text x="530" y="454" font-size="12" font-weight="600" fill="#5C5C5C">62 tools discovered across 4 servers</text>
+
+    <!-- Step 11: API -> User -->
+    <line x1="490" y1="494" x2="178" y2="494" stroke="#D8402C" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#seqReply)"/>
+    <circle cx="194" cy="480" r="9" fill="#FC5D4B"/>
+    <text x="194" y="484" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">11</text>
+    <text x="210" y="484" font-size="12" font-weight="700" fill="#2E2E2E">{ connected: true, tools: 62 }</text>
+
+    <!-- Footer actor pills -->
+    <rect x="90" y="510" width="160" height="28" rx="9" fill="#FFFFFF" stroke="#E8DAD2"/>
+    <text x="170" y="528" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2E2E2E">User</text>
+
+    <rect x="400" y="510" width="180" height="28" rx="9" fill="#2E2E2E"/>
+    <text x="490" y="528" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">Cook In API</text>
+
+    <rect x="720" y="510" width="180" height="28" rx="9" fill="#FC5D4B"/>
+    <text x="810" y="528" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">Swiggy MCP</text>
+  </g>
+</svg>

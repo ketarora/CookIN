@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" aria-label="The 6 pm decision flow from pantry scan through Gemini verdict to Instamart basket or Swiggy Food and monthly savings receipt">
+  <defs>
+    <linearGradient id="dfCoral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FC5D4B"/>
+      <stop offset="1" stop-color="#FF7F59"/>
+    </linearGradient>
+    <linearGradient id="dfLime" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ECFAAD"/>
+      <stop offset="1" stop-color="#DBF485"/>
+    </linearGradient>
+    <marker id="dfArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#9A8E86"/>
+    </marker>
+    <marker id="dfArrowCoral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FC5D4B"/>
+    </marker>
+    <marker id="dfArrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6F8C19"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="470" rx="20" fill="#FFFCFA"/>
+  <rect x="0.5" y="0.5" width="979" height="469" rx="20" fill="none" stroke="#F1E6E0"/>
+
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="40" y="44" font-size="19" font-weight="800" fill="#2E2E2E">The 6 pm decision, end to end</text>
+    <text x="40" y="66" font-size="13" fill="#8C8C8C">Pantry coverage, time and budget produce one call — then honest execution across Swiggy or your stove.</text>
+
+    <!-- Top row: Pantry -> Constraints -> Ranker -> Verdict -->
+    <rect x="40" y="92" width="196" height="74" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="56" y="114" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">01 · PANTRY</text>
+    <text x="56" y="136" font-size="14" font-weight="800" fill="#2E2E2E">Know what is home</text>
+    <text x="56" y="154" font-size="11.5" fill="#7C7C7C">Photo scan · order history</text>
+
+    <line x1="236" y1="129" x2="262" y2="129" stroke="#C5B9B1" stroke-width="1.8" marker-end="url(#dfArrow)"/>
+
+    <rect x="266" y="92" width="196" height="74" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="282" y="114" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">02 · CONSTRAINTS</text>
+    <text x="282" y="136" font-size="14" font-weight="800" fill="#2E2E2E">Time and budget</text>
+    <text x="282" y="154" font-size="11.5" fill="#7C7C7C">15 / 35 / 60m · ₹150 to ₹350</text>
+
+    <line x1="462" y1="129" x2="488" y2="129" stroke="#C5B9B1" stroke-width="1.8" marker-end="url(#dfArrow)"/>
+
+    <rect x="492" y="92" width="200" height="74" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="508" y="114" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">03 · GEMINI RANKER</text>
+    <text x="508" y="136" font-size="14" font-weight="800" fill="#2E2E2E">Score candidates</text>
+    <text x="508" y="154" font-size="11.5" fill="#7C7C7C">Coverage × effort × price</text>
+
+    <line x1="692" y1="129" x2="718" y2="129" stroke="#C5B9B1" stroke-width="1.8" marker-end="url(#dfArrow)"/>
+
+    <rect x="722" y="92" width="218" height="74" rx="14" fill="url(#dfCoral)"/>
+    <text x="738" y="114" font-size="10" font-weight="800" fill="#FFE7E0" letter-spacing="1">04 · VERDICT</text>
+    <text x="738" y="136" font-size="15" font-weight="800" fill="#FFFFFF">Cook or order tonight</text>
+    <text x="738" y="154" font-size="11.5" fill="#FFF1ED">Confidence · clear reason</text>
+
+    <!-- Connector bus from Verdict down-left to branch labels -->
+    <path d="M 831 166 L 831 184 L 77 184 L 77 204" fill="none" stroke="#E5CFC6" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+    <path d="M 77 184 L 22 184 L 22 336 L 36 336" fill="none" stroke="#E5CFC6" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+
+    <!-- COOK BRANCH -->
+    <rect x="40" y="208" width="74" height="72" rx="12" fill="#E9F7C8" stroke="#CBE482"/>
+    <text x="77" y="240" text-anchor="middle" font-size="10" font-weight="800" fill="#546E12" letter-spacing="1">PATH A</text>
+    <text x="77" y="258" text-anchor="middle" font-size="14" font-weight="800" fill="#3D4A10">Cook</text>
+
+    <line x1="114" y1="244" x2="136" y2="244" stroke="#9DB94C" stroke-width="1.8" marker-end="url(#dfArrowGreen)"/>
+
+    <rect x="140" y="208" width="234" height="72" rx="14" fill="#F9FDF0" stroke="#D5EA9E"/>
+    <text x="156" y="232" font-size="13.5" font-weight="800" fill="#2E2E2E">Price the pantry gap</text>
+    <text x="156" y="251" font-size="11.5" fill="#6E7854">Live Instamart SKUs per missing item</text>
+    <text x="156" y="268" font-size="11" font-weight="700" fill="#5A7414">e.g. 5 owned · 2 missing → ₹35</text>
+
+    <line x1="374" y1="244" x2="396" y2="244" stroke="#9DB94C" stroke-width="1.8" marker-end="url(#dfArrowGreen)"/>
+
+    <rect x="400" y="208" width="246" height="72" rx="14" fill="#F9FDF0" stroke="#D5EA9E"/>
+    <text x="416" y="232" font-size="13.5" font-weight="800" fill="#2E2E2E">Basket with live bill</text>
+    <text x="416" y="251" font-size="11.5" fill="#6E7854">Explicit review sheet before Swiggy</text>
+    <text x="416" y="268" font-size="11" font-weight="700" fill="#5A7414">Re-reads cart · flags zone blocks</text>
+
+    <line x1="646" y1="244" x2="668" y2="244" stroke="#9DB94C" stroke-width="1.8" marker-end="url(#dfArrowGreen)"/>
+
+    <rect x="672" y="208" width="268" height="72" rx="14" fill="#F9FDF0" stroke="#D5EA9E"/>
+    <text x="688" y="232" font-size="13.5" font-weight="800" fill="#2E2E2E">Guided cook mode</text>
+    <text x="688" y="251" font-size="11.5" fill="#6E7854">Step-by-step timer · works offline</text>
+    <text x="688" y="268" font-size="11" font-weight="700" fill="#5A7414">Writes cooked row to meal_logs</text>
+
+    <!-- ORDER BRANCH -->
+    <rect x="40" y="300" width="74" height="72" rx="12" fill="#FFF1EC" stroke="#F6C8BA"/>
+    <text x="77" y="332" text-anchor="middle" font-size="10" font-weight="800" fill="#B4462F" letter-spacing="1">PATH B</text>
+    <text x="77" y="350" text-anchor="middle" font-size="14" font-weight="800" fill="#9A3620">Order</text>
+
+    <line x1="114" y1="336" x2="136" y2="336" stroke="#DF9C8B" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+
+    <rect x="140" y="300" width="234" height="72" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="156" y="324" font-size="13.5" font-weight="800" fill="#2E2E2E">Swiggy Food options</text>
+    <text x="156" y="343" font-size="11.5" fill="#7C7C7C">Live restaurants delivering tonight</text>
+    <text x="156" y="360" font-size="11" font-weight="700" fill="#B4462F">Ranked inside time + ₹ ceiling</text>
+
+    <line x1="374" y1="336" x2="396" y2="336" stroke="#DF9C8B" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+
+    <rect x="400" y="300" width="246" height="72" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="416" y="324" font-size="13.5" font-weight="800" fill="#2E2E2E">Confirm dish and total</text>
+    <text x="416" y="343" font-size="11.5" fill="#7C7C7C">Same confirmation guard · no 1-tap trap</text>
+    <text x="416" y="360" font-size="11" font-weight="700" fill="#B4462F">Handoff to Swiggy checkout</text>
+
+    <line x1="646" y1="336" x2="668" y2="336" stroke="#DF9C8B" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+
+    <rect x="672" y="300" width="268" height="72" rx="14" fill="#FFFFFF" stroke="#EDE1DA"/>
+    <text x="688" y="324" font-size="13.5" font-weight="800" fill="#2E2E2E">Track live delivery</text>
+    <text x="688" y="343" font-size="11.5" fill="#7C7C7C">Dineout / Scenes if going out instead</text>
+    <text x="688" y="360" font-size="11" font-weight="700" fill="#B4462F">Logged honestly in monthly tally</text>
+
+    <!-- Arrows into Receipt -->
+    <path d="M 940 244 L 956 244 L 956 422 L 944 422" fill="none" stroke="#9DB94C" stroke-width="1.8" marker-end="url(#dfArrowGreen)"/>
+    <line x1="806" y1="372" x2="806" y2="390" stroke="#DF9C8B" stroke-width="1.8" marker-end="url(#dfArrowCoral)"/>
+
+    <!-- RECEIPT FOOTER -->
+    <rect x="40" y="394" width="900" height="56" rx="14" fill="url(#dfLime)" stroke="#C2E45E"/>
+    <text x="60" y="418" font-size="10.5" font-weight="800" fill="#4D650E" letter-spacing="1">05 · AUDITED MONTHLY RECEIPT</text>
+    <text x="60" y="437" font-size="13.5" font-weight="800" fill="#2E3610">Every figure derived from persisted SQLite meal_logs — zero decorative counters</text>
+    <rect x="674" y="405" width="248" height="34" rx="17" fill="#FFFFFF" opacity="0.88"/>
+    <text x="798" y="427" text-anchor="middle" font-size="12" font-weight="800" fill="#44590C">₹ saved · meals · CO₂ avoided</text>
+  </g>
+</svg>
