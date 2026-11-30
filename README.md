@@ -314,7 +314,4 @@ node research/model.mjs                           # the impact table above
 
 ---
 
-<div align="center">
-  <sub>Built for <b>Swiggy Food for Thought 2.0</b> by <b>Ketan Arora</b>.<br/>
-  The verdict is the product. Everything else is priced honestly.</sub>
-</div>
+
