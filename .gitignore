@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-check/
+*.tsbuildinfo
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# local database
+server/data/
+*.db
+*.db-shm
+*.db-wal
+
+# tooling noise
+*.log
+.DS_Store
+Thumbs.db
