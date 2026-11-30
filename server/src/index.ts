@@ -1,0 +1,61 @@
+import express from 'express';
+import cors from 'cors';
+import { config, aiProvider } from './config';
+import { geminiKeyStatus, lastModelUsed } from './services/ai';
+import { db } from './db';
+import { errorMiddleware } from './lib/http';
+import authRoutes from './routes/auth';
+import stockRoutes from './routes/stock';
+import recipeRoutes from './routes/recipes';
+import planRoutes from './routes/plan';
+import logRoutes from './routes/logs';
+import agentRoutes from './routes/agent';
+import swiggyRoutes from './routes/swiggy';
+
+const app = express();
+
+/** Only the prototype origin may call this API; no wildcard in production. */
+const allowed = new Set([config.APP_ORIGIN, 'http://localhost:4321', 'http://127.0.0.1:4321']);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowed.has(origin)) return callback(null, true);
+      return callback(new Error('Origin not allowed'));
+    },
+  }),
+);
+
+// Fridge photos arrive as base64, so the body limit is deliberately generous.
+app.use(express.json({ limit: '12mb' }));
+
+/** Liveness plus a capability map the UI uses to show honest status chips. */
+app.get('/health', (_req, res) => {
+  const recipes = db.prepare('SELECT COUNT(*) AS n FROM recipes').get() as { n: number };
+  res.json({
+    ok: true,
+    service: 'cookin-api',
+    ai: aiProvider ?? 'none',
+    aiModel: lastModelUsed() || null,
+    geminiKeys: geminiKeyStatus(),
+    swiggy: 'oauth',
+    recipes: recipes.n,
+    version: '1.0.0',
+  });
+});
+
+app.use('/auth', authRoutes);
+app.use('/stock', stockRoutes);
+app.use('/recipes', recipeRoutes);
+app.use('/plan', planRoutes);
+app.use('/logs', logRoutes);
+app.use('/agent', agentRoutes);
+app.use('/swiggy', swiggyRoutes);
+
+app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
+app.use(errorMiddleware);
+
+app.listen(config.PORT, '127.0.0.1', () => {
+  console.log(`cookin-api listening on http://127.0.0.1:${config.PORT}`);
+  console.log(`  ai: ${aiProvider ?? 'none (heuristic fallback)'}`);
+  console.log('  swiggy mcp: live OAuth (each user connects their own account)');
+});
