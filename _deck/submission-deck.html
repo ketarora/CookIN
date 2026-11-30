@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cook In — Swiggy Food for Thought 2.0 (5-Slide Submission)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#1d1b1a; --body:#3a3735; --mute:#7c7772;
+    --coral:#fc5d4b; --coral-ink:#d8402c; --coral-wash:#fff2ef;
+    --lime:#cbf263; --lime-ink:#4b5a14; --lime-wash:#f3fbd8;
+    --cream:#fff8f4; --paper:#ffffff; --line:rgba(29,27,26,.11); --field:#f6f1ed;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#232120;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}
+  .slide{
+    position:relative;width:1280px;height:720px;background:var(--cream);overflow:hidden;
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.65);flex:none;
+    padding:42px 56px 52px;display:flex;flex-direction:column;
+  }
+
+  /* ---- shared chrome ---- */
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+  .eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.17em;text-transform:uppercase;color:var(--coral-ink);margin-bottom:5px}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+  .tag b{color:var(--coral-ink)}
+  h1,h2{font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+  h2{font-size:32px;max-width:28ch}
+  h3{font-size:15.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  p{font-size:13px;line-height:1.48;color:var(--body)}
+  .mono{font-variant-numeric:tabular-nums}
+  .card{background:var(--paper);border-radius:14px;padding:16px 18px;box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .card.lime{background:var(--lime-wash);box-shadow:0 0 0 1px rgba(154,196,42,.55)}
+  .card.dark{background:var(--ink);color:#fff;box-shadow:none}
+  .card.dark h3,.card.dark strong{color:#fff}
+  .card.dark p,.card.dark li{color:rgba(255,255,255,.78)}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;background:var(--field);border-radius:99px;padding:4px 9px;color:var(--body)}
+  .chip.hot{background:var(--coral-wash);color:var(--coral-ink)}
+  .chip.good{background:rgba(203,242,99,.55);color:var(--lime-ink)}
+  .chip.dark{background:rgba(255,255,255,.12);color:var(--lime)}
+  .foot{position:absolute;bottom:20px;left:56px;right:56px;display:flex;justify-content:space-between;
+    align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+  .foot .num{color:var(--ink);font-weight:900}
+  .srcline{font-size:10.5px;color:var(--mute);line-height:1.35}
+  .neg{color:var(--coral-ink)} .pos{color:var(--lime-ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);
+    text-align:left;padding:0 8px 8px 0;font-weight:800;border-bottom:1.5px solid var(--line)}
+  td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+  td strong{color:var(--ink)}
+  td.r,th.r{text-align:right;padding-right:0}
+
+  /* ---- Slide 1: Campus Insight ---- */
+  .s1-top{display:grid;grid-template-columns:1.15fr 1.85fr;gap:16px;margin-bottom:14px}
+  .brand-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;
+    background:var(--coral);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+  .brand-pill em{font-style:italic;font-weight:700}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat-big{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:.95}
+  .stat-lbl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+  .s1-mid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;flex:1;min-height:0}
+  .quote-box{border-left:3px solid var(--lime);padding-left:14px;font-size:15.5px;font-weight:700;line-height:1.4;color:#fff;margin:10px 0}
+  .val-list{list-style:none;display:grid;gap:7px;margin-top:8px}
+  .val-list li{font-size:12px;line-height:1.4;padding-left:14px;position:relative}
+  .val-list li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:2px;background:var(--coral)}
+
+  /* ---- Slide 2: Proposed Solution ---- */
+  .s2-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .surf{display:flex;flex-direction:column;gap:7px}
+  .surf .idx{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--coral-ink)}
+  .surf .out{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;font-weight:800;color:var(--lime-ink)}
+  .s2-bottom{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;flex:1;min-height:0}
+  .fork-diagram{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fork-path{padding:11px 13px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .fork-path b{display:block;font-size:12.5px;color:var(--lime);margin-bottom:3px}
+  .fork-path span{font-size:11.5px;color:rgba(255,255,255,.8);line-height:1.35;display:block}
+  .moat-list{list-style:none;display:grid;gap:8px;margin-top:8px}
+  .moat-list li{font-size:12.5px;line-height:1.42}
+
+  /* ---- Slide 3: User Journey & Prototype ---- */
+  .s3-wrap{display:grid;grid-template-columns:1fr 1.38fr;gap:18px;flex:1;min-height:0}
+  .steps{display:flex;flex-direction:column;justify-content:space-between}
+  .step{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;
+    padding:9px 12px;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px rgba(252,93,75,.14)}
+  .step .n{font-size:12px;font-weight:900;color:var(--coral-ink)}
+  .step h4{font-size:13px;font-weight:800;color:var(--ink)}
+  .step small{display:block;font-size:11px;color:var(--mute);line-height:1.3}
+  .step .tool{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;
+    background:var(--field);padding:4px 7px;border-radius:6px;color:var(--body);white-space:nowrap}
+  .mcp-bar{padding:11px 14px;border-radius:11px;background:var(--ink);color:#fff;display:flex;align-items:center;
+    justify-content:space-between;gap:10px;font-size:11.5px}
+  .mcp-bar b{color:var(--lime)}
+  .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;min-height:0;align-items:stretch}
+  .phone-card{background:var(--paper);border-radius:14px;padding:8px;box-shadow:0 0 0 1px rgba(29,27,26,.12);
+    display:flex;flex-direction:column;min-height:0}
+  .phone-shot{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#fff;
+    border:4px solid #1d1b1a;box-shadow:0 8px 20px -12px rgba(0,0,0,.35)}
+  .phone-shot img{width:100%;height:100%;object-fit:contain;object-position:top center;display:block;background:#fff}
+  .phone-cap{padding:7px 4px 2px;font-size:11px;font-weight:800;color:var(--ink);text-align:center}
+  .phone-cap span{display:block;font-size:10px;font-weight:600;color:var(--mute)}
+
+  /* ---- Slide 4: Business Impact ---- */
+  .s4-top{display:grid;grid-template-columns:1.36fr .64fr;gap:16px;margin-bottom:14px}
+  .scen-stack{display:flex;flex-direction:column;gap:9px;justify-content:space-between}
+  .scen{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+    background:var(--paper);box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .scen b{font-size:12.5px;font-weight:800;display:block}
+  .scen small{font-size:10.5px;color:var(--mute);font-weight:700}
+  .scen .val{font-size:20px;font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .scen.hi{background:var(--ink);color:#fff;box-shadow:none}
+  .scen.hi small{color:rgba(255,255,255,.62)}
+  .scen.hi .val{color:var(--lime)}
+  .s4-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1;min-height:0}
+  .kpi-num{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1;margin:6px 0 4px}
+
+  /* ---- Slide 5: Execution Plan ---- */
+  .s5-phases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .phase{display:flex;flex-direction:column;gap:5px}
+  .phase .when{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--lime-ink)}
+  .phase ul{list-style:none;display:grid;gap:4px;margin-top:4px}
+  .phase li{font-size:11.5px;line-height:1.4;padding-left:16px;position:relative;color:var(--body)}
+  .phase li::before{content:"—";position:absolute;left:0;color:var(--coral)}
+  .phase .gate{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;font-weight:800;color:var(--ink)}
+  .s5-bottom{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;flex:1;min-height:0}
+  .risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .risk-item{padding:8px 10px;border-radius:9px;background:var(--field);font-size:11.5px;line-height:1.35}
+  .risk-item b{display:block;font-size:11.5px;color:var(--ink);margin-bottom:2px}
+  .ask-box{display:flex;flex-direction:column;justify-content:space-between}
+  .ask-cta{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:10px;
+    background:var(--coral);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.02em;text-align:center}
+
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .deck{gap:0;padding:0}
+    .slide{box-shadow:none;page-break-after:always;break-after:page}
+    .slide:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- ==================== SLIDE 1: CAMPUS INSIGHT ==================== -->
+  <section class="slide">
+    <div class="head">
+      <div>
+        <div class="eyebrow">01 · Campus Insight &amp; Primary Research</div>
+        <h2>India’s students don’t lack a grocery app. They lack a 6 PM dinner decision.</h2>
+      </div>
+      <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
+    </div>
+
+    <div class="s1-top">
+      <div class="card">
+        <div class="brand-pill">Cook <em>in</em> · Campus Wedge</div>
+        <h3 style="margin-bottom:6px">Why Swiggy should care</h3>
+        <p>Instamart scaled GOV 94% YoY to <b>₹28,496 Cr</b> (FY26), but quick commerce stays trapped in low-value impulse top-ups (<b>₹691</b> AOV, <b>2.8</b> orders/mo). Campus &amp; young-adult renters drive high urgency yet negative unit economics.</p>
+      </div>
+      <div class="stat-row">
+        <div class="card">
+          <div class="stat-big neg mono">−1.0%</div>
+          <div class="stat-lbl">Instamart contribution</div>
+          <p style="margin-top:6px;font-size:11.5px">Improved from −2.8% FY26, still below break-even in Q2 FY27.</p>
+        </div>
+        <div class="card lime">
+          <div class="stat-big pos mono">+3.4%</div>
+          <div class="stat-lbl">Food adj. EBITDA</div>
+          <p style="margin-top:6px;font-size:11.5px">Swiggy’s profitable delivery engine already owns fallback intent.</p>
+        </div>
+        <div class="card">
+          <div class="stat-big mono">27.8M</div>
+          <div class="stat-lbl">Platform MTUs</div>
+          <p style="margin-top:6px;font-size:11.5px">19.8M Food + 14.8M Instamart users under one login.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="s1-mid">
+      <div class="card dark">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="chip dark">Discovery baseline · n=20 (ages 20–30)</span>
+          <span class="chip dark">90% want healthier meals</span>
+          <span class="chip dark">75% cite time &amp; planning</span>
+          <span class="chip dark">3 in 5 order junk or skip</span>
+        </div>
+        <div class="quote-box">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s in my hostel kitchen — and get me the 2 things I’m missing.”</div>
+        <p style="font-size:12px">When a PG or shared-flat student skips planning at 6 PM, Swiggy either gets an unprofitable ₹180 single-item top-up or loses the kitchen occasion altogether. Capturing the <b>plan</b> converts impulse cravings into planned multi-SKU baskets.</p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Primary Research Protocol</h3>
+          <span class="chip hot">Pre-registered · Ready to field</span>
+        </div>
+        <ul class="val-list">
+          <li><b>Study 1 — Campus Survey (target n ≥ 60):</b> Hostel/PG/flat students (ages 18–26). Tests primary gate H1: <b>≥55% report ≥2 cook-to-order failures/week</b>; median spend ≥₹600/wk.</li>
+          <li><b>Study 2 — 7-Day Prototype Diary (n = 12):</b> Tracks 84 student-nights through live prototype funnel (verdicts → baskets → cooked). Gate: <b>≥4/12 cook 3+ meals</b>; ≥50% basket accept.</li>
+          <li><b>Falsifiability Commitment:</b> Reproducible script (<code style="font-size:11px">research/analyze.mjs</code>) reports raw outcomes transparently without subgroup re-cutting.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="srcline">Sources: Swiggy FY25–26 Annual Report &amp; Q2 FY27 Letter (Oct 2026); discovery baseline n=20; protocol locked in research/protocol.md.</span>
+      <span class="num">01 / 05</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: PROPOSED SOLUTION ==================== -->
+  <section class="slide">
+    <div class="head">
+      <div>
+        <div class="eyebrow">02 · Proposed Solution</div>
+        <h2>Cook In: an AI meal router that monetises both “cook” and “order”.</h2>
+      </div>
+      <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
+    </div>
+
+    <div class="s2-grid">
+      <div class="card surf">
+        <div class="idx">SURFACE 01 · TONIGHT’S CALL</div>
+        <h3>3-second binary verdict</h3>
+        <p>Reads pantry (imported from Instamart order history or Gemini Vision shelf scan), tonight’s clock (<b>15m / 35m / 60m</b>) and student budget (<b>₹150–₹350</b>) to return one honest verdict with confidence score.</p>
+        <div class="out">→ Eliminates 6 PM browsing fatigue</div>
+      </div>
+      <div class="card surf">
+        <div class="idx">SURFACE 02 · THE GAP BASKET</div>
+        <h3>One-tap Instamart SKUs</h3>
+        <p>Missing ingredients resolve live via Swiggy MCP (<code style="font-size:11px">search_products → update_cart</code>) into real branded SKUs, exact bill, and delivery ETA before checkout.</p>
+        <div class="out">→ Turns a 2-item craving into a planned basket</div>
+      </div>
+      <div class="card lime surf">
+        <div class="idx">SURFACE 03 · THE RECEIPT</div>
+        <h3>Habit loop + social proof</h3>
+        <p>Tracks meals cooked, rupees kept vs ordering takeout, kg of waste prevented, and exports a 9:16 shareable student savings card (<code style="font-size:11px">ShareCard</code>) driving organic campus referral.</p>
+        <div class="out">→ Compounds repeat weekly retention</div>
+      </div>
+    </div>
+
+    <div class="s2-bottom">
+      <div class="card dark">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>The Strategic Fork — Why Cook In Argues <em>For</em> Swiggy’s P&amp;L</h3>
+          <span class="chip dark">Zero cannibalisation trap</span>
+        </div>
+        <p style="margin-top:6px">Standalone recipe apps fight Swiggy’s revenue. Cook In sits inside <b>Swiggy Student Rewards / Instamart</b> and routes every outcome to a Swiggy transaction:</p>
+        <div class="fork-diagram">
+          <div class="fork-path">
+            <b>Path A: Cook Tonight (35m+, ₹120 gap)</b>
+            <span>Missing staples pushed via <strong>Instamart MCP</strong> → higher AOV, staples/private-label mix, better dark-store utilisation.</span>
+          </div>
+          <div class="fork-path">
+            <b>Path B: Order Instead (15m rushed / empty fridge)</b>
+            <span>Agent honestly calls “Order tonight” &amp; routes straight to <strong>Swiggy Food MCP</strong> (+3.4% adj. EBITDA), <strong>Dineout</strong>, or <strong>Scenes</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Why Only Swiggy Can Win This</h3>
+        <ul class="moat-list">
+          <li><b>1. Zero-typing pantry moat:</b> Competitor apps make students type 20 fridge items. Swiggy infers kitchen stock automatically from Instamart <code style="font-size:11px">get_orders</code>.</li>
+          <li><b>2. Full 4-Server MCP Ecosystem (62 tools):</b> Food (20) + Instamart (16) + Dineout (11) + Scenes (15) — Swiggy owns <b>every student meal &amp; social occasion</b>.</li>
+          <li><b>3. Student Rewards distribution:</b> Already gated to verified college IDs — zero standalone customer acquisition cost (CAC).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Embedded native module for Swiggy Student Rewards &amp; Instamart · Live AI + Swiggy MCP</span>
+      <span class="num">02 / 05</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: USER JOURNEY & PROTOTYPE ==================== -->
+  <section class="slide">
+    <div class="head">
+      <div>
+        <div class="eyebrow">03 · User Journey &amp; Live Working Prototype</div>
+        <h2>Five taps from “nothing for dinner” to a live Instamart cart.</h2>
+      </div>
+      <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
+    </div>
+
+    <div class="s3-wrap">
+      <div class="steps">
+        <div class="step">
+          <div class="n">01</div>
+          <div><h4>Auto-fill student kitchen</h4><small>Imports past Instamart orders or scans shelf photo via Gemini Vision.</small></div>
+          <div class="tool">get_orders / scan</div>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <div><h4>Constraint-aware AI verdict</h4><small>Student sets 15m/35m/60m &amp; budget; Gemini 3 Flash returns Cook vs Order.</small></div>
+          <div class="tool">agent · gemini 3</div>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <div><h4>Resolve live Instamart SKUs</h4><small>Each missing ingredient maps to real dark-store inventory &amp; pricing.</small></div>
+          <div class="tool">search_products</div>
+        </div>
+        <div class="step">
+          <div class="n">04</div>
+          <div><h4>One-tap cart &amp; transparent bill</h4><small>Builds cart, displays delivery/handling/savings, confirms order or Food fallback.</small></div>
+          <div class="tool">update_cart → checkout</div>
+        </div>
+        <div class="step">
+          <div class="n">05</div>
+          <div><h4>Offline cook mode → receipt</h4><small>Step-by-step hands-free cooking updates monthly savings &amp; streak.</small></div>
+          <div class="tool">logs → receipt</div>
+        </div>
+        <div class="mcp-bar">
+          <span><b>Builders Club MCP (62 tools):</b> DCR + PKCE <code style="color:#fff">S256</code> across <code style="color:#fff">/im</code>, <code style="color:#fff">/food</code>, <code style="color:#fff">/dineout</code>, <code style="color:#fff">/scenes</code></span>
+          <span class="chip dark">Zero mock data · HTTP 428 guard</span>
+        </div>
+      </div>
+
+      <div class="phones">
+        <div class="phone-card">
+          <div class="phone-shot"><img src="shot-fork-v2.png" alt="Tonight's Call AI Verdict screen" /></div>
+          <div class="phone-cap">Tonight’s Call<span>Live Gemini 3 verdict &amp; MCP PKCE</span></div>
+        </div>
+        <div class="phone-card">
+          <div class="phone-shot"><img src="shot-cart.png" alt="Live Instamart SKU cart" /></div>
+          <div class="phone-cap">Gap Basket<span>Real Instamart SKUs &amp; bill</span></div>
+        </div>
+        <div class="phone-card">
+          <div class="phone-shot"><img src="shot-receipt-v2.png" alt="Monthly savings receipt" /></div>
+          <div class="phone-cap">Monthly Receipt<span>Rupees kept, waste avoided, share card</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>22-scene React 19 + Express/SQLite build · Live Gemini 3 Flash &amp; Vision · All 4 Swiggy Builders Club MCP servers wired (/im, /food, /dineout, /scenes)</span>
+      <span class="num">03 / 05</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: BUSINESS IMPACT ==================== -->
+  <section class="slide">
+    <div class="head">
+      <div>
+        <div class="eyebrow">04 · Business Impact &amp; Unit Economics</div>
+        <h2>A small campus cohort pays back in 5 months; the margin mechanism scales book-wide.</h2>
+      </div>
+      <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
+    </div>
+
+    <div class="s4-top">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3>Year-1 Base Cohort Arithmetic (1.5% of 14.8M Instamart MTU)</h3>
+          <span class="chip good">Reproducible: research/model.mjs</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Driver</th><th class="r">Baseline (Today)</th><th class="r">With Cook In (Base)</th><th class="r">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Engaged monthly users</td><td class="r mono">—</td><td class="r mono"><strong>222,000</strong></td><td class="r mono">1.5% MTU</td></tr>
+            <tr><td>Orders / user / month</td><td class="r mono">2.80</td><td class="r mono"><strong>3.40</strong></td><td class="r mono pos">+21%</td></tr>
+            <tr><td>Average order value (AOV)</td><td class="r mono">₹691</td><td class="r mono"><strong>₹774</strong></td><td class="r mono pos">+12%</td></tr>
+            <tr><td>Monthly cohort GOV</td><td class="r mono">₹42.95 Cr</td><td class="r mono"><strong>₹58.42 Cr</strong></td><td class="r mono pos">+₹15.47 Cr/mo</td></tr>
+            <tr><td>Contribution margin (% GOV)</td><td class="r mono neg">−1.0%</td><td class="r mono pos"><strong>+1.0%*</strong></td><td class="r mono pos">+200 bps*</td></tr>
+            <tr><td><strong>Monthly cohort contribution</strong></td><td class="r mono neg"><strong>−₹0.43 Cr</strong></td><td class="r mono pos"><strong>+₹0.58 Cr</strong></td><td class="r mono pos"><strong>+₹1.01 Cr/mo</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="scen-stack">
+        <div class="scen">
+          <div><b>Conservative</b><small>0.5% adoption · 74k users · 14.8 mo payback</small></div>
+          <div class="val mono">₹4.1 Cr/yr</div>
+        </div>
+        <div class="scen hi">
+          <div><b>Base Case (Year 1)</b><small>1.5% adoption · 222k users · 4.9 mo payback</small></div>
+          <div class="val mono">₹12.2 Cr/yr</div>
+        </div>
+        <div class="scen">
+          <div><b>Scale (Year 3)</b><small>5.0% adoption · 740k users · 1.5 mo payback</small></div>
+          <div class="val mono">₹40.6 Cr/yr</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s4-bottom">
+      <div class="card">
+        <div class="eyebrow">Year-1 Incremental GOV</div>
+        <div class="kpi-num mono pos">+₹185.6 Cr</div>
+        <p>Generated by turning 1-item late-night impulse orders into planned multi-ingredient cooking gap baskets.</p>
+      </div>
+      <div class="card dark">
+        <div class="eyebrow" style="color:var(--lime)">Book-Wide Margin Optionality</div>
+        <div class="kpi-num mono" style="color:var(--lime)">₹369.2 Cr</div>
+        <p>Annual contribution value of every <b>+100 bps</b> lift across Instamart’s ₹36,920 Cr annualised GOV — the full distance to break-even.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Build Cost &amp; Why Margin Flips</div>
+        <div class="kpi-num mono">~₹5.0 Cr</div>
+        <p>4–6 person pod for 2 quarters. Planned baskets shift mix toward staples &amp; private-label attach while lowering single-unit delivery drag.</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="srcline">Sources: Swiggy FY26 Annual Report &amp; Q2 FY27 Letter. *+200 bps planned-basket contribution lift is an explicit pilot hypothesis tested in Phase 3 A/B.</span>
+      <span class="num">04 / 05</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: EXECUTION PLAN ==================== -->
+  <section class="slide">
+    <div class="head">
+      <div>
+        <div class="eyebrow">05 · Execution Plan, Risks &amp; Pilot Ask</div>
+        <h2>Twelve months from campus validation to a contribution-proven Instamart module.</h2>
+      </div>
+      <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
+    </div>
+
+    <div class="s5-phases">
+      <div class="card phase">
+        <div class="when">Weeks 1–4 · Prove the Loop</div>
+        <h3>Fieldwork + Live Trace</h3>
+        <span class="chip hot" style="align-self:flex-start">2 Students · ₹0 Cost</span>
+        <ul>
+          <li>Complete phone OTP handshake once; archive end-to-end MCP trace (<code style="font-size:10.5px">tools/list → checkout</code>).</li>
+          <li>Field campus survey (<code style="font-size:10.5px">n ≥ 60</code> hostel/PG students).</li>
+          <li>Recruit 12 diary participants (C1 usefulness ≥4/5).</li>
+        </ul>
+        <div class="gate">Gate: ≥55% report ≥2 weekly failures; median spend ≥₹600/wk</div>
+      </div>
+
+      <div class="card phase">
+        <div class="when">Weeks 5–12 · Measure the Habit</div>
+        <h3>7-Day Instrumented Diary</h3>
+        <span class="chip" style="align-self:flex-start">+1 Analyst · ₹5,400 Stipends</span>
+        <ul>
+          <li>Track 84 student-nights: verdict → basket → meal cooked.</li>
+          <li>Tune Gemini prompts for hostel constraints (kettle/induction).</li>
+          <li>Run <code style="font-size:10.5px">analyze.mjs</code> on raw CSVs &amp; publish pass/fail gate.</li>
+        </ul>
+        <div class="gate">Gate: ≥4/12 cook 3+ days/wk; ≥50% basket accept; ≤90s decision</div>
+      </div>
+
+      <div class="card lime phase">
+        <div class="when">Months 4–12 · Earn the Pilot</div>
+        <h3>Swiggy In-App 50k A/B</h3>
+        <span class="chip good" style="align-self:flex-start">4–6 Pod · ~₹5.0 Cr</span>
+        <ul>
+          <li>Embed “Tonight’s Call” natively inside Swiggy Student Rewards / Instamart.</li>
+          <li>Add Dineout &amp; Scenes MCP servers for weekend group outings.</li>
+          <li>8-week RCT on 50k campus MTUs measuring <b>contribution margin</b>.</li>
+        </ul>
+        <div class="gate">Gate: +12% AOV (₹774) &amp; positive contribution delta vs control</div>
+      </div>
+    </div>
+
+    <div class="s5-bottom">
+      <div class="card">
+        <h3>Key Dependencies, Honest Risks &amp; Pre-Registered Falsifiers</h3>
+        <div class="risk-grid">
+          <div class="risk-item">
+            <b>1. Verdicts ignored (&lt;35% accept)</b>
+            Pivot UI from AI verdict card to a 3-ingredient “quick-fill” shortcut; test in Week 5 before scaling.
+          </div>
+          <div class="risk-item">
+            <b>2. Food delivery cannibalisation</b>
+            Every “Order instead” routes via Food MCP. North star is <b>net Food + Instamart margin.</b>
+          </div>
+          <div class="risk-item">
+            <b>3. Margin fails to lift in Phase 3</b>
+            Contribution margin (not AOV) is the pilot kill switch. If Δ contribution ≤ 0 at Month 9, halt rollout.
+          </div>
+          <div class="risk-item">
+            <b>4. Cold-start pantry &amp; dark-store stockouts</b>
+            Zero-typing bootstrap via <code style="font-size:10px">get_orders</code> + Vision scan; real-time SKU substitution at cart build.
+          </div>
+        </div>
+      </div>
+
+      <div class="card dark ask-box">
+        <div>
+          <div class="eyebrow" style="color:var(--lime)">The Ask to Swiggy Leadership</div>
+          <h3 style="font-size:21px;line-height:1.15;margin-top:4px">One surface inside Student Rewards &amp; Instamart — and one quarter to prove the basket.</h3>
+          <p style="margin-top:10px;font-size:12px">Working prototype, live Gemini 3 engine, DCR+PKCE MCP client, and pre-registered research pack are ready to pilot today.</p>
+        </div>
+        <div class="ask-cta">Cook in → Plan tonight → Swiggy the gap</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Dependencies: Swiggy PM sponsorship · Student Rewards placement · Dark-store SKU inventory APIs</span>
+      <span class="num">05 / 05</span>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

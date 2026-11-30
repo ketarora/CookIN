@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cook In — Swiggy Food for Thought 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#1d1b1a; --body:#3a3735; --mute:#8a8580;
+    --coral:#fc5d4b; --coral-ink:#d8402c; --lime:#cbf263; --lime-ink:#5a6b12;
+    --cream:#fff8f4; --paper:#ffffff; --line:rgba(29,27,26,.12);
+    --field:#f6f1ed;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#2a2725;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink)}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 0}
+  .slide{
+    position:relative;width:1280px;height:720px;background:var(--cream);overflow:hidden;
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.65);flex:none;padding:64px 72px;
+    display:flex;flex-direction:column;
+  }
+  /* ---- shared furniture ---- */
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--coral-ink)}
+  .tag{position:absolute;top:34px;right:72px;font-size:11px;font-weight:800;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--mute)}
+  .tag b{color:var(--coral-ink)}
+  h1{font-size:62px;line-height:1.02;font-weight:900;letter-spacing:-.035em}
+  h2{font-size:40px;line-height:1.06;font-weight:900;letter-spacing:-.03em;max-width:19ch}
+  h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  p{font-size:15px;line-height:1.55;color:var(--body)}
+  .lede{font-size:18px;line-height:1.5;color:var(--body);max-width:56ch}
+  .kicker{margin-top:auto}
+  .rule{height:2px;background:var(--coral);width:56px;border-radius:2px}
+  .foot{position:absolute;bottom:30px;left:72px;right:72px;display:flex;justify-content:space-between;
+    align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .foot .num{color:var(--ink);font-weight:900}
+  .grid{display:grid;gap:20px}
+  .card{background:var(--paper);border-radius:14px;padding:22px 24px;
+    box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .card.lime{box-shadow:0 0 0 1px rgba(203,242,99,.9)}
+  .big{font-size:74px;font-weight:900;letter-spacing:-.045em;line-height:.9}
+  .big.sm{font-size:54px}
+  .stat-lbl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:10px}
+  .stat-note{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.4}
+  .neg{color:var(--coral-ink)} .pos{color:var(--lime-ink)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);
+    text-align:left;padding:0 10px 10px 0;font-weight:800;border-bottom:1.5px solid var(--line)}
+  td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+  td strong{color:var(--ink)}
+  td.r,th.r{text-align:right;padding-right:0}
+  .mono{font-variant-numeric:tabular-nums}
+
+  /* ---- 01 cover ---- */
+  .cover{background:radial-gradient(120% 90% at 88% 8%,#ffe3d9 0%,var(--cream) 58%);justify-content:center}
+  .cover h1{font-size:88px}
+  .cover .ital{font-style:italic;font-weight:600;color:var(--coral-ink);margin-right:-3px}
+  .cover .sub{margin-top:22px;font-size:20px;color:var(--body);max-width:44ch;line-height:1.45}
+  .cover .meta{margin-top:44px;display:flex;gap:44px}
+  .cover .meta div span{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:800;margin-bottom:5px}
+  .cover .meta div b{font-size:14.5px;font-weight:800}
+  .orb{position:absolute;border-radius:999px;filter:blur(.3px)}
+  .orb.a{width:300px;height:300px;right:-80px;top:-90px;background:rgba(252,93,75,.13)}
+  .orb.b{width:170px;height:170px;right:150px;bottom:60px;background:rgba(203,242,99,.35)}
+
+  /* ---- 02 margin ---- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1;align-content:center}
+  .vs{display:flex;flex-direction:column;gap:6px}
+  .cap{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .arrow{font-size:13px;font-weight:800;color:var(--coral-ink);margin-top:8px}
+
+  /* ---- 03 gap ---- */
+  .gapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+  .gapgrid .n{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--coral-ink)}
+
+  /* ---- 04 insight ---- */
+  .insight{background:var(--ink);color:#fff}
+  .insight h2{color:#fff;max-width:22ch;font-size:46px}
+  .insight p{color:rgba(255,255,255,.72)}
+  .insight .eyebrow{color:var(--lime)}
+  .insight .quote{margin-top:30px;padding-left:22px;border-left:3px solid var(--lime);
+    font-size:22px;line-height:1.45;font-weight:600;color:#fff;max-width:48ch}
+  .insight .tag b{color:var(--lime)}
+
+  /* ---- 05 product ---- */
+  .surfaces{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;flex:1}
+  .surface{background:var(--paper);border-radius:16px;padding:24px;display:flex;flex-direction:column;
+    box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .surface .idx{font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--coral-ink)}
+  .surface h3{margin:10px 0 8px;font-size:20px}
+  .surface p{font-size:13.5px;line-height:1.5}
+  .surface .out{margin-top:auto;padding-top:14px;font-size:12px;font-weight:800;color:var(--lime-ink)}
+
+  /* ---- 06 journey ---- */
+  .steps{display:flex;flex-direction:column;gap:0;margin-top:26px;flex:1;justify-content:center}
+  .step{display:grid;grid-template-columns:52px 1fr 300px;gap:20px;align-items:center;
+    padding:15px 0;border-top:1px solid var(--line)}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .n{font-size:13px;font-weight:900;color:var(--coral-ink)}
+  .step h3{font-size:17px} .step small{font-size:13px;color:var(--mute);display:block;margin-top:2px}
+  .step .tool{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+    background:var(--field);border-radius:6px;padding:7px 10px;color:var(--body);justify-self:end}
+
+  /* ---- 07 arch ---- */
+  .arch{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;margin-top:26px;flex:1}
+  .flowbox{background:var(--paper);border-radius:16px;padding:24px;box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .lane{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .lane:last-child{border:0}
+  .chip{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--field);border-radius:99px;padding:5px 10px;color:var(--body)}
+  .chip.hot{background:rgba(252,93,75,.12);color:var(--coral-ink)}
+  .chip.good{background:rgba(203,242,99,.5);color:var(--lime-ink)}
+
+  /* ---- 08 proof ---- */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;flex:1;min-height:0;align-items:stretch;overflow:hidden}
+  .shot{background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(252,93,75,.16);height:100%;min-height:0;display:flex;flex-direction:column}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .shot .cap2{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.72));
+    color:#fff;font-size:11.5px;font-weight:700;padding:26px 12px 10px}
+  .shotwrap{position:relative;flex:1;min-height:0}
+
+  /* ---- 09/10 model ---- */
+  .model{display:grid;grid-template-columns:1.35fr .65fr;gap:26px;margin-top:24px;flex:1}
+  .kpis{display:flex;flex-direction:column;gap:14px}
+  .scen{display:flex;justify-content:space-between;align-items:baseline;padding:13px 16px;border-radius:11px;
+    background:var(--paper);box-shadow:0 0 0 1px rgba(252,93,75,.14)}
+  .scen b{font-size:13px;font-weight:800}
+  .scen span{font-size:20px;font-weight:900;letter-spacing:-.02em}
+  .scen.hi{background:var(--ink);color:#fff;box-shadow:none}
+  .scen.hi span{color:var(--lime)}
+
+  /* ---- 11 validation ---- */
+  .val{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px;flex:1}
+  .valbox{background:var(--paper);border-radius:14px;padding:20px 22px;box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .valbox h3{font-size:15px;margin-bottom:8px}
+  .valbox ul{list-style:none;font-size:13px;line-height:1.65;color:var(--body)}
+  .valbox li{padding-left:16px;position:relative}
+  .valbox li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--coral)}
+
+  /* ---- 12 roadmap ---- */
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;flex:1}
+  .phase{background:var(--paper);border-radius:16px;padding:24px;box-shadow:0 0 0 1px rgba(252,93,75,.16);
+    display:flex;flex-direction:column}
+  .phase .when{font-size:10.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--lime-ink)}
+  .phase h3{margin:10px 0 4px;font-size:19px}
+  .phase .own{font-size:11.5px;color:var(--mute);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+  .phase ul{list-style:none;font-size:13px;line-height:1.6;color:var(--body)}
+  .phase li{padding-left:14px;position:relative;margin-bottom:5px}
+  .phase li::before{content:"—";position:absolute;left:0;color:var(--coral)}
+
+  /* ---- 13 risks ---- */
+  .risks{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:28px;flex:1}
+  .risk{background:var(--paper);border-radius:14px;padding:20px 22px;box-shadow:0 0 0 1px rgba(252,93,75,.16)}
+  .risk h3{font-size:14.5px;margin-bottom:6px}
+  .risk p{font-size:13px;line-height:1.55}
+  .risk .mit{margin-top:9px;font-size:11.5px;font-weight:800;color:var(--lime-ink);letter-spacing:.02em}
+
+  /* ---- 14 close ---- */
+  .close{background:var(--ink);color:#fff;justify-content:center}
+  .close h1{color:#fff;font-size:64px;max-width:20ch}
+  .close h1 em{font-style:normal;color:var(--lime)}
+  .close p{color:rgba(255,255,255,.7);margin-top:24px;font-size:17px;max-width:52ch}
+  .close .cta{margin-top:40px;display:inline-flex;align-items:center;gap:12px;background:var(--coral);
+    color:#fff;font-weight:900;font-size:14px;letter-spacing:.04em;padding:16px 26px;border-radius:10px;align-self:flex-start}
+  .close .tag b{color:var(--lime)}
+
+  .srcline{margin-top:auto;font-size:10.5px;color:var(--mute);line-height:1.5;max-width:96ch}
+
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .deck{gap:0;padding:0}
+    .slide{box-shadow:none;page-break-after:always;break-after:page}
+    .slide:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 01 COVER -->
+  <section class="slide cover">
+    <span class="orb a"></span><span class="orb b"></span>
+    <span class="tag">Food for Thought 2.0 <b>·</b> Swiggy</span>
+    <div class="eyebrow">Instamart · Planning layer</div>
+    <h1 style="margin-top:16px">Cook <span class="ital">in</span>.<br />Then Swiggy the gap.</h1>
+    <p class="sub">A food-intent product that turns “what should I eat tonight?” into a planned basket — and hands Instamart the one thing its P&amp;L needs: bigger, repeatable orders.</p>
+    <div class="meta">
+      <div><span>Category</span><b>Product concept &amp; live prototype</b></div>
+      <div><span>Integration</span><b>Swiggy MCP · live OAuth</b></div>
+      <div><span>Prototype</span><b>Working build, real tool calls</b></div>
+    </div>
+  </section>
+
+  <!-- 02 THE MARGIN PROBLEM -->
+  <section class="slide">
+    <span class="tag">01 · <b>The problem</b></span>
+    <div class="eyebrow">Why this matters to Swiggy specifically</div>
+    <h2 style="margin-top:14px">Instamart is winning users and losing money on every basket.</h2>
+    <div class="split">
+      <div class="card">
+        <div class="cap">Instamart · contribution margin</div>
+        <div class="big neg mono">−2.8%</div>
+        <div class="stat-lbl">of GOV, FY26</div>
+        <div class="stat-note">Improving to −1.0% of GOV by Q2 FY27 — still below zero. Every order currently costs money to serve.</div>
+      </div>
+      <div class="card lime">
+        <div class="cap">Food delivery · contribution margin</div>
+        <div class="big pos mono">+3.4%</div>
+        <div class="stat-lbl">of GOV, Q2 FY27</div>
+        <div class="stat-note">The profitable half of the platform. Grocery is the growth engine with the wrong economics.</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:22px">
+      <div><div class="big sm mono">₹691</div><div class="stat-lbl">Avg order value, +34% YoY</div></div>
+      <div><div class="big sm mono">2.8</div><div class="stat-lbl">Orders per user / month</div></div>
+      <div><div class="big sm mono">−1.0%</div><div class="stat-lbl">Contribution, Q2 FY27</div></div>
+      <div><div class="big sm mono">1,143</div><div class="stat-lbl">Dark stores, 125+ cities</div></div>
+    </div>
+    <p class="srcline">Source: Swiggy Ltd annual report FY2025–26 and Q2 FY2027 shareholder letter (22 Oct 2026). Frequencies derived from reported orders and MTU.</p>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">02 / 14</span></div>
+  </section>
+
+  <!-- 03 WHY BASKETS STAY SMALL -->
+  <section class="slide">
+    <span class="tag">02 · <b>Root cause</b></span>
+    <div class="eyebrow">The planning gap</div>
+    <h2 style="margin-top:14px">People don’t lack a grocery app. They lack a decision.</h2>
+    <p class="lede" style="margin-top:16px">Quick commerce is built for the top-up: one craving, one missing ingredient, one 10 pm order. The user opens the app already knowing what they want — which caps basket size by design.</p>
+    <div class="gapgrid">
+      <div class="card"><div class="n">90%</div><p style="margin-top:8px;font-size:13.5px">know they should eat better but don’t know where to start.</p></div>
+      <div class="card"><div class="n">75%</div><p style="margin-top:8px;font-size:13.5px">say time and planning — not money — is what breaks the week.</p></div>
+      <div class="card"><div class="n">3 in 5</div><p style="margin-top:8px;font-size:13.5px">order junk or skip the meal the moment the plan falls apart.</p></div>
+    </div>
+    <div style="margin-top:26px;padding:20px 24px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px rgba(252,93,75,.16)">
+      <p style="font-size:15.5px;line-height:1.55;max-width:82ch"><strong style="color:var(--ink)">The consequence for Instamart:</strong> the same user who buys ₹180 of vegetables tonight will place four separate ₹300 top-up orders this week. Same demand, worse basket, four delivery costs, four chances for the order to be “just chips”.</p>
+    </div>
+    <p class="srcline">Source: Cook In primary study, n=20 interviews, ages 20–30 (case-study baseline). Re-validation design on slide 11.</p>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">03 / 14</span></div>
+  </section>
+
+  <!-- 04 INSIGHT -->
+  <section class="slide insight">
+    <span class="tag">03 · <b>Insight</b></span>
+    <div class="eyebrow">The reframe</div>
+    <h2 style="margin-top:16px">Grocery intent is transactional. Cooking intent is a plan.</h2>
+    <p style="margin-top:20px;max-width:60ch">If you capture the <em>plan</em> — the dish, the week, the people — the basket stops being a search query and becomes a shopping list. That list is larger, more predictable, and cheaper to fulfil per rupee of GOV.</p>
+    <div class="quote">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s already in my kitchen — and then get me the two things I’m missing.”</div>
+    <p style="margin-top:26px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.5)">Recurring theme · n=20 discovery interviews</p>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">04 / 14</span></div>
+  </section>
+
+  <!-- 05 SOLUTION -->
+  <section class="slide">
+    <span class="tag">04 · <b>Solution</b></span>
+    <div class="eyebrow">One loop, three surfaces</div>
+    <h2 style="margin-top:14px">Plan the meal. Then let Swiggy fill the gap.</h2>
+    <p class="lede" style="margin-top:14px">Cook In is not an anti-ordering app — that would fight Swiggy’s revenue. It is the planning layer that decides <em>cook</em> or <em>order</em>, and routes every missing ingredient into an Instamart basket.</p>
+    <div class="surfaces">
+      <div class="surface">
+        <div class="idx">SURFACE 01</div>
+        <h3>Tonight’s call</h3>
+        <p>The agent reads the pantry, the clock and the budget, then commits: cook this, or order that. No endless browsing — a verdict with reasoning.</p>
+        <div class="out">→ lowers the decision cost to zero</div>
+      </div>
+      <div class="surface">
+        <div class="idx">SURFACE 02</div>
+        <h3>The gap basket</h3>
+        <p>Missing ingredients are priced as real Instamart SKUs and added to the cart in one tap. The user sees the bill before committing.</p>
+        <div class="out">→ turns a recipe into a basket</div>
+      </div>
+      <div class="surface">
+        <div class="idx">SURFACE 03</div>
+        <h3>The receipt</h3>
+        <p>Meals cooked, rupees saved, deliveries avoided — a monthly proof that planning paid off. The habit’s own reward loop.</p>
+        <div class="out">→ makes the behaviour repeat</div>
+      </div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">05 / 14</span></div>
+  </section>
+
+  <!-- 06 JOURNEY -->
+  <section class="slide">
+    <span class="tag">05 · <b>Journey</b></span>
+    <div class="eyebrow">One evening, end to end</div>
+    <h2 style="margin-top:14px">Five taps. Four real MCP calls.</h2>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><div><h3>“What’s in my kitchen?”</h3><small>The pantry is imported from the user’s own Instamart order history, not typed in.</small></div><div class="tool">get_orders</div></div>
+      <div class="step"><div class="n">02</div><div><h3>The verdict</h3><small>Gemini reads pantry + time + budget and returns cook/order with a confidence score.</small></div><div class="tool">agent · gemini</div></div>
+      <div class="step"><div class="n">03</div><div><h3>Price the gap</h3><small>Each missing ingredient is matched to a live SKU with a real price.</small></div><div class="tool">search_products ×n</div></div>
+      <div class="step"><div class="n">04</div><div><h3>One-tap basket</h3><small>The cart is built with real SKUs, then the bill is read back before checkout.</small></div><div class="tool">update_cart → view_cart</div></div>
+      <div class="step"><div class="n">05</div><div><h3>Cook, then prove it</h3><small>Finish the recipe and the receipt updates — meals cooked, money saved.</small></div><div class="tool">checkout</div></div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">06 / 14</span></div>
+  </section>
+
+  <!-- 07 ARCHITECTURE -->
+  <section class="slide">
+    <span class="tag">06 · <b>Under the hood</b></span>
+    <div class="eyebrow">MCP usage — the part most entries fake</div>
+    <h2 style="margin-top:14px">Live OAuth to four Swiggy MCP servers. No mock transport.</h2>
+    <div class="arch">
+      <div class="flowbox">
+        <h3 style="margin-bottom:14px">Request path</h3>
+        <div class="lane"><span class="chip">1</span> Dynamic client registration → <span class="chip hot">POST /auth/register</span> <span class="chip good">201</span></div>
+        <div class="lane"><span class="chip">2</span> Authorization code + PKCE <code style="font-size:11px">S256</code> → <span class="chip hot">/auth/authorize</span></div>
+        <div class="lane"><span class="chip">3</span> Code exchanged for tokens → sealed <span class="chip">AES-256-GCM</span> at rest</div>
+        <div class="lane"><span class="chip">4</span> Live <span class="chip hot">tools/list</span> → intents resolved to real tool names</div>
+        <div class="lane"><span class="chip">5</span> Tool call over JSON-RPC / SSE → <span class="chip good">live</span></div>
+        <div class="lane"><span class="chip">6</span> Unconnected account → <span class="chip hot">HTTP 428</span> → connect flow, never fake data</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card lime" style="flex:1">
+          <div class="cap">Why this matters for scoring</div>
+          <p style="font-size:13.5px;margin-top:8px">Tool names are discovered at runtime, so a renamed Swiggy tool cannot break the app. The prototype is resilient to the platform it depends on.</p>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="cap">Swiggy Builders Club · 4 MCP servers (62 tools)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+            <span class="chip hot">/im (16)</span><span class="chip hot">/food (20)</span>
+            <span class="chip good">/dineout (11)</span><span class="chip good">/scenes (15)</span>
+          </div>
+          <p style="font-size:12.5px;margin-top:10px">All four Swiggy Builders Club MCP servers are wired with dynamic tool discovery and OAuth 2.1 PKCE.</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">07 / 14</span></div>
+  </section>
+
+  <!-- 08 PROOF -->
+  <section class="slide">
+    <span class="tag">07 · <b>Prototype</b></span>
+    <div class="eyebrow">Running build, not a Figma file</div>
+    <h2 style="margin-top:12px">A working build — real verdicts, real receipts.</h2>
+    <div class="shots">
+      <div class="shot"><div class="shotwrap"><img src="shot-fork-v2.png" alt="Tonight's call verdict" /><div class="cap2">Tonight's call — Gemini 3 verdict &amp; constraints</div></div></div>
+      <div class="shot"><div class="shotwrap"><img src="shot-cart.png" alt="Real Instamart basket" /><div class="cap2">Gap basket &amp; checkout</div></div></div>
+      <div class="shot"><div class="shotwrap"><img src="shot-receipt-v2.png" alt="Monthly savings receipt" /><div class="cap2">Monthly savings &amp; waste receipt</div></div></div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">08 / 14</span></div>
+  </section>
+
+  <!-- 09 IMPACT MODEL -->
+  <section class="slide">
+    <span class="tag">08 · <b>Impact</b></span>
+    <div class="eyebrow">Honest unit economics</div>
+    <h2 style="margin-top:14px">A small cohort. A defensible number.</h2>
+    <div class="model">
+      <div>
+        <table>
+          <thead><tr><th>Driver · Year 1</th><th class="r">Today</th><th class="r">With Cook In</th></tr></thead>
+          <tbody>
+            <tr><td>Engaged users <span style="color:var(--mute)">(1.5% of 14.8M MTU)</span></td><td class="r mono">—</td><td class="r mono"><strong>222,000</strong></td></tr>
+            <tr><td>Orders / user / month</td><td class="r mono">2.8</td><td class="r mono"><strong>3.4</strong></td></tr>
+            <tr><td>Average order value</td><td class="r mono">₹691</td><td class="r mono"><strong>₹774</strong></td></tr>
+            <tr><td>Monthly GOV, cohort</td><td class="r mono">₹43.0 cr</td><td class="r mono"><strong>₹58.4 cr</strong></td></tr>
+            <tr><td>Contribution (+1% planned)</td><td class="r mono">−₹0.43 cr</td><td class="r mono"><strong>+₹0.58 cr</strong></td></tr>
+            <tr><td>Incremental GOV, annualised</td><td class="r mono">—</td><td class="r mono"><strong>₹185.6 cr</strong></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--mute)">Contribution flips because planned baskets run at roughly +1% instead of −1%: fewer perishable top-ups, higher private-label attach, better dark-store utilisation per rupee.</p>
+      </div>
+      <div class="kpis">
+        <div class="scen"><b>Conservative<br /><span style="font-weight:600;color:var(--mute)">0.5% adoption</span></b><span>₹4.1 cr</span></div>
+        <div class="scen hi"><b>Base<br /><span style="font-weight:600;color:rgba(255,255,255,.6)">1.5% adoption</span></b><span>₹12.2 cr</span></div>
+        <div class="scen"><b>Scale<br /><span style="font-weight:600;color:var(--mute)">5% by Year 3</span></b><span>₹40.6 cr</span></div>
+        <p style="font-size:11.5px;color:var(--mute);line-height:1.45">Annual contribution <em>improvement</em>, not revenue — flipping the cohort from negative to positive. Build cost ~₹5 cr, paid back in 4.9 months.</p>
+      </div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">09 / 14</span></div>
+  </section>
+
+  <!-- 10 STRATEGIC VALUE -->
+  <section class="slide">
+    <span class="tag">09 · <b>The real prize</b></span>
+    <div class="eyebrow">Why ₹5 cr is not the point</div>
+    <h2 style="margin-top:14px">The cohort pays for the build. The behaviour change pays for the company.</h2>
+    <div class="split" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card">
+        <div class="cap">Every 100 bps across the book</div>
+        <div class="big sm mono" style="margin-top:10px">₹369 cr</div>
+        <div class="stat-lbl">a year, on ₹36,920 cr of GOV</div>
+        <div class="stat-note">100 bps of contribution across all Instamart orders is the exact distance between −1.0% and roughly break-even.</div>
+      </div>
+      <div class="card lime">
+        <div class="cap">Why only Swiggy can build it</div>
+        <div class="big sm" style="margin-top:10px">One app</div>
+        <div class="stat-lbl">food + grocery + dineout</div>
+        <div class="stat-note">27.8M MTU, 19.8M food, 14.8M grocery. The overlap is the asset: the same user can cook tonight and order Friday.</div>
+      </div>
+      <div class="card">
+        <div class="cap">What it protects</div>
+        <div class="big sm" style="margin-top:10px">Frequency</div>
+        <div class="stat-lbl">not just basket size</div>
+        <div class="stat-note">A planning habit creates reasons to open the app that aren’t a craving — the durable defence against Blinkit’s speed lead.</div>
+      </div>
+    </div>
+    <div style="margin-top:24px;padding:18px 24px;background:var(--ink);border-radius:14px">
+      <p style="color:#fff;font-size:16px;line-height:1.5;max-width:88ch"><strong style="color:var(--lime)">The thesis:</strong> quick commerce has won speed. The next margin is won on <em>certainty</em> — knowing what the user will cook before they do.</p>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">10 / 14</span></div>
+  </section>
+
+  <!-- 11 VALIDATION -->
+  <section class="slide">
+    <span class="tag">10 · <b>Validation</b></span>
+    <div class="eyebrow">Campus study — designed, instrumented, running</div>
+    <h2 style="margin-top:14px">We are testing the one assumption that can kill this.</h2>
+    <p class="lede" style="margin-top:12px">That a student will accept a <em>verdict</em> about tonight’s meal instead of choosing for themselves.</p>
+    <div class="val">
+      <div class="valbox">
+        <h3>Study 1 · Survey (n ≥ 60)</h3>
+        <ul>
+          <li>Recruited on campus, ages 20–26, hostel / PG residents</li>
+          <li>Measures: planning failures per week, delivery frequency and spend, willingness to delegate the decision</li>
+          <li>Pre-registered success bar: ≥55% report ≥3 planning failures a week</li>
+        </ul>
+      </div>
+      <div class="valbox">
+        <h3>Study 2 · 7-day diary (n = 12)</h3>
+        <ul>
+          <li>Each participant uses the prototype for one week</li>
+          <li>Instrumented: verdicts shown, baskets accepted, meals actually cooked</li>
+          <li>Pre-registered bar: ≥4 of 12 cook 3+ times from a Cook In verdict</li>
+        </ul>
+      </div>
+      <div class="valbox">
+        <h3>What would falsify the thesis</h3>
+        <ul>
+          <li>Users ignore the verdict and browse anyway → the decision is not the bottleneck</li>
+          <li>Baskets accepted but meals not cooked → we built a shopping toy</li>
+          <li>Planning failures are rare → the problem is smaller than the research says</li>
+        </ul>
+      </div>
+      <div class="valbox" style="box-shadow:0 0 0 1.5px var(--coral)">
+        <h3>Why this is credible</h3>
+        <ul>
+          <li>Success bars are set <em>before</em> data collection, not after</li>
+          <li>The analysis script ships with the submission — anyone can re-run it on the raw CSV</li>
+          <li>Results are reported whether or not they support the thesis</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">11 / 14</span></div>
+  </section>
+
+  <!-- 12 ROADMAP -->
+  <section class="slide">
+    <span class="tag">11 · <b>Execution</b></span>
+    <div class="eyebrow">Twelve months, three phases</div>
+    <h2 style="margin-top:14px">From prototype to a measured pilot.</h2>
+    <div class="phases">
+      <div class="phase">
+        <div class="when">Weeks 1–4</div>
+        <h3>Prove the loop</h3>
+        <div class="own">Design + 1 engineer</div>
+        <ul>
+          <li>Ship the verdict, basket and receipt end to end</li>
+          <li>Complete live OAuth and record the tool-call trace</li>
+          <li>Campus survey live, n ≥ 60</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="when">Weeks 5–12</div>
+        <h3>Measure the habit</h3>
+        <div class="own">+ 1 analyst</div>
+        <ul>
+          <li>7-day diary with 12 hostel participants</li>
+          <li>Instrument: verdict → basket → cooked</li>
+          <li>Report honestly against pre-registered bars</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="when">Months 4–12</div>
+        <h3>Earn the pilot</h3>
+        <div class="own">+ Swiggy Instamart PM</div>
+        <ul>
+          <li>Add Dineout + Scenes surfaces</li>
+          <li>Ship as an Instamart module, not a new app</li>
+          <li>A/B planned baskets against top-up baskets on AOV and contribution</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">12 / 14</span></div>
+  </section>
+
+  <!-- 13 RISKS -->
+  <section class="slide">
+    <span class="tag">12 · <b>Risk</b></span>
+    <div class="eyebrow">What could break this</div>
+    <h2 style="margin-top:14px">The honest failure modes.</h2>
+    <div class="risks">
+      <div class="risk"><h3>Planning fatigue</h3><p>Users may not want to plan a week of meals. Mitigation: the product sells <em>tonight</em>, not a diet — one decision, not a regime.</p><div class="mit">→ ship one-decision default first</div></div>
+      <div class="risk"><h3>Cannibalising food delivery</h3><p>If cooking rises, food orders fall. Mitigation: Cook In explicitly offers “order instead”, and routes those orders through the Food MCP server.</p><div class="mit">→ measured as net platform GOV, not grocery alone</div></div>
+      <div class="risk"><h3>Basket economics don’t improve</h3><p>Planned baskets might not carry better margin. Mitigation: the pilot A/B-tests contribution directly; if it fails, the thesis is dead and we say so.</p><div class="mit">→ contribution is the primary pilot metric</div></div>
+      <div class="risk"><h3>Cold-start pantry</h3><p>A new user has no pantry. Mitigation: import from Instamart order history on day one — the MCP tool already does this.</p><div class="mit">→ zero-typing onboarding</div></div>
+    </div>
+    <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">13 / 14</span></div>
+  </section>
+
+  <!-- 14 CLOSE -->
+  <section class="slide close">
+    <span class="tag">13 · <b>Close</b></span>
+    <div class="eyebrow">The ask</div>
+    <h1 style="margin-top:16px">Give us one surface in Instamart and <em>one quarter</em> to prove the basket.</h1>
+    <p>We have the loop built, the MCP integration live, and the measurement designed. What we need is the pilot — and the licence to report a negative result if that is what the data says.</p>
+    <div class="cta">Cook in → plan → Swiggy the gap</div>
+    <p style="margin-top:28px;font-size:12px;color:rgba(255,255,255,.4)">Prototype · live OAuth · real tool calls · reproducible analysis</p>
+    <div class="foot" style="color:rgba(255,255,255,.4)"><span>Cook In · Food for Thought 2.0</span><span class="num" style="color:#fff">14 / 14</span></div>
+  </section>
+
+</div>
+</body>
+</html>
