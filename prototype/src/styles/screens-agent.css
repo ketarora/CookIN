@@ -1,0 +1,470 @@
+/* Fork (Tonight's call), MCP basket and savings receipt.
+   Same system as the deck: white cards, coral/lime hairlines, 8-10px radii. */
+
+.agent,
+.cart,
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Keep the last block clear of the fixed dock. */
+  padding-bottom: 104px;
+}
+
+/* Stack two full-width buttons in the dock without touching the base rule. */
+.dock > .btn + .btn {
+  margin-top: 8px;
+}
+
+/* ---------- Dish header ---------- */
+.agent__dish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agent__thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--lime-line);
+  flex: 0 0 auto;
+}
+
+.agent__dish .h2 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.agent__dish .micro {
+  display: block;
+  margin-top: 2px;
+}
+
+.agent__history {
+  color: var(--lime-ink) !important;
+  font-weight: 700;
+}
+
+/* ---------- Loading + error ---------- */
+.agent__skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.agent__pulse {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--coral-wash);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+  animation: agentPulse 1.5s var(--ease) infinite;
+}
+
+.agent__bar {
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, #f1eeec, #f8f6f5, #f1eeec);
+  background-size: 200% 100%;
+  animation: agentShimmer 1.4s linear infinite;
+}
+
+.agent__bar--short {
+  width: 58%;
+}
+
+@keyframes agentPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.88); opacity: 0.65; }
+}
+
+@keyframes agentShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.agent__error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--coral-wash);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+
+/* ---------- Verdict ---------- */
+.agent__verdict {
+  border-radius: var(--r-md);
+  padding: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--lime-line);
+}
+
+.agent__verdict.is-order {
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+
+.agent__verdict-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.agent__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--lime-wash);
+  color: var(--lime-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.is-order .agent__badge {
+  background: var(--coral-wash);
+  color: var(--coral-ink);
+}
+
+.agent__conf {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.agent__headline {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.024em;
+  line-height: 1.16;
+  color: var(--text-strong);
+  margin-bottom: 6px;
+}
+
+.agent__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.agent__stats b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.agent__stats b.is-lime {
+  color: var(--lime-ink);
+}
+
+.agent__stats span {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Gap list ---------- */
+.agent__block {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.agent__block--done {
+  background: var(--lime-wash);
+  box-shadow: inset 0 0 0 1px var(--lime-line);
+}
+
+.agent__block .h3 {
+  margin-bottom: 8px;
+}
+
+.agent__gaps {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.agent__gaps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.agent__price {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.agent__basket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.agent__basket b {
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.agent__warn {
+  margin-top: 8px;
+  color: var(--coral-ink);
+}
+
+.agent__connect {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--coral-wash);
+  box-shadow: inset 0 0 0 1px var(--coral-line);
+}
+
+.agent__alt {
+  width: 100%;
+  padding: 10px 4px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.agent__alt:hover {
+  color: var(--coral-ink);
+}
+
+/* ---------- MCP tool call strip ---------- */
+.tools {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: #1f2320;
+}
+
+.tools__title {
+  color: #9aa79a;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.tools__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e7ece7;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools__ok {
+  color: var(--lime);
+  font-weight: 800;
+}
+
+.tools__meta {
+  margin-left: auto;
+  color: #8d9a8d;
+  font-size: 9.5px;
+}
+
+/* ---------- Cart ---------- */
+.cart__items {
+  display: grid;
+  gap: 2px;
+}
+
+.cart__items li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.cart__item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart__item-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.cart__item-price {
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart__bill {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.cart__bill > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cart__bill .cart__save {
+  color: var(--lime-ink);
+  font-weight: 800;
+}
+
+.cart__bill .cart__total {
+  padding-top: 8px;
+  border-top: 1px solid var(--hair-strong);
+  color: var(--text-strong);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.cart__empty,
+.cart__done {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 24px 0;
+}
+
+.cart__done {
+  justify-items: center;
+  text-align: center;
+  padding-top: 40px;
+}
+
+.cart__tick {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 26px;
+  font-weight: 800;
+  animation: agentPop 0.45s var(--ease-out) both;
+}
+
+@keyframes agentPop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- Receipt ---------- */
+.receipt__month {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.receipt__hero {
+  display: grid;
+  gap: 4px;
+  padding: 22px 18px;
+  border-radius: var(--r-md);
+  background: var(--lime-wash);
+  box-shadow: inset 0 0 0 1px var(--lime-line);
+}
+
+.receipt__amount {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--lime-ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.receipt__cell {
+  padding: 14px;
+  border-radius: var(--r-sm);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.receipt__cell b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt__cell span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.receipt__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.receipt__row b {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt__note {
+  margin-top: 4px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent__pulse,
+  .agent__bar,
+  .cart__tick {
+    animation: none;
+  }
+}
