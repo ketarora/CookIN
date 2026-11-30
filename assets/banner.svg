@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Cook In — the planning layer that decides cook or order">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF7F3"/>
+      <stop offset="0.55" stop-color="#FFE9E0"/>
+      <stop offset="1" stop-color="#FCF1D2"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FC5D4B"/>
+      <stop offset="1" stop-color="#FF8B63"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#8A3A2A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <circle cx="1210" cy="40" r="230" fill="#FC5D4B" opacity="0.07"/>
+  <circle cx="60" cy="330" r="150" fill="#C97B2E" opacity="0.06"/>
+
+  <g transform="translate(96 92)">
+    <rect x="0" y="0" width="34" height="34" rx="11" fill="url(#coral)"/>
+    <circle cx="17" cy="17" r="7" fill="#FFF7F3"/>
+  </g>
+
+  <text x="144" y="120" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#B4462F" letter-spacing="4">FOOD FOR THOUGHT 2.0</text>
+
+  <text x="96" y="212" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="82" font-weight="800" fill="#2E2E2E" letter-spacing="-3">Cook In</text>
+
+  <text x="98" y="256" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="500" fill="#5C5C5C">The planning layer that decides cook or order —</text>
+  <text x="98" y="290" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="500" fill="#5C5C5C">and puts the difference back in your pocket.</text>
+
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600">
+    <rect x="98" y="312" width="150" height="30" rx="15" fill="#FFFFFF" opacity="0.85"/>
+    <text x="116" y="332" fill="#7A4A3C">React 19 · Express</text>
+    <rect x="260" y="312" width="128" height="30" rx="15" fill="#FFFFFF" opacity="0.85"/>
+    <text x="278" y="332" fill="#7A4A3C">Gemini · Vision</text>
+    <rect x="400" y="312" width="252" height="30" rx="15" fill="#FFFFFF" opacity="0.85"/>
+    <text x="418" y="332" fill="#7A4A3C">Swiggy MCP · 4 servers · 62 tools</text>
+  </g>
+
+  <g filter="url(#cardShadow)" transform="translate(872 56)">
+    <rect width="330" height="248" rx="26" fill="#FFFFFF"/>
+    <rect x="22" y="22" width="94" height="26" rx="13" fill="#E9F7C8"/>
+    <text x="36" y="40" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#5C7A17" letter-spacing="1">AI VERDICT</text>
+    <text x="248" y="40" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9A9A9A">95%</text>
+
+    <text x="22" y="86" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#2E2E2E">Cook it tonight</text>
+    <text x="22" y="112" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#7C7C7C">5 of 7 ingredients already in your pantry</text>
+
+    <line x1="22" y1="132" x2="308" y2="132" stroke="#F1ECE7" stroke-width="1"/>
+
+    <text x="22" y="164" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9A9A9A" letter-spacing="1">TONIGHT</text>
+    <text x="22" y="196" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#2E2E2E">₹95</text>
+
+    <text x="126" y="164" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9A9A9A" letter-spacing="1">IF ORDERED</text>
+    <text x="126" y="196" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#B9B0A7">₹240</text>
+
+    <text x="228" y="164" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#9A9A9A" letter-spacing="1">KEPT</text>
+    <text x="228" y="196" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#7EA61E">₹145</text>
+
+    <rect x="22" y="210" width="286" height="2" rx="1" fill="#F1ECE7"/>
+    <text x="22" y="232" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#C0583F">2 items missing → Instamart basket ₹35</text>
+  </g>
+</svg>

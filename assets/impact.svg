@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" role="img" aria-label="Year one impact by adoption scenario: conservative 4.1 crore, base 12.2 crore, scale 40.6 crore annual contribution improvement, with 4.9 month payback">
+  <defs>
+    <linearGradient id="barBase" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FC5D4B"/>
+      <stop offset="1" stop-color="#FF8B63"/>
+    </linearGradient>
+    <linearGradient id="barMuted" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F3C9BE"/>
+      <stop offset="1" stop-color="#F7DDD4"/>
+    </linearGradient>
+    <linearGradient id="barScale" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CBF263"/>
+      <stop offset="1" stop-color="#E4F9A9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="980" height="430" rx="20" fill="#FFFCFA"/>
+  <rect x="0.5" y="0.5" width="979" height="429" rx="20" fill="none" stroke="#F1E6E0"/>
+
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="40" y="52" font-size="20" font-weight="800" fill="#2E2E2E">Year-one contribution improvement by adoption</text>
+    <text x="40" y="76" font-size="13" fill="#8C8C8C">Annualised, from the reproducible model in research/model.mjs — not a projection of a projection.</text>
+
+    <g font-size="13" font-weight="700" fill="#6E6E6E">
+      <text x="40" y="132">Conservative</text>
+      <text x="40" y="212">Base</text>
+      <text x="40" y="292">Scale (Yr 3)</text>
+    </g>
+    <g font-size="12" fill="#A39A93">
+      <text x="40" y="150">0.5% of MTU · 74k users</text>
+      <text x="40" y="230">1.5% of MTU · 222k users</text>
+      <text x="40" y="310">5.0% of MTU · 740k users</text>
+    </g>
+
+    <g>
+      <rect x="210" y="116" width="90" height="30" rx="8" fill="url(#barMuted)"/>
+      <rect x="210" y="196" width="270" height="30" rx="8" fill="url(#barBase)"/>
+      <rect x="210" y="276" width="612" height="30" rx="8" fill="url(#barScale)"/>
+    </g>
+
+    <g font-size="17" font-weight="800">
+      <text x="314" y="138" fill="#8C6A5F">₹4.1 cr</text>
+      <text x="494" y="218" fill="#C0492F">₹12.2 cr</text>
+      <text x="836" y="298" fill="#6B8A16">₹40.6 cr</text>
+    </g>
+
+    <g font-size="12" font-weight="600" fill="#9A9A9A">
+      <text x="314" y="168">14.8 month payback</text>
+      <text x="494" y="248">4.9 month payback</text>
+      <text x="836" y="328">1.5 month payback</text>
+    </g>
+
+    <line x1="40" y1="352" x2="940" y2="352" stroke="#F1E6E0"/>
+
+    <rect x="40" y="368" width="8" height="34" rx="4" fill="#FC5D4B"/>
+    <text x="62" y="382" font-size="12" font-weight="700" fill="#B4462F" letter-spacing="1">THE PRIZE IS NOT THE COHORT</text>
+    <text x="62" y="400" font-size="13" fill="#5C5C5C">Every 100 bps of contribution across the Instamart book is worth ₹369 cr a year — the cohort is the experiment that earns the right to attempt it.</text>
+  </g>
+</svg>
