@@ -1,0 +1,395 @@
+/**
+ * Client for the Cook In API. Handles a demo session transparently so the
+ * prototype never shows a login wall during a walkthrough, and refreshes the
+ * access token once on a 401 before retrying.
+ */
+
+const BASE =
+  (window as unknown as { COOKIN_API?: string }).COOKIN_API ?? 'http://127.0.0.1:8787';
+
+type Session = {
+  accessToken: string;
+  refreshToken: string;
+  email: string;
+  password: string;
+  displayName: string;
+};
+
+const STORAGE_KEY = 'cookin.session.v1';
+let session: Session | null = null;
+
+/** A tool call the server reports, surfaced in the UI as evidence. */
+export type ToolCall = {
+  tool: string;
+  domain?: 'instamart' | 'food' | 'dineout' | 'scenes';
+  transport: 'live';
+  ok: boolean;
+  latencyMs: number;
+  args: Record<string, unknown>;
+};
+
+export type StockItem = {
+  id: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  category: string;
+  status: 'available' | 'to_buy';
+  source: string;
+  confidence: number | null;
+};
+
+export type ScanResult = {
+  detected: number;
+  added: number;
+  items: StockItem[];
+  needsConfirmation: { name: string; confidence: number }[];
+};
+
+export type AgentResult = {
+  decision: 'cook' | 'order';
+  headline: string;
+  reasoning: string;
+  confidence: number;
+  timeMinutes: number;
+  costRupees: number;
+  saveRupees: number;
+  healthScore: number;
+  missing: { name: string; quantity: string; estPrice: number }[];
+  steps: string[];
+  source: 'ai' | 'heuristic';
+  basket: { skuId: string; spinId?: string; name: string; unit: string; price: number; qty: number }[];
+  basketTotal: number;
+  estimatedTotal?: number;
+  livePriced?: boolean;
+  budgetFits: boolean;
+  swiggyConnected: boolean;
+  /** Set when live pricing degraded (Swiggy throttled) so the UI can say why. */
+  pricingNote?: string;
+  toolCalls: ToolCall[];
+  mcp: { live: boolean; transport: 'live' | 'disconnected'; note: string; expiresAt?: string };
+};
+
+export type SwiggySession = {
+  connected: boolean;
+  live?: boolean;
+  note?: string;
+  expiresAt?: string;
+};
+
+export type CartBill = {
+  items: { skuId: string; name: string; brand: string; unit: string; qty: number; price: number; lineTotal: number }[];
+  subtotal: number;
+  mrpTotal: number;
+  savings: number;
+  deliveryFee: number;
+  handlingFee: number;
+  total: number;
+  etaMinutes: number;
+  toolCall?: ToolCall;
+  /** Set when Swiggy accepted the call but refused it for a business reason. */
+  blocked?: { reason: string; message: string };
+};
+
+export type OrderResult = {
+  orderId: string;
+  status: string;
+  total: number;
+  etaMinutes: number;
+  paymentMethod: string;
+  toolCall?: ToolCall;
+};
+
+export type Receipt = {
+  month: string;
+  mealsCooked: number;
+  healthyDays: number;
+  daysTracked: number;
+  rupeesSaved: number;
+  kgFoodSaved: number;
+  deliveriesAvoided: number;
+  co2SavedKg: number;
+  swiggyOrders: number;
+  swiggySpend: number;
+};
+
+/** Raised for any non-2xx response so screens can show real error copy. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function loadSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Session) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(next: Session): void {
+  session = next;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    /* private mode — session stays in memory only */
+  }
+}
+
+/** Shared in-flight bootstrap so StrictMode double-mounts cannot create two accounts. */
+let booting: Promise<Session> | null = null;
+
+/** Creates or signs into a stable demo account for this browser. */
+async function bootstrapSession(): Promise<Session> {
+  if (!booting) {
+    booting = doBootstrap().finally(() => {
+      booting = null;
+    });
+  }
+  return booting;
+}
+
+/** Performs the actual demo signup/login exchange. */
+async function doBootstrap(): Promise<Session> {
+  const existing = session ?? loadSession();
+  if (existing) {
+    try {
+      const res = await fetch(`${BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: existing.email, password: existing.password }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { accessToken: string; refreshToken: string };
+        const next = { ...existing, ...data };
+        saveSession(next);
+        return next;
+      }
+    } catch {
+      /* fall through to a fresh signup */
+    }
+  }
+
+  const email = existing?.email ?? `demo-${Date.now().toString(36)}@cookin.app`;
+  const password = 'cookin-demo-2026';
+  const displayName = existing?.displayName ?? 'Isha';
+
+  const signup = await fetch(`${BASE}/auth/signup`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password, displayName }),
+  });
+
+  if (signup.ok) {
+    const data = (await signup.json()) as { accessToken: string; refreshToken: string };
+    const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, email, password, displayName };
+    saveSession(next);
+    return next;
+  }
+
+  const login = await fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!login.ok) throw new ApiError(login.status, 'Could not start a demo session');
+  const data = (await login.json()) as { accessToken: string; refreshToken: string };
+  const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, email, password, displayName };
+  saveSession(next);
+  return next;
+}
+
+/** Exchanges the refresh token for a new access token. */
+async function refresh(current: Session): Promise<Session | null> {
+  try {
+    const res = await fetch(`${BASE}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken: current.refreshToken }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { accessToken: string; refreshToken: string };
+    const next = { ...current, ...data };
+    saveSession(next);
+    return next;
+  } catch {
+    return null;
+  }
+}
+
+/** Performs an authenticated request, bootstrapping and refreshing as needed. */
+async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+  const current = session ?? (await bootstrapSession());
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: {
+      ...(init.body ? { 'content-type': 'application/json' } : {}),
+      ...(init.headers ?? {}),
+      authorization: `Bearer ${current.accessToken}`,
+    },
+  });
+
+  if (res.status === 401 && !retried) {
+    const next = await refresh(current);
+    if (next) return request<T>(path, init, true);
+  }
+
+  if (!res.ok) {
+    let message = 'Something went wrong';
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body.error) message = body.error;
+    } catch {
+      /* keep the generic message */
+    }
+    throw new ApiError(res.status, message);
+  }
+  return (await res.json()) as T;
+}
+
+/**
+ * Opens Swiggy's approval page and resolves true once the server reports a session.
+ * Shared by every screen that needs a live connection.
+ */
+export async function connectSwiggyFlow(): Promise<boolean> {
+  const { url } = await api.connectSwiggy();
+  window.open(url, '_blank', 'noopener');
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const session = await api.swiggySession();
+    if (session.connected) return true;
+  }
+  return false;
+}
+
+export const api = {
+  /** Reports provider and MCP capability status. */
+  health: () =>
+    fetch(`${BASE}/health`).then((r) => r.json() as Promise<{ ai: string; swiggy: string; recipes: number }>),
+
+  /** Lists the signed-in user's stock. */
+  stock: () => request<{ items: StockItem[]; available: number }>('/stock'),
+
+  /** Sends a fridge photo for real vision recognition. */
+  scan: (imageBase64: string, mimeType: string) =>
+    request<ScanResult>('/stock/scan', {
+      method: 'POST',
+      body: JSON.stringify({ imageBase64, mimeType }),
+    }),
+
+  /** Fills the pantry from the user's Instamart order history via MCP. */
+  importPantry: () =>
+    request<{ added: number; ordersScanned: number; toolCall: ToolCall }>('/agent/pantry-import', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  /** The cook-or-order verdict plus its priced basket and tool calls. */
+  decide: (input: {
+    dish: string;
+    ingredients: string[];
+    pantry?: { name: string; quantity?: string }[];
+    preferPantry?: boolean;
+    cookMinutes: number;
+    minutesAvailable: number;
+    budgetRupees: number;
+    autoCart?: boolean;
+  }) =>
+    request<AgentResult>('/agent/decide', { method: 'POST', body: JSON.stringify(input) }),
+
+  /** Persists a logged meal so the monthly receipt and streak stay real. */
+  logMeal: (mealsLogged: number, caloriesConsumed = 350, date?: string) =>
+    request<{ ok: true; date: string; mealsLogged: number; healthy: boolean }>('/logs', {
+      method: 'POST',
+      body: JSON.stringify({ mealsLogged, caloriesConsumed, ...(date ? { date } : {}) }),
+    }),
+
+  /** Reads persisted daily activity logs and current streak. */
+  logs: (limit = 90) =>
+    request<{
+      logs: { date: string; mealsLogged: number; caloriesConsumed: number; healthy: boolean }[];
+      streak: number;
+    }>(`/logs?limit=${limit}`),
+
+  /** Reads the current MCP cart and bill. */
+  cart: () => request<CartBill>('/swiggy/cart'),
+
+  /** Adds skus to the MCP cart. */
+  addToCart: (items: { skuId: string; spinId?: string; qty: number }[]) =>
+    request<CartBill>('/swiggy/cart', { method: 'POST', body: JSON.stringify({ items }) }),
+
+  /** Resolves plain ingredient names (e.g. Shop list) into live Instamart SKUs and updates cart. */
+  bulkAddToCart: (items: { name: string; quantity?: string }[]) =>
+    request<{ added: number; toolCalls: ToolCall[] }>('/swiggy/bulk-cart', {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    }),
+
+  /** Places the Instamart order. */
+  checkout: () =>
+    request<OrderResult>('/swiggy/checkout', { method: 'POST', body: JSON.stringify({}) }),
+
+  /** Searches Swiggy Food restaurants via MCP. */
+  restaurants: (query: string) =>
+    request<{ restaurants?: unknown[]; items?: unknown[]; toolCall?: ToolCall }>('/swiggy/restaurants', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  /** Searches Swiggy Dineout venues via MCP. */
+  dineout: (query: string) =>
+    request<{ restaurants?: unknown[]; items?: unknown[]; toolCall?: ToolCall }>('/swiggy/dineout', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  /** Searches Swiggy Scenes experiences via MCP. */
+  scenes: (query: string) =>
+    request<{ scenes?: unknown[]; events?: unknown[]; items?: unknown[]; toolCall?: ToolCall }>('/swiggy/scenes', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  /** Lists all 4 Builders Club Swiggy MCP servers and discovered live tools. */
+  swiggyEcosystem: () =>
+    request<{
+      connected: boolean;
+      totalAdvertisedTools: number;
+      servers: {
+        domain: 'food' | 'instamart' | 'dineout' | 'scenes';
+        label: string;
+        endpoint: string;
+        advertisedTools: number;
+        status: 'live' | 'disconnected' | 'error';
+        discoveredTools: string[];
+      }[];
+    }>('/swiggy/ecosystem'),
+
+  /** Reads sanitized live MCP trace entries. */
+  swiggyTrace: () =>
+    request<{
+      status: SwiggySession;
+      trace: { at: string; domain: string; method: string; tool: string; latencyMs: number; summary: string }[];
+    }>('/swiggy/trace'),
+
+  /** Places a food delivery order through the Food MCP server. */
+  orderFood: (input: { dishName: string; price: number; restaurantName: string }) =>
+    request<OrderResult>('/swiggy/order-food', { method: 'POST', body: JSON.stringify(input) }),
+
+  /** Reads the monthly savings receipt. */
+  receipt: () => request<Receipt>('/agent/receipt'),
+
+  /** Starts the Swiggy OAuth handshake and returns the approval URL. */
+  connectSwiggy: () => request<{ url: string }>('/swiggy/connect', { method: 'POST', body: '{}' }),
+
+  /** Reads whether this user has a live Swiggy session. */
+  swiggySession: () => request<SwiggySession>('/swiggy/session'),
+
+  /** Revokes the stored Swiggy session. */
+  disconnectSwiggy: () => request<{ connected: boolean }>('/swiggy/session', { method: 'DELETE' }),
+};

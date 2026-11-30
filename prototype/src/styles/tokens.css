@@ -1,0 +1,49 @@
+/* Cook In design tokens — extracted from the COOKIN.pdf case study.
+   Fill and border values are taken verbatim from the deck; the *-ink
+   variants are accessibility-safe text colours derived from the same hues. */
+:root {
+  --coral: #fc5d4b;
+  --coral-press: #ef4a37;
+  --coral-ink: #d8402c; /* 4.5:1 on white, used for small coral text */
+  --coral-wash: #fff2ef;
+  --coral-line: rgba(252, 93, 75, 0.4);
+  --coral-line-soft: rgba(252, 93, 75, 0.22);
+
+  --lime: #cbf263;
+  --lime-wash: #effacb;
+  --lime-line: #dcf29b;
+  --lime-ink: #4b5a14;
+
+  --surface: #f5f5f5;
+  --white: #ffffff;
+  --text: #454545;
+  --text-strong: #2f3033;
+  --muted: #878787;
+  --muted-soft: #a8a8a8;
+  --hair: #ececec;
+  --hair-strong: #dedede;
+
+  --peach-1: #fde7e1;
+  --peach-2: #f6c3b7;
+
+  --danger: #b3261e;
+  --success: #3f8f45;
+
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(69, 69, 69, 0.05);
+  --shadow-raised: 0 6px 18px rgba(69, 69, 69, 0.08);
+  --shadow-sheet: 0 -12px 40px rgba(30, 30, 30, 0.18);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font: 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --gut: 20px; /* screen gutter */
+}
