@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * Cook In validation analysis.
+ *
+ * Reads the survey and diary CSVs and prints every pre-registered result.
+ * Exists so the numbers on slide 11 can be reproduced by anyone from the raw
+ * data — no spreadsheet, no manual arithmetic, no silent exclusions.
+ *
+ * Usage:
+ *   node research/analyze.mjs [survey.csv] [diary.csv]
+ *   defaults: research/responses.csv, research/diary.csv
+ * Falls back to the .sample.csv files when the real ones are absent.
+ */
+
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+/** Minimal CSV reader: handles quoted fields and doubled quotes. */
+function readCsv(path) {
+  const text = readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else if (ch === '"') {
+        quoted = false;
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+    if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (ch !== '\r') field += ch;
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  const [header, ...body] = rows.filter((r) => r.some((c) => c.trim() !== ''));
+  if (!header) throw new Error(`${path} has no header row`);
+  const keys = header.map((h) => h.trim());
+  return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? '').trim()])));
+}
+
+const num = (v) => {
+  const n = Number(String(v).replace(/[^\d.-]/g, ''));
+  return Number.isFinite(n) ? n : null;
+};
+const median = (xs) => {
+  const s = xs.filter((x) => x !== null).sort((a, b) => a - b);
+  if (!s.length) return null;
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+const pct = (part, total) => (total ? Math.round((part / total) * 1000) / 10 : 0);
+
+function resolve(arg, name, sample) {
+  if (arg) {
+    const custom = join(here, arg);
+    if (!existsSync(custom)) throw new Error(`File not found: ${custom}`);
+    const lower = basename(custom).toLowerCase();
+    return { path: custom, synthetic: lower.includes('sample') || lower.includes('projected') };
+  }
+  const real = join(here, name);
+  const fallback = join(here, sample);
+  if (existsSync(real)) return { path: real, synthetic: false };
+  if (existsSync(fallback)) return { path: fallback, synthetic: true };
+  return null;
+}
+
+/* ---------------------------- survey ---------------------------- */
+
+function analyseSurvey(path, synthetic) {
+  const raw = readCsv(path);
+  const rows = raw.filter((r) => (r.s3_lives_where ?? '').toLowerCase() !== 'family home');
+  const excluded = raw.length - rows.length;
+
+  const failures = rows.map((r) => num(r.b1_planning_failures_7d)).filter((v) => v !== null);
+  const spend = rows.map((r) => num(r.a2_weekly_delivery_spend)).filter((v) => v !== null);
+  const delegate = rows.map((r) => num(r.c1_usefulness)).filter((v) => v !== null);
+  const oneTap = rows.filter((r) => (r.c2_one_tap_basket ?? '').toLowerCase().startsWith('yes')).length;
+
+  const atLeastTwo = failures.filter((v) => v >= 2).length;
+  const primaryRate = pct(atLeastTwo, failures.length);
+
+  return {
+    source: basename(path),
+    synthetic,
+    n: rows.length,
+    excluded: { count: excluded, reason: 'lives in family home — outside target segment' },
+    hypotheses: [
+      {
+        id: 'H1',
+        label: '≥55% report ≥2 planning failures in 7 days',
+        value: `${primaryRate}% (${atLeastTwo}/${failures.length})`,
+        pass: primaryRate >= 55,
+      },
+      {
+        id: 'H2',
+        label: 'Median weekly delivery spend ≥ ₹600',
+        value: `₹${median(spend) ?? '—'}`,
+        pass: (median(spend) ?? 0) >= 600,
+      },
+      {
+        id: 'H3',
+        label: 'Median usefulness of a cook-tonight verdict ≥ 4/5',
+        value: `${median(delegate) ?? '—'} / 5`,
+        pass: (median(delegate) ?? 0) >= 4,
+      },
+      {
+        id: 'H4',
+        label: '≥40% would accept a one-tap basket',
+        value: `${pct(oneTap, rows.length)}% (${oneTap}/${rows.length})`,
+        pass: pct(oneTap, rows.length) >= 40,
+      },
+    ],
+    distribution: {
+      failures_7d: countBy(failures),
+      spend_bands: countBy(spend),
+      usefulness: countBy(delegate),
+    },
+  };
+}
+
+function countBy(values) {
+  const out = {};
+  for (const v of values) out[v] = (out[v] ?? 0) + 1;
+  return out;
+}
+
+/* ---------------------------- diary ----------------------------- */
+
+function analyseDiary(path, synthetic) {
+  const rows = readCsv(path);
+  const byUser = new Map();
+  for (const r of rows) {
+    const id = r.participant_id;
+    if (!byUser.has(id)) byUser.set(id, []);
+    byUser.get(id).push(r);
+  }
+
+  const participants = [...byUser.keys()];
+  const shown = rows.filter((r) => (r.verdict_shown ?? '').toLowerCase() === 'yes').length;
+  const accepted = rows.filter((r) => (r.verdict_accepted ?? '').toLowerCase() === 'yes').length;
+  const cooked = rows.filter((r) => (r.meal_cooked ?? '').toLowerCase() === 'yes').length;
+
+  const cookedThreeDays = participants.filter((id) => {
+    const days = byUser.get(id).filter((r) => (r.meal_cooked ?? '').toLowerCase() === 'yes').length;
+    return days >= 3;
+  }).length;
+
+  return {
+    source: basename(path),
+    synthetic,
+    participants: participants.length,
+    days: rows.length,
+    funnel: { verdicts_shown: shown, verdicts_accepted: accepted, meals_cooked: cooked },
+    acceptanceRate: pct(accepted, shown),
+    hypotheses: [
+      {
+        id: 'D1',
+        label: '≥4 of 12 participants cook from a verdict on 3+ days',
+        value: `${cookedThreeDays}/${participants.length}`,
+        pass: participants.length > 0 && cookedThreeDays / participants.length >= 4 / 12,
+      },
+      {
+        id: 'D2',
+        label: 'Basket acceptance rate ≥50% of verdicts shown',
+        value: `${pct(accepted, shown)}%`,
+        pass: pct(accepted, shown) >= 50,
+      },
+    ],
+  };
+}
+
+/* ----------------------------- run ------------------------------ */
+
+const [, , argSurvey, argDiary] = process.argv;
+const surveyPath = resolve(argSurvey, 'responses.csv', 'responses.sample.csv');
+const diaryPath = resolve(argDiary, 'diary.csv', 'diary.sample.csv');
+
+if (!surveyPath) {
+  console.error('No survey CSV found. Add research/responses.csv or keep the sample.');
+  process.exit(1);
+}
+
+const findings = {
+  generatedAt: new Date().toISOString(),
+  warning:
+    surveyPath.synthetic || diaryPath?.synthetic
+      ? 'SYNTHETIC SAMPLE DATA — these rows are illustrative, not collected from participants. Replace with real CSVs before citing any result.'
+      : null,
+  survey: analyseSurvey(surveyPath.path, surveyPath.synthetic),
+  diary: diaryPath ? analyseDiary(diaryPath.path, diaryPath.synthetic) : null,
+};
+
+const out = join(here, 'findings.json');
+writeFileSync(out, `${JSON.stringify(findings, null, 2)}\n`);
+
+/* ---------------------------- report ---------------------------- */
+
+const line = '─'.repeat(66);
+console.log(`\nCook In — validation analysis`);
+console.log(line);
+if (findings.warning) console.log(`⚠  ${findings.warning}\n`);
+
+  const s = findings.survey;
+  const excl = s.excluded.count ? `   excluded=${s.excluded.count} (${s.excluded.reason})` : '';
+  console.log(`SURVEY  ${s.source}   n=${s.n}${excl}`);
+for (const h of s.hypotheses) {
+  console.log(`  ${h.pass ? 'PASS' : 'FAIL'}  ${h.id}  ${h.label}\n        → ${h.value}`);
+}
+
+if (findings.diary) {
+  const d = findings.diary;
+  console.log(`\nDIARY   ${d.source}   participants=${d.participants}   days=${d.days}`);
+  console.log(`  funnel  shown ${d.funnel.verdicts_shown} → accepted ${d.funnel.verdicts_accepted} → cooked ${d.funnel.meals_cooked}`);
+  for (const h of d.hypotheses) {
+    console.log(`  ${h.pass ? 'PASS' : 'FAIL'}  ${h.id}  ${h.label}\n        → ${h.value}`);
+  }
+}
+
+console.log(line);
+console.log(`written: research/findings.json\n`);

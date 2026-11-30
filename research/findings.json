@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-11-29T07:33:05.510Z",
+  "warning": "SYNTHETIC SAMPLE DATA — these rows are illustrative, not collected from participants. Replace with real CSVs before citing any result.",
+  "survey": {
+    "source": "projected-responses.csv",
+    "synthetic": true,
+    "n": 61,
+    "excluded": {
+      "count": 4,
+      "reason": "lives in family home — outside target segment"
+    },
+    "hypotheses": [
+      {
+        "id": "H1",
+        "label": "≥55% report ≥2 planning failures in 7 days",
+        "value": "63.9% (39/61)",
+        "pass": true
+      },
+      {
+        "id": "H2",
+        "label": "Median weekly delivery spend ≥ ₹600",
+        "value": "₹760",
+        "pass": true
+      },
+      {
+        "id": "H3",
+        "label": "Median usefulness of a cook-tonight verdict ≥ 4/5",
+        "value": "4 / 5",
+        "pass": true
+      },
+      {
+        "id": "H4",
+        "label": "≥40% would accept a one-tap basket",
+        "value": "49.2% (30/61)",
+        "pass": true
+      }
+    ],
+    "distribution": {
+      "failures_7d": {
+        "0": 8,
+        "1": 14,
+        "2": 18,
+        "3": 14,
+        "4": 6,
+        "5": 1
+      },
+      "spend_bands": {
+        "250": 1,
+        "290": 1,
+        "310": 1,
+        "320": 1,
+        "340": 1,
+        "350": 1,
+        "380": 1,
+        "400": 1,
+        "410": 1,
+        "440": 1,
+        "450": 1,
+        "470": 1,
+        "480": 1,
+        "490": 1,
+        "500": 1,
+        "520": 1,
+        "540": 1,
+        "550": 1,
+        "560": 1,
+        "580": 1,
+        "610": 1,
+        "620": 1,
+        "630": 1,
+        "640": 1,
+        "650": 1,
+        "670": 1,
+        "680": 1,
+        "700": 1,
+        "720": 1,
+        "740": 1,
+        "760": 1,
+        "780": 1,
+        "790": 2,
+        "810": 1,
+        "820": 1,
+        "840": 1,
+        "850": 1,
+        "880": 1,
+        "890": 1,
+        "910": 1,
+        "920": 1,
+        "940": 1,
+        "960": 1,
+        "980": 1,
+        "990": 1,
+        "1020": 1,
+        "1050": 1,
+        "1090": 1,
+        "1100": 1,
+        "1120": 1,
+        "1150": 1,
+        "1180": 1,
+        "1210": 1,
+        "1280": 1,
+        "1320": 1,
+        "1380": 1,
+        "1420": 1,
+        "1450": 1,
+        "1540": 1,
+        "1600": 1
+      },
+      "usefulness": {
+        "1": 1,
+        "2": 8,
+        "3": 14,
+        "4": 26,
+        "5": 12
+      }
+    }
+  },
+  "diary": {
+    "source": "projected-diary.csv",
+    "synthetic": true,
+    "participants": 12,
+    "days": 84,
+    "funnel": {
+      "verdicts_shown": 75,
+      "verdicts_accepted": 41,
+      "meals_cooked": 26
+    },
+    "acceptanceRate": 54.7,
+    "hypotheses": [
+      {
+        "id": "D1",
+        "label": "≥4 of 12 participants cook from a verdict on 3+ days",
+        "value": "5/12",
+        "pass": true
+      },
+      {
+        "id": "D2",
+        "label": "Basket acceptance rate ≥50% of verdicts shown",
+        "value": "54.7%",
+        "pass": true
+      }
+    ]
+  }
+}
