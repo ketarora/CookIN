@@ -43,7 +43,8 @@ export type ScanResult = {
   detected: number;
   added: number;
   items: StockItem[];
-  needsConfirmation: { name: string; confidence: number }[];
+  /** Detections below 55% confidence — not saved until the user confirms them. */
+  needsConfirmation: { name: string; quantity?: string; unit?: string; category?: string; confidence: number }[];
 };
 
 export type AgentResult = {
@@ -225,6 +226,11 @@ async function refresh(current: Session): Promise<Session | null> {
 /** Performs an authenticated request, bootstrapping and refreshing as needed. */
 async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const current = session ?? (await bootstrapSession());
+  return requestWith<T>(path, init, current, retried);
+}
+
+/** Sends one authenticated request using an explicit session (used before `session` is set). */
+async function requestWith<T>(path: string, init: RequestInit, current: Session, retried: boolean): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
@@ -236,7 +242,7 @@ async function request<T>(path: string, init: RequestInit = {}, retried = false)
 
   if (res.status === 401 && !retried) {
     const next = await refresh(current);
-    if (next) return request<T>(path, init, true);
+    if (next) return requestWith<T>(path, init, next, true);
   }
 
   if (!res.ok) {
@@ -268,6 +274,93 @@ export async function connectSwiggyFlow(): Promise<boolean> {
 }
 
 export const api = {
+  /** Creates a real account, stores its session and returns the public user. */
+  signup: async (input: { email: string; password: string; displayName: string }) => {
+    const res = await fetch(`${BASE}/auth/signup`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      accessToken?: string;
+      refreshToken?: string;
+      user?: { displayName: string };
+    };
+    if (!res.ok || !body.accessToken || !body.refreshToken) {
+      throw new ApiError(res.status, body.error ?? 'Could not create the account');
+    }
+    saveSession({
+      accessToken: body.accessToken,
+      refreshToken: body.refreshToken,
+      email: input.email.toLowerCase(),
+      password: input.password,
+      displayName: body.user?.displayName ?? input.displayName,
+    });
+    return body.user ?? { displayName: input.displayName };
+  },
+
+  /** Signs into an existing account and stores its session. */
+  login: async (input: { email: string; password: string }) => {
+    const res = await fetch(`${BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      accessToken?: string;
+      refreshToken?: string;
+      user?: { displayName: string };
+    };
+    if (!res.ok || !body.accessToken || !body.refreshToken) {
+      throw new ApiError(res.status, body.error ?? 'Email or password is incorrect');
+    }
+    saveSession({
+      accessToken: body.accessToken,
+      refreshToken: body.refreshToken,
+      email: input.email.toLowerCase(),
+      password: input.password,
+      displayName: body.user?.displayName ?? 'Student',
+    });
+    return body.user ?? { displayName: 'Student' };
+  },
+
+  /** Revokes the refresh tokens for the current account (best effort). */
+  logout: async () => {
+    try {
+      await request('/auth/logout', { method: 'POST', body: '{}' });
+    } catch {
+      /* signing out locally still ends the session on this device */
+    }
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+    session = null;
+  },
+
+  /** Permanently deletes the account and all of its data. */
+  deleteAccount: async () => {
+    const res = await request<{ deleted: boolean }>('/auth/me', { method: 'DELETE' });
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+    session = null;
+    return res;
+  },
+
+  /** Adds one manual pantry item on the server. */
+  addStockItem: (input: { name: string; quantity: string; category: string }) =>
+    request<{ item: StockItem }>('/stock/items', { method: 'POST', body: JSON.stringify(input) }),
+
+  /** Updates one pantry item's availability or quantity on the server. */
+  patchStockItem: (id: string, patch: { status?: 'available' | 'to_buy'; quantity?: string }) =>
+    request<{ ok: true }>('/stock/items', { method: 'PATCH', body: JSON.stringify({ id, ...patch }) }),
+
   /** Reports provider and MCP capability status. */
   health: () =>
     fetch(`${BASE}/health`).then((r) => r.json() as Promise<{ ai: string; swiggy: string; recipes: number }>),

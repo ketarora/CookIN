@@ -31,16 +31,19 @@ export default function TrackScreen() {
   const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [logs, setLogs] = useState<DayRecord[]>([]);
-  const [streak, setStreak] = useState(3);
+  const [streak, setStreak] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
+    setLoadError(false);
     try {
       const res = await api.logs(90);
       setLogs(res.logs);
       setStreak(res.streak);
     } catch {
-      /* retain local fallback if server unreachable */
+      // Say it out loud instead of showing a silently empty tracker.
+      setLoadError(true);
     }
   }, []);
 
@@ -135,6 +138,17 @@ export default function TrackScreen() {
             </p>
           </div>
         </div>
+
+        {loadError ? (
+          <div className="pad">
+            <div className="agent__error" role="alert">
+              <p className="small">Could not load your saved logs — showing this device only.</p>
+              <Btn size="sm" variant="secondary" onClick={() => void load()}>
+                Retry
+              </Btn>
+            </div>
+          </div>
+        ) : null}
 
         <div className="pad">
           <div className="segmented segmented--wide" role="tablist" aria-label="Tracking view">

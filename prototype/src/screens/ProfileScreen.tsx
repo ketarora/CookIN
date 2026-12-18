@@ -5,6 +5,7 @@ import { COMMUNITIES } from '../app/data';
 import Avatar from '../components/Avatar';
 import Btn from '../components/Btn';
 import Icon, { type IconName } from '../components/Icon';
+import Sheet from '../components/Sheet';
 import TabBar from '../components/TabBar';
 
 type ServerRow = {
@@ -22,10 +23,12 @@ export default function ProfileScreen() {
   const joined = COMMUNITIES.filter((community) => state.communities.includes(community.id));
   const pendingShop = state.shopping.filter((i) => !i.purchased).length;
 
-  const [streak, setStreak] = useState(3);
+  const [streak, setStreak] = useState(0);
   const [connected, setConnected] = useState(false);
   const [servers, setServers] = useState<ServerRow[]>([]);
   const [connecting, setConnecting] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const monthText = new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' });
 
@@ -43,6 +46,25 @@ export default function ProfileScreen() {
   useEffect(() => {
     void loadMeta();
   }, [loadMeta]);
+
+  const handleSignOut = async () => {
+    await api.logout();
+    signOut();
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await api.deleteAccount();
+      setPrivacyOpen(false);
+      signOut();
+      notify('Account and all data deleted', 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not delete the account');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const toggleSwiggy = async () => {
     if (connected) {
@@ -199,11 +221,7 @@ export default function ProfileScreen() {
 
         <div className="pad section">
           <div className="menu">
-            <button
-              type="button"
-              className="menu__row"
-              onClick={() => notify('AES-256-GCM sealed tokens · DELETE /auth/me erases all data')}
-            >
+            <button type="button" className="menu__row" onClick={() => setPrivacyOpen(true)}>
               <span className="menu__icon">
                 <Icon name="settings" size={17} />
               </span>
@@ -213,7 +231,7 @@ export default function ProfileScreen() {
               </span>
               <Icon name="chevron-right" size={15} />
             </button>
-            <button type="button" className="menu__row menu__row--danger" onClick={signOut}>
+            <button type="button" className="menu__row menu__row--danger" onClick={() => void handleSignOut()}>
               <span className="menu__icon">
                 <Icon name="logout" size={17} />
               </span>
@@ -230,6 +248,24 @@ export default function ProfileScreen() {
 
       <TabBar active="profile" />
       <div className="homebar" />
+
+      {privacyOpen ? (
+        <Sheet title="Privacy & data" onClose={() => setPrivacyOpen(false)}>
+          <p className="small">
+            Swiggy tokens are sealed with AES-256-GCM. Fridge photos are sent for one scan and never stored.
+            Deleting your account erases your pantry, logs, plan and Swiggy session immediately — this cannot
+            be undone.
+          </p>
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            <Btn block variant="secondary" size="sm" onClick={() => setPrivacyOpen(false)}>
+              Keep my account
+            </Btn>
+            <Btn block size="sm" onClick={() => void handleDeleteAccount()} disabled={deleting}>
+              {deleting ? 'Deleting everything…' : 'Delete my account and all data'}
+            </Btn>
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

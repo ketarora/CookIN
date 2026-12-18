@@ -1,31 +1,37 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useApp } from '../app/store';
+import { api } from '../app/api';
 import Btn from '../components/Btn';
 import Icon from '../components/Icon';
 
-/** Returning-user sign in. Client validation only; the API validates again. */
+/** Returning-user sign in against POST /auth/login. The API validates again. */
 export default function LoginScreen() {
-  const { signIn, go, back } = useApp();
+  const { signIn, go, back, notify } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = () => {
+  const submit = async (event?: FormEvent) => {
+    event?.preventDefault();
     if (!email.includes('@')) {
       setError('Enter the email you signed up with.');
       return;
     }
-    if (password.length < 6) {
-      setError('Passwords are at least 6 characters.');
+    if (password.length < 8) {
+      setError('Passwords are at least 8 characters.');
       return;
     }
     setError(null);
     setBusy(true);
-    window.setTimeout(() => {
+    try {
+      const user = await api.login({ email: email.trim(), password });
+      signIn(user.displayName);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not sign in');
+    } finally {
       setBusy(false);
-      signIn();
-    }, 550);
+    }
   };
 
   return (
@@ -54,7 +60,7 @@ export default function LoginScreen() {
           <p className="body-text auth__sub">Log in to pick up your plan where you left it.</p>
         </div>
 
-        <div className="auth__form">
+        <form className="auth__form" onSubmit={(e) => void submit(e)}>
           <label className="input-group">
             <span className="input-group__label">Email</span>
             <input
@@ -86,13 +92,17 @@ export default function LoginScreen() {
             </p>
           ) : null}
 
-          <button type="button" className="link auth__forgot">
+          <button
+            type="button"
+            className="link auth__forgot"
+            onClick={() => notify('Password reset is not available in this prototype — use your demo session or sign up.', 'info')}
+          >
             Forgot password?
           </button>
-        </div>
+        </form>
 
         <div className="auth__actions">
-          <Btn block onClick={submit} disabled={busy}>
+          <Btn block type="submit" onClick={() => void submit()} disabled={busy}>
             {busy ? 'Logging in…' : 'Log in'}
           </Btn>
           <p className="small auth__switch">

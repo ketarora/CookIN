@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useApp } from '../app/store';
+import { api } from '../app/api';
 import { RECIPES, recipeById } from '../app/data';
 import Avatar from '../components/Avatar';
 import Btn from '../components/Btn';
@@ -37,6 +38,23 @@ export default function HomeScreen() {
   const { state, openRecipe, go, setSearchQuery } = useApp();
   const [query, setQuery] = useState('');
   const [scanning, setScanning] = useState(false);
+  const [streak, setStreak] = useState<number | null>(null);
+
+  // The streak banner reads the real log instead of asserting a number.
+  useEffect(() => {
+    let alive = true;
+    api
+      .logs(31)
+      .then((res) => {
+        if (alive) setStreak(res.streak);
+      })
+      .catch(() => {
+        if (alive) setStreak(0);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const firstName = state.userName.split(' ')[0];
   const { line, cue } = greetingByHour();
   const featured = recipeById(state.activeRecipeId);
@@ -99,8 +117,16 @@ export default function HomeScreen() {
 
         <button type="button" className="banner pad-x" onClick={() => go('track')}>
           <span className="banner__text">
-            <strong className="banner__title">Congratulations!</strong>
-            <span className="banner__sub">You have eaten healthy meals for 3 days</span>
+            <strong className="banner__title">
+              {streak && streak > 0 ? 'Nice streak!' : 'Start your streak'}
+            </strong>
+            <span className="banner__sub">
+              {streak === null
+                ? 'Loading your cooking log…'
+                : streak > 0
+                  ? `You have cooked healthy meals for ${streak} ${streak === 1 ? 'day' : 'days'}`
+                  : 'Log your first home-cooked meal today'}
+            </span>
           </span>
           <Swoosh width={104} thickness={4.5} />
         </button>

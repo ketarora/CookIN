@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   type ReactNode,
 } from 'react';
 import { INITIAL_PLAN, INITIAL_PURCHASES, INITIAL_STOCK } from './data';
@@ -90,6 +91,7 @@ type Action =
   | { type: 'setSearchQuery'; query: string }
   | { type: 'openCart'; ctx: CartContext }
   | { type: 'toggleStock'; id: string }
+  | { type: 'hydrateStock'; items: StockItem[] }
   | { type: 'applyScan'; detected?: { name: string; quantity: string; category: string; confidence: number | null }[] }
   | { type: 'clearStock' }
   | { type: 'addToShopping'; names: string[] }
@@ -181,12 +183,15 @@ function reducer(state: State, action: Action): State {
           item.id === action.id ? { ...item, available: !item.available } : item,
         ),
       };
+    case 'hydrateStock':
+      return { ...state, stock: action.items };
     case 'applyScan': {
       if (action.detected && action.detected.length > 0) {
         const merged = [...state.stock];
         for (const d of action.detected) {
           const idx = merged.findIndex((s) => s.name.toLowerCase() === d.name.toLowerCase());
-          const available = d.confidence === null || d.confidence >= 0.8;
+          // Matches the server: detections below 55% confidence stay unchecked.
+          const available = d.confidence === null || d.confidence >= 0.55;
           if (idx >= 0) {
             merged[idx] = { ...merged[idx], quantity: d.quantity || merged[idx].quantity, available };
           } else {
@@ -363,6 +368,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const go = useCallback((scene: Scene) => dispatch({ type: 'navigate', scene }), []);
   const back = useCallback(() => dispatch({ type: 'back' }), []);
+  const hydrated = useRef(false);
+
+  // The server pantry is the source of truth once signed in. A fresh demo
+  // account mirrors the starter pantry up so ticks and scans persist.
+  useEffect(() => {
+    if (!state.signedIn) {
+      hydrated.current = false;
+      return;
+    }
+    if (hydrated.current) return;
+    hydrated.current = true;
+    void (async () => {
+      try {
+        let res = await api.stock();
+        if (res.items.length === 0) {
+          for (const item of initialState.stock) {
+            await api.addStockItem({ name: item.name, quantity: item.quantity, category: item.category }).catch(() => undefined);
+          }
+          res = await api.stock();
+        }
+        if (res.items.length > 0) {
+          dispatch({
+            type: 'hydrateStock',
+            items: res.items.map((i) => ({
+              id: i.id,
+              name: i.name,
+              quantity: i.quantity,
+              category: i.category,
+              available: i.status === 'available',
+            })),
+          });
+        }
+      } catch {
+        /* offline: keep the local starter pantry */
+      }
+    })();
+  }, [state.signedIn]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -390,7 +432,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPlan: (id: string) => dispatch({ type: 'setPlan', id }),
       setSearchQuery: (query: string) => dispatch({ type: 'setSearchQuery', query }),
       openCart: (ctx: CartContext) => dispatch({ type: 'openCart', ctx }),
-      toggleStock: (id: string) => dispatch({ type: 'toggleStock', id }),
+      toggleStock: (id: string) => {
+        const item = state.stock.find((i) => i.id === id);
+        dispatch({ type: 'toggleStock', id });
+        // Server ids are UUIDs; local starter ids are not persisted until hydration.
+        if (item && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+          void api.patchStockItem(id, { status: item.available ? 'to_buy' : 'available' }).catch(() => {
+            dispatch({ type: 'toast', message: 'Saved on this device only — API unreachable', tone: 'info' });
+          });
+        }
+      },
       applyScan: (detected) => dispatch({ type: 'applyScan', detected }),
       clearStock: () => dispatch({ type: 'clearStock' }),
       addToShopping: (names: string[]) => dispatch({ type: 'addToShopping', names }),
@@ -409,7 +460,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const nextCount = count !== undefined ? count : Math.min(4, state.loggedMeals + 1);
         dispatch({ type: 'logMeal', count: nextCount });
         void api.logMeal(nextCount, nextCount * 380).catch(() => {
-          /* keep optimistic local log if API is offline */
+          dispatch({ type: 'toast', message: 'Logged on this device only — API unreachable', tone: 'info' });
         });
       },
       like: (id, liked) => dispatch({ type: 'like', id, liked }),

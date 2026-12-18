@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useApp } from '../app/store';
+import { api } from '../app/api';
 import Btn from '../components/Btn';
 import Icon from '../components/Icon';
 
-/** Account creation — three fields, no dark patterns, honest error copy. */
+/** Account creation against POST /auth/signup — three fields, honest error copy. */
 export default function SignupScreen() {
   const { signIn, go, back } = useApp();
   const [name, setName] = useState('');
@@ -12,7 +13,8 @@ export default function SignupScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = () => {
+  const submit = async (event?: FormEvent) => {
+    event?.preventDefault();
     if (name.trim().length < 2) {
       setError('What should we call you?');
       return;
@@ -21,16 +23,20 @@ export default function SignupScreen() {
       setError('That email does not look right.');
       return;
     }
-    if (password.length < 6) {
-      setError('Use at least 6 characters for your password.');
+    if (password.length < 8) {
+      setError('Use at least 8 characters for your password.');
       return;
     }
     setError(null);
     setBusy(true);
-    window.setTimeout(() => {
+    try {
+      const user = await api.signup({ email: email.trim(), password, displayName: name.trim() });
+      signIn(user.displayName.split(' ')[0]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create the account');
+    } finally {
       setBusy(false);
-      signIn(name.trim().split(' ')[0]);
-    }, 650);
+    }
   };
 
   return (
@@ -59,7 +65,7 @@ export default function SignupScreen() {
           <p className="body-text auth__sub">Your fridge scan and logs stay private to you.</p>
         </div>
 
-        <div className="auth__form">
+        <form className="auth__form" onSubmit={(e) => void submit(e)}>
           <label className="input-group">
             <span className="input-group__label">Name</span>
             <input
@@ -101,10 +107,10 @@ export default function SignupScreen() {
               {error}
             </p>
           ) : null}
-        </div>
+        </form>
 
         <div className="auth__actions">
-          <Btn block onClick={submit} disabled={busy}>
+          <Btn block type="submit" onClick={() => void submit()} disabled={busy}>
             {busy ? 'Creating account…' : 'Create account'}
           </Btn>
           <p className="micro auth__legal">
