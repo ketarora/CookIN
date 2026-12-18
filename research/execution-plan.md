@@ -5,6 +5,8 @@
 
 ---
 
+> **Campus pilot definition (before any build spend):** 2 campuses (one hostel-heavy, one PG/shared-flat), 6 weeks, 500 students onboarded (250 per campus), survey n ≥ 300, instrumented diary n = 50. Cost ≈ **₹0.57 lakh** (stipends ₹10,000 · 2 campus ambassadors ₹30,000 · hosting/API ₹15,000 · print/QR ₹2,000). Success gates: verdict acceptance ≥ 50%, basket acceptance ≥ 50% of cook verdicts, ≥ 4/12 diary users cook on 3+ days, median decision time ≤ 90 s, measured Food-displaced share ≤ 22%. Kill criteria: acceptance < 35% by week 3 → stop and pivot to an ingredient top-up shortcut; displaced share > 22% with uplift ≤ +100 bps → stop the cook push and keep Food routing; planned-basket contribution ≤ 0 → stop; any privacy incident → stop. Full argument in `BUSINESS_CASE.md` §5.
+
 ## 1. Three-Phase Execution Plan
 
 ### Phase 1: Prove the Loop (Weeks 1–4 · Pre-Pilot Campus Validation)
@@ -33,7 +35,7 @@
 
 ### Phase 3: Earn the Pilot (Months 4–12 · Swiggy Instamart In-App Integration)
 - **Owner / Team:** 4–6 person Swiggy pod (1 PM, 2 Backend/MCP Engineers, 1 Mobile Engineer, 1 Data Scientist, 1 Design)
-- **Estimated Cost:** **`~₹5.0 Cr`** fully-loaded engineering + ops cost for two quarters (mirrors ₹5 Cr build baseline in `research/model.mjs`; pays back in **~5 months** at Base Case `₹12.2 Cr/yr` contribution lift)
+- **Estimated Cost:** **`~₹5.0 Cr`** fully-loaded engineering + ops cost for two quarters (the ₹5 Cr build baseline in `research/model.mjs`). The student wedge does not repay this on its own (base case ₹1.36 L/yr); release is gated on the campus pilot and must earn payback through book-wide contribution (₹369 cr per 100 bps).
 - **Deliverables:**
   1. Ship **"Tonight's Call"** as a native card inside Swiggy Student Rewards & Instamart home (not a standalone app — zero new install friction).
   2. Wire real-time dark-store SKU inventory & promo margin weights into ingredient matching (favouring high-margin private-label / staples attach).
@@ -70,7 +72,7 @@ SKU Margin Engine                                         [=========]
 |---|---|---|---|---|---|
 | **1. Prove** | Weeks 1–4 | 2 students | **₹0** | Live MCP trace + `n≥60` campus survey | `≥55%` report `≥2` weekly plan failures |
 | **2. Measure** | Weeks 5–12 | 2 + 1 analyst | **₹5,400** | 84-day instrumented campus diary | `≥4/12` cook `3+` days; `≥50%` basket accept |
-| **3. Scale** | Months 4–12 | 4–6 Swiggy pod | **~₹5.0 Cr** | In-app Instamart module + 50k A/B test | `+12%` AOV (`₹691→₹774`), `+200 bps` contribution |
+| **3. Scale** | Months 4–12 | 4–6 Swiggy pod | **~₹5.0 Cr** | In-app Instamart module + 50k A/B test | Net Food + Instamart contribution > 0; displaced Food share ≤ 22% |
 
 ---
 
@@ -82,4 +84,8 @@ SKU Margin Engine                                         [=========]
 | **Cannibalisation of Swiggy Food orders** | Medium | High | Every "Order instead" verdict routes natively to Swiggy Food MCP. Track **net platform contribution across Food + Instamart**, never grocery alone. |
 | **Planned baskets carry no margin lift** | Medium | Critical | Primary Phase 3 A/B metric is **contribution margin**, not AOV. If `Δ contribution ≤ 0` at Month 9, pause scale immediately. |
 | **Cold-start empty pantry** | High | Medium | Zero-typing bootstrap via MCP `get_orders` + fallback Gemini Vision shelf scan. |
+| **Privacy / consent for order-history import** | Medium | High | Explicit opt-in at Swiggy connect, minimum storage, `DELETE /auth/me`, no phone or email in research data, DPDP-aligned retention note. |
+| **AI price or verdict errors** | Medium | Medium | Live SKU prices; estimates shown as estimates; confidence score shown; deterministic heuristic fallback; user confirms before any write. |
+| **Swiggy MCP rate limits (429)** | High | Medium | Shared per-account queue (450 ms pacing), tool-discovery cache, actionable message in UI, ~60 s between live runs. |
+| **Instamart serviceability / hostel kitchen access** | High | High | Validate serviceability by segment in week 1; screener on cooking access; "order" verdict is a first-class outcome. |
 
