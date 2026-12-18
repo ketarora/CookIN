@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db';
-import { asyncHandler, parseBody } from '../lib/http';
+import { ApiError, asyncHandler, parseBody } from '../lib/http';
 import { requireAuth, type AuthedRequest } from '../lib/auth';
 
 const router = Router();
@@ -40,6 +40,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
     const body = parseBody(entrySchema, req.body);
+    const recipe = db.prepare('SELECT 1 FROM recipes WHERE id = ?').get(body.recipeId);
+    if (!recipe) throw new ApiError(404, 'Recipe not found');
     const id = randomUUID();
     db.prepare(
       'INSERT INTO meal_plan_entries (id,user_id,recipe_id,scheduled_date,meal_slot,status,created_at) VALUES (?,?,?,?,?,?,?)',
@@ -54,8 +56,9 @@ router.patch(
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
     const body = parseBody(patchSchema, req.body);
-    db.prepare('UPDATE meal_plan_entries SET status = ? WHERE id = ? AND user_id = ?')
+    const result = db.prepare('UPDATE meal_plan_entries SET status = ? WHERE id = ? AND user_id = ?')
       .run(body.status, body.id, userId);
+    if (Number(result.changes) === 0) throw new ApiError(404, 'Plan entry not found');
     res.json({ ok: true });
   }),
 );

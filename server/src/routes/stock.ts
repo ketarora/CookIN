@@ -121,7 +121,13 @@ router.post(
     const now = new Date().toISOString();
     const inserted: ReturnType<typeof toItem>[] = [];
 
-    for (const item of detected) {
+    // Per ARCHITECTURE.md §3: never silently trust a low-confidence detection.
+    // Only confident items are saved; the rest come back for the user to confirm.
+    const CONFIRM_BELOW = 0.55;
+    const confident = detected.filter((item) => item.confidence >= CONFIRM_BELOW);
+    const needsConfirmation = detected.filter((item) => item.confidence < CONFIRM_BELOW);
+
+    for (const item of confident) {
       const existing = db
         .prepare('SELECT id FROM stock_items WHERE user_id = ? AND lower(name) = lower(?)')
         .get(userId, item.name) as { id: string } | undefined;
@@ -145,7 +151,7 @@ router.post(
       detected: detected.length,
       added: inserted.length,
       items: inserted,
-      needsConfirmation: detected.filter((d) => d.confidence < 0.55),
+      needsConfirmation,
     });
   }),
 );

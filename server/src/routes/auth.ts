@@ -6,7 +6,13 @@ import { db } from '../db';
 import { ApiError, asyncHandler, parseBody } from '../lib/http';
 import { issueTokens, requireAuth, revokeAllForUser, rotateRefreshToken, type AuthedRequest } from '../lib/auth';
 import { rateLimit } from '../lib/rateLimit';
+import { config } from '../config';
 import { seedDemoHistory } from '../seed/demoHistory';
+
+/** Only prototype demo accounts get seeded history; real signups start empty. */
+export function isDemoAccount(email: string): boolean {
+  return email.startsWith('demo-') || email === 'demo@cookin.app';
+}
 
 const router = Router();
 const authLimiter = rateLimit({ windowMs: 60_000, max: 12 });
@@ -36,8 +42,8 @@ router.post(
       'INSERT INTO users (id,email,password_hash,display_name,segment,created_at) VALUES (?,?,?,?,?,?)',
     ).run(id, email, hash, body.displayName, body.segment, new Date().toISOString());
 
-    // Demo only: a populated history makes the receipt/track screens reviewable.
-    seedDemoHistory(id);
+    // Demo accounts only: a populated history makes the receipt/track screens reviewable.
+    if (config.SEED_DEMO_HISTORY && isDemoAccount(email)) seedDemoHistory(id);
 
     const user = { id, email, displayName: body.displayName, segment: body.segment };
     res.status(201).json({ user, ...issueTokens(user) });
@@ -97,7 +103,16 @@ router.delete(
   requireAuth,
   asyncHandler(async (req, res) => {
     const { id } = (req as AuthedRequest).user;
-    for (const table of ['refresh_tokens', 'stock_items', 'meal_plan_entries', 'activity_logs', 'shopping_list_items', 'swiggy_orders']) {
+    for (const table of [
+      'refresh_tokens',
+      'stock_items',
+      'meal_plan_entries',
+      'activity_logs',
+      'shopping_list_items',
+      'swiggy_orders',
+      'swiggy_sessions',
+      'swiggy_pending',
+    ]) {
       db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(id);
     }
     db.prepare('DELETE FROM users WHERE id = ?').run(id);

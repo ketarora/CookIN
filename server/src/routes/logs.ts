@@ -17,6 +17,9 @@ router.use(requireAuth);
  */
 function ensureHistory(userId: string): void {
   if (!config.SEED_DEMO_HISTORY) return;
+  const user = db.prepare('SELECT email FROM users WHERE id = ?').get(userId) as { email: string } | undefined;
+  // Demo accounts only; a real account must start with an empty log.
+  if (!user || !(user.email.startsWith('demo-') || user.email === 'demo@cookin.app')) return;
   const row = db.prepare('SELECT COUNT(*) AS n FROM activity_logs WHERE user_id = ?').get(userId) as {
     n: number;
   };

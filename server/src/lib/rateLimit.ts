@@ -17,6 +17,10 @@ export function rateLimit(options: { windowMs: number; max: number; key?: (req: 
     const bucket = buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {
+      // Keep the map bounded on a long-running process: sweep expired windows.
+      if (buckets.size > 5_000) {
+        for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
+      }
       buckets.set(key, { count: 1, resetAt: now + windowMs });
       next();
       return;
@@ -24,6 +28,7 @@ export function rateLimit(options: { windowMs: number; max: number; key?: (req: 
     bucket.count += 1;
     res.setHeader('X-RateLimit-Remaining', String(Math.max(0, max - bucket.count)));
     if (bucket.count > max) {
+      res.setHeader('Retry-After', String(Math.ceil((bucket.resetAt - now) / 1000)));
       next(new ApiError(429, 'Too many requests — please slow down'));
       return;
     }

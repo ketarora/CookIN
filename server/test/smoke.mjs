@@ -97,3 +97,132 @@ test('Cook In API end-to-end smoke test', async () => {
   assert.equal(afterDel.status, 401);
 });
 
+test('Auth, validation, ownership and refresh rotation hold', async () => {
+  // Validation: weak password and malformed email are rejected before any row is written.
+  const weak = await json('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email: `weak-${Date.now()}@cookin.app`, password: 'short', displayName: 'Weak' }),
+  });
+  assert.equal(weak.status, 400);
+
+  // Default closed: protected routes reject anonymous callers.
+  const anon = await json('/stock');
+  assert.equal(anon.status, 401);
+  const anonRecipes = await json('/recipes');
+  assert.equal(anonRecipes.status, 401);
+
+  const email = `audit-${Date.now()}@cookin.app`;
+  const signup = await json('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email, password: 'cookin-audit-password', displayName: 'Audit Student' }),
+  });
+  assert.equal(signup.status, 201);
+  const hdr = { authorization: `Bearer ${signup.body.accessToken}` };
+
+  // Non-demo accounts start empty and are not seeded with demo history.
+  const freshLogs = await json('/logs', { headers: hdr });
+  assert.equal(freshLogs.status, 200);
+  assert.equal(freshLogs.body.logs.length, 0);
+  const freshReceipt = await json('/agent/receipt', { headers: hdr });
+  assert.equal(freshReceipt.body.mealsCooked, 0);
+
+  // Refresh rotation: the new pair works and the old refresh token is dead.
+  const rotated = await json('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken: signup.body.refreshToken }),
+  });
+  assert.equal(rotated.status, 200);
+  assert.ok(rotated.body.accessToken && rotated.body.refreshToken);
+  const replay = await json('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken: signup.body.refreshToken }),
+  });
+  assert.equal(replay.status, 401);
+  const hdr2 = { authorization: `Bearer ${rotated.body.accessToken}` };
+
+  // Duplicate signup is a 409, not a crash.
+  const dup = await json('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email, password: 'cookin-audit-password', displayName: 'Again' }),
+  });
+  assert.equal(dup.status, 409);
+
+  // Pantry CRUD: add, list, toggle, reject a bad id, delete.
+  const added = await json('/stock/items', {
+    method: 'POST',
+    headers: hdr2,
+    body: JSON.stringify({ name: 'Paneer', quantity: '200 g', category: 'Dairy & Eggs', status: 'available' }),
+  });
+  assert.equal(added.status, 201);
+  const stockId = added.body.item.id;
+  assert.ok(stockId);
+  const patched = await json('/stock/items', {
+    method: 'PATCH',
+    headers: hdr2,
+    body: JSON.stringify({ id: stockId, status: 'to_buy' }),
+  });
+  assert.equal(patched.status, 200);
+  const listed = await json('/stock', { headers: hdr2 });
+  assert.equal(listed.body.items.find((i) => i.id === stockId).status, 'to_buy');
+  const missing = await json('/stock/items', {
+    method: 'PATCH',
+    headers: hdr2,
+    body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000000', status: 'available' }),
+  });
+  assert.equal(missing.status, 404);
+  const badId = await json('/stock/items', {
+    method: 'PATCH',
+    headers: hdr2,
+    body: JSON.stringify({ id: 'not-a-uuid', status: 'available' }),
+  });
+  assert.equal(badId.status, 400);
+  const removed = await json(`/stock/items/${stockId}`, { method: 'DELETE', headers: hdr2 });
+  assert.equal(removed.status, 200);
+
+  // Plan: unknown recipes are rejected, and another user cannot touch the entry.
+  const recipes = await json('/recipes', { headers: hdr2 });
+  assert.ok(recipes.body.recipes.length > 0);
+  const recipeId = recipes.body.recipes[0].id;
+  const bogus = await json('/plan/entries', {
+    method: 'POST',
+    headers: hdr2,
+    body: JSON.stringify({ recipeId: 'does-not-exist', scheduledDate: '2026-12-20', mealSlot: 'dinner' }),
+  });
+  assert.equal(bogus.status, 404);
+  const planned = await json('/plan/entries', {
+    method: 'POST',
+    headers: hdr2,
+    body: JSON.stringify({ recipeId, scheduledDate: '2026-12-20', mealSlot: 'dinner' }),
+  });
+  assert.equal(planned.status, 201);
+  const entryId = planned.body.entry.id;
+
+  const other = await json('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email: `other-${Date.now()}@cookin.app`, password: 'cookin-other-password', displayName: 'Other' }),
+  });
+  const otherHdr = { authorization: `Bearer ${other.body.accessToken}` };
+  const steal = await json('/plan/entries', {
+    method: 'PATCH',
+    headers: otherHdr,
+    body: JSON.stringify({ id: entryId, status: 'completed' }),
+  });
+  assert.equal(steal.status, 404);
+  const mine = await json('/plan/entries', {
+    method: 'PATCH',
+    headers: hdr2,
+    body: JSON.stringify({ id: entryId, status: 'completed' }),
+  });
+  assert.equal(mine.status, 200);
+
+  // A rejected CORS origin is a clean 403; unknown routes return JSON 404.
+  const cors = await fetch(`${BASE}/health`, { headers: { origin: 'https://evil.example' } });
+  assert.equal(cors.status, 403);
+  const unknown = await json('/no-such-route');
+  assert.equal(unknown.status, 404);
+
+  // Clean up both accounts.
+  await json('/auth/me', { method: 'DELETE', headers: hdr2 });
+  await json('/auth/me', { method: 'DELETE', headers: otherHdr });
+});
+

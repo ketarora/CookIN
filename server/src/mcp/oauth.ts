@@ -227,5 +227,13 @@ export async function accessToken(userId: string): Promise<string> {
     disconnect(userId);
     throw new SwiggyNotConnected();
   }
-  return refresh(userId, open(row.refresh_token));
+  let refreshToken: string;
+  try {
+    refreshToken = open(row.refresh_token);
+  } catch {
+    // A tampered or undecryptable token is the same as a dead session.
+    disconnect(userId);
+    throw new SwiggyNotConnected();
+  }
+  return refresh(userId, refreshToken);
 }

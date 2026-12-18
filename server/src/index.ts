@@ -3,7 +3,7 @@ import cors from 'cors';
 import { config, aiProvider } from './config';
 import { geminiKeyStatus, lastModelUsed } from './services/ai';
 import { db } from './db';
-import { errorMiddleware } from './lib/http';
+import { ApiError, errorMiddleware } from './lib/http';
 import authRoutes from './routes/auth';
 import stockRoutes from './routes/stock';
 import recipeRoutes from './routes/recipes';
@@ -20,7 +20,8 @@ app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin || allowed.has(origin)) return callback(null, true);
-      return callback(new Error('Origin not allowed'));
+      // A rejected origin is a 403, not an internal server error.
+      return callback(new ApiError(403, 'Origin not allowed'));
     },
   }),
 );
