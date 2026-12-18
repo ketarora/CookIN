@@ -10,6 +10,7 @@ import { forgetClients, forgetReadCache, type Domain } from '../mcp/client';
 import { clearToolCache } from '../mcp/resolve';
 import { normalizeCart } from '../mcp/cart';
 import { clearTrace, readTrace } from '../mcp/trace';
+import { bestVariant, productList } from '../services/sku';
 
 const router = Router();
 
@@ -70,6 +71,8 @@ router.get(
     const state = typeof req.query.state === 'string' ? req.query.state : '';
     const denied = typeof req.query.error === 'string' ? req.query.error : '';
 
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
     const page = (title: string, body: string, ok: boolean) => `<!doctype html>
 <html><head><meta charset="utf-8"><title>${title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,7 +87,7 @@ router.get(
     background:${ok ? '#cbf263' : '#fff2ef'};color:${ok ? '#4b5a14' : '#d8402c'};font-size:22px;font-weight:800}
 </style></head>
 <body><div class="card"><div class="dot">${ok ? '✓' : '!'}</div>
-<h1>${title}</h1><p>${body}</p></div></body></html>`;
+<h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p></div></body></html>`;
 
     if (denied || !code || !state) {
       res.status(400).send(page('Not connected', 'Swiggy access was not approved. Return to Cook In and try again.', false));
@@ -186,35 +189,39 @@ router.post(
       req.body,
     );
     const toolCalls: ToolCall[] = [];
-    const matched: { skuId: string; name: string; qty: number }[] = [];
+    const matched: { skuId: string; spinId: string; name: string; price: number; qty: number }[] = [];
+    const unmatched: string[] = [];
 
     for (const entry of body.items) {
       const q = entry.quantity ? `${entry.name} ${entry.quantity}` : entry.name;
       const { data, call } = await mcpIntent('searchProducts', { query: q }, userId);
       toolCalls.push(call);
-      const d = data as {
-        products?: { id?: string; skuId?: string; name?: string }[];
-        items?: { id?: string; skuId?: string; name?: string }[];
-        results?: { id?: string; skuId?: string; name?: string }[];
-      };
-      const list = d.products ?? d.items ?? d.results ?? [];
-      const first = list[0];
-      const skuId = first?.id ?? first?.skuId;
-      if (skuId) matched.push({ skuId, name: first?.name ?? entry.name, qty: 1 });
+      // Same scoring as the verdict basket: relevance beats result order.
+      const pick = bestVariant(productList(data), entry.name);
+      if (pick) matched.push({ ...pick, qty: 1 });
+      else unmatched.push(entry.name);
     }
 
     if (matched.length === 0) {
-      res.json({ added: 0, items: [], toolCalls });
+      res.json({ added: 0, items: [], unmatched, toolCalls });
       return;
     }
 
     const { data, call } = await mcpIntent(
       'updateCart',
-      { items: matched.map((m) => ({ skuId: m.skuId, qty: m.qty })) },
+      { items: matched.map((m) => ({ skuId: m.skuId, spinId: m.spinId, qty: m.qty, quantity: m.qty })) },
       userId,
     );
     toolCalls.push(call);
-    res.json({ ...(data as Record<string, unknown>), added: matched.length, toolCalls });
+    // The write invalidates any cached cart read.
+    forgetReadCache();
+    res.json({
+      ...(data as Record<string, unknown>),
+      added: call.ok ? matched.length : 0,
+      items: matched,
+      unmatched,
+      toolCalls,
+    });
   }),
 );
 
@@ -276,16 +283,22 @@ router.post(
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
     const { data, call } = await mcpIntent('checkout', {}, userId);
+    forgetReadCache();
     const order = data as { orderId?: string; order_id?: string; total?: number; items?: unknown };
     const ref = order.orderId ?? order.order_id;
 
-    if (ref) {
+    // Only record an order Swiggy actually accepted, and say why when it did not.
+    if (call.ok && ref) {
       db.prepare(
         'INSERT INTO swiggy_orders (id,user_id,order_ref,kind,total,items,status,transport,created_at) VALUES (?,?,?,?,?,?,?,?,?)',
       ).run(
         randomUUID(), userId, ref, 'instamart', Number(order.total ?? 0),
         JSON.stringify(order.items ?? []), 'CONFIRMED', 'live', new Date().toISOString(),
       );
+    }
+    if (!call.ok) {
+      res.status(422).json({ error: call.error ?? 'Swiggy rejected the order', blocked: blockReason(call.error), toolCall: call });
+      return;
     }
     res.json({ ...order, orderId: ref, toolCall: call });
   }),

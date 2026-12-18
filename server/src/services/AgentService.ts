@@ -70,10 +70,13 @@ function groceryName(raw: string): string {
     .slice(0, 40);
 }
 
+/** Recipe lines that are choices or serving notes, not groceries to buy. */
+const NOT_A_PURCHASE = /(your choice|to taste|optional|for garnish|for serving|as needed|for frying|for drizzling)/i;
+
 /** Deterministic fallback used when no AI provider is configured, so the demo never dead-ends. */
 function heuristic(input: { pantry: PantryLine[]; ingredients: string[]; cookMinutes: number; minutesAvailable: number }): AgentDecision {
   const have = new Set(input.pantry.map((p) => p.name.toLowerCase()));
-  const named = input.ingredients.map(groceryName).filter(Boolean);
+  const named = input.ingredients.map(groceryName).filter((name) => Boolean(name) && !NOT_A_PURCHASE.test(name));
   const basics = new Set(['salt', 'oil', 'water', 'cooking oil']);
   const missing = [...new Set(named)].filter(
     (i) => !basics.has(i.toLowerCase()) && ![...have].some((h) => h.includes(i.toLowerCase()) || i.toLowerCase().includes(h)),
