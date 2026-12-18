@@ -1,4 +1,9 @@
 import express from 'express';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 import cors from 'cors';
 import { config, aiProvider } from './config';
 import { geminiKeyStatus, lastModelUsed } from './services/ai';
@@ -51,6 +56,19 @@ app.use('/plan', planRoutes);
 app.use('/logs', logRoutes);
 app.use('/agent', agentRoutes);
 app.use('/swiggy', swiggyRoutes);
+
+const publicDir = path.resolve(__dirname, '..', 'public');
+if (existsSync(publicDir)) {
+  // Single-service deploy: the built prototype ships inside server/public.
+  app.use(express.static(publicDir));
+  const apiPrefixes = ['/auth', '/stock', '/recipes', '/plan', '/logs', '/agent', '/swiggy', '/health'];
+  app.get('*', (req, res, next) => {
+    if (apiPrefixes.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`))) {
+      return next();
+    }
+    res.sendFile(path.join(publicDir, 'index.html'));
+  });
+}
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorMiddleware);
