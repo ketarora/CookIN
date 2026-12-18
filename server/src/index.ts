@@ -55,7 +55,7 @@ app.use('/swiggy', swiggyRoutes);
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorMiddleware);
 
-app.listen(config.PORT, '127.0.0.1', () => {
+app.listen(config.PORT, '0.0.0.0', () => {
   console.log(`cookin-api listening on http://127.0.0.1:${config.PORT}`);
   console.log(`  ai: ${aiProvider ?? 'none (heuristic fallback)'}`);
   console.log('  swiggy mcp: live OAuth (each user connects their own account)');

@@ -4,8 +4,9 @@
  * access token once on a 401 before retrying.
  */
 
+const envApi = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL;
 const BASE =
-  (window as unknown as { COOKIN_API?: string }).COOKIN_API ?? 'http://127.0.0.1:8787';
+  envApi ?? (window as unknown as { COOKIN_API?: string }).COOKIN_API ?? 'http://127.0.0.1:8787';
 
 type Session = {
   accessToken: string;
