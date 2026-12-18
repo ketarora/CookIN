@@ -13,7 +13,11 @@ const SCOPE = 'mcp:tools mcp:resources mcp:prompts';
 
 /** The redirect the browser comes back to. Must match the registered URI exactly. */
 export function redirectUri(): string {
-  return `http://127.0.0.1:${config.PORT}/swiggy/callback`;
+  const base =
+    process.env.API_BASE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    `http://127.0.0.1:${config.PORT}`;
+  return `${base.replace(/\/$/, '')}/swiggy/callback`;
 }
 
 /** Raised when the user has not completed (or has lost) the Swiggy handshake. */
