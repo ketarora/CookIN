@@ -185,12 +185,12 @@
     <div class="s1-mid">
       <div class="card dark">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="chip dark">Discovery baseline · n=20 (ages 20–30)</span>
-          <span class="chip dark">90% want healthier meals</span>
-          <span class="chip dark">75% cite time &amp; planning</span>
-          <span class="chip dark">3 in 5 order junk or skip</span>
+          <span class="chip dark">Hypothesis · students lack a decision</span>
+          <span class="chip dark">Pre-registered protocol</span>
+          <span class="chip dark">No survey result claimed yet</span>
+          <span class="chip dark">Fieldwork starts week 1</span>
         </div>
-        <div class="quote-box">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s in my hostel kitchen — and get me the 2 things I’m missing.”</div>
+        <div class="quote-box">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s in my hostel kitchen — and get me the 2 things I’m missing.”<br /><span style="font-size:10.5px;font-weight:600;opacity:.65">Formative note, not pilot evidence</span></div>
         <p style="font-size:12px">When a PG or shared-flat student skips planning at 6 PM, Swiggy either gets an unprofitable ₹180 single-item top-up or loses the kitchen occasion altogether. Capturing the <b>plan</b> converts impulse cravings into planned multi-SKU baskets.</p>
       </div>
 
@@ -208,7 +208,7 @@
     </div>
 
     <div class="foot">
-      <span class="srcline">Sources: Swiggy FY25–26 Annual Report &amp; Q2 FY27 Letter (Oct 2026); discovery baseline n=20; protocol locked in research/protocol.md.</span>
+      <span class="srcline">Sources: Swiggy FY25–26 Annual Report &amp; Q2 FY27 Letter (Oct 2026); protocol locked in research/protocol.md. Formative notes are not counted as pilot evidence; no survey results claimed.</span>
       <span class="num">01 / 05</span>
     </div>
   </section>
@@ -248,7 +248,7 @@
       <div class="card dark">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <h3>The Strategic Fork — Why Cook In Argues <em>For</em> Swiggy’s P&amp;L</h3>
-          <span class="chip dark">Zero cannibalisation trap</span>
+          <span class="chip dark">Cannibalisation priced: ₹13.60 per displaced order</span>
         </div>
         <p style="margin-top:6px">Standalone recipe apps fight Swiggy’s revenue. Cook In sits inside <b>Swiggy Student Rewards / Instamart</b> and routes every outcome to a Swiggy transaction:</p>
         <div class="fork-diagram">
@@ -349,7 +349,7 @@
     <div class="head">
       <div>
         <div class="eyebrow">04 · Business Impact &amp; Unit Economics</div>
-        <h2>A small campus cohort pays back in 5 months; the margin mechanism scales book-wide.</h2>
+        <h2>The student wedge is a cheap testbed; the margin mechanism is the prize it earns.</h2>
       </div>
       <div class="tag">Cook <em>in</em> × Swiggy · <b>Food for Thought 2.0</b></div>
     </div>
@@ -357,7 +357,7 @@
     <div class="s4-top">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3>Year-1 Base Cohort Arithmetic (1.5% of 14.8M Instamart MTU)</h3>
+          <h3>Year-1 Student Cohort (50 campuses · base case: skipped nights only)</h3>
           <span class="chip good">Reproducible: research/model.mjs</span>
         </div>
         <table>
@@ -365,37 +365,37 @@
             <tr><th>Driver</th><th class="r">Baseline (Today)</th><th class="r">With Cook In (Base)</th><th class="r">Delta</th></tr>
           </thead>
           <tbody>
-            <tr><td>Engaged monthly users</td><td class="r mono">—</td><td class="r mono"><strong>222,000</strong></td><td class="r mono">1.5% MTU</td></tr>
-            <tr><td>Orders / user / month</td><td class="r mono">2.80</td><td class="r mono"><strong>3.40</strong></td><td class="r mono pos">+21%</td></tr>
-            <tr><td>Average order value (AOV)</td><td class="r mono">₹691</td><td class="r mono"><strong>₹774</strong></td><td class="r mono pos">+12%</td></tr>
-            <tr><td>Monthly cohort GOV</td><td class="r mono">₹42.95 Cr</td><td class="r mono"><strong>₹58.42 Cr</strong></td><td class="r mono pos">+₹15.47 Cr/mo</td></tr>
-            <tr><td>Contribution margin (% GOV)</td><td class="r mono neg">−1.0%</td><td class="r mono pos"><strong>+1.0%*</strong></td><td class="r mono pos">+200 bps*</td></tr>
-            <tr><td><strong>Monthly cohort contribution</strong></td><td class="r mono neg"><strong>−₹0.43 Cr</strong></td><td class="r mono pos"><strong>+₹0.58 Cr</strong></td><td class="r mono pos"><strong>+₹1.01 Cr/mo</strong></td></tr>
+            <tr><td>Students in funnel <span style="color:var(--mute)">(50 campuses)</span></td><td class="r mono">—</td><td class="r mono"><strong>150,000</strong></td><td class="r mono">× 60% kitchen</td></tr>
+            <tr><td>Order delivery weekly</td><td class="r mono">—</td><td class="r mono"><strong>45,000</strong></td><td class="r mono">× 50%</td></tr>
+            <tr><td>Engaged students</td><td class="r mono">—</td><td class="r mono"><strong>4,500</strong></td><td class="r mono">10% adoption</td></tr>
+            <tr><td>Cooked nights / month</td><td class="r mono">—</td><td class="r mono"><strong>3,780</strong></td><td class="r mono">0.84 / student</td></tr>
+            <tr><td>Gap basket contribution</td><td class="r mono neg">−1.0% today</td><td class="r mono pos"><strong>+1.0%*</strong></td><td class="r mono pos">+200 bps*</td></tr>
+            <tr><td><strong>Net contribution / cooked night</strong></td><td class="r mono neg"><strong>−₹13.60 if displaced</strong></td><td class="r mono pos"><strong>+₹3.00</strong></td><td class="r mono">22% break-even</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="scen-stack">
         <div class="scen">
-          <div><b>Conservative</b><small>0.5% adoption · 74k users · 14.8 mo payback</small></div>
-          <div class="val mono">₹4.1 Cr/yr</div>
+          <div><b>Conservative</b><small>20 campuses · 8% · 1,440 students</small></div>
+          <div class="val mono">₹43.5 k/yr</div>
         </div>
         <div class="scen hi">
-          <div><b>Base Case (Year 1)</b><small>1.5% adoption · 222k users · 4.9 mo payback</small></div>
-          <div class="val mono">₹12.2 Cr/yr</div>
+          <div><b>Base Case (Year 1)</b><small>50 campuses · 10% · 4,500 students</small></div>
+          <div class="val mono">₹1.36 L/yr</div>
         </div>
         <div class="scen">
-          <div><b>Scale (Year 3)</b><small>5.0% adoption · 740k users · 1.5 mo payback</small></div>
-          <div class="val mono">₹40.6 Cr/yr</div>
+          <div><b>Scale (Year 3)</b><small>300 campuses · 20% · 54,000 students</small></div>
+          <div class="val mono">₹16.3 L/yr</div>
         </div>
       </div>
     </div>
 
     <div class="s4-bottom">
       <div class="card">
-        <div class="eyebrow">Year-1 Incremental GOV</div>
-        <div class="kpi-num mono pos">+₹185.6 Cr</div>
-        <p>Generated by turning 1-item late-night impulse orders into planned multi-ingredient cooking gap baskets.</p>
+        <div class="eyebrow">Cannibalisation, Priced</div>
+        <div class="kpi-num mono neg">−₹13.60</div>
+        <p>Food margin forgone per displaced order (₹400 × 3.4%). A cooked night gains ₹3.00, so more than 22% displacement at +200 bps makes the programme net negative.</p>
       </div>
       <div class="card dark">
         <div class="eyebrow" style="color:var(--lime)">Book-Wide Margin Optionality</div>
@@ -405,12 +405,12 @@
       <div class="card">
         <div class="eyebrow">Build Cost &amp; Why Margin Flips</div>
         <div class="kpi-num mono">~₹5.0 Cr</div>
-        <p>4–6 person pod for 2 quarters. Planned baskets shift mix toward staples &amp; private-label attach while lowering single-unit delivery drag.</p>
+        <p>4–6 person pod for 2 quarters, released only after the ₹0.57 L campus pilot clears its gates. The student wedge does not repay it; book-wide margin must.</p>
       </div>
     </div>
 
     <div class="foot">
-      <span class="srcline">Sources: Swiggy FY26 Annual Report &amp; Q2 FY27 Letter. *+200 bps planned-basket contribution lift is an explicit pilot hypothesis tested in Phase 3 A/B.</span>
+      <span class="srcline">Sources: Swiggy FY26 Annual Report &amp; Q2 FY27 Letter. *+200 bps planned-basket contribution lift is an explicit pilot hypothesis tested in Phase 3 A/B; Food AOV ₹400 and gap basket ₹300 are assumptions measured in the pilot.</span>
       <span class="num">04 / 05</span>
     </div>
   </section>
@@ -459,7 +459,7 @@
           <li>Add Dineout &amp; Scenes MCP servers for weekend group outings.</li>
           <li>8-week RCT on 50k campus MTUs measuring <b>contribution margin</b>.</li>
         </ul>
-        <div class="gate">Gate: +12% AOV (₹774) &amp; positive contribution delta vs control</div>
+        <div class="gate">Gate: net Food + Instamart contribution &gt; 0; displaced Food share ≤ 22%</div>
       </div>
     </div>
 
