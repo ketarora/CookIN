@@ -6,13 +6,14 @@ Everything needed to field campus research, run reproducible analysis, model uni
 research/
   survey.md                the instrument, read aloud as written (v1.0)
   DEPLOY-SURVEY.md         5-min Google Form build guide + 48-hr campus blitz playbook
+  code.gs                  Google Apps Script builder for the campus survey form
   protocol.md              pre-registered hypotheses, gates, falsifiers & change log
   interview-guide.md       30-minute discovery interview
   execution-plan.md        3-phase rollout, timeline/Gantt, costs & risk register
   VIDEO-SCRIPT.md          2:30–3:00 prototype walkthrough recording script
   honesty.md               explicit provenance ledger (verified vs pending OTP/fieldwork)
   analyze.mjs              survey + diary analysis → findings.json
-  model.mjs                the Year-1 / Year-3 business impact model on Slide 04
+  model.mjs                student-cohort impact model with Food cannibalisation and sensitivity
   campus-survey.html       offline mobile intercept collector → downloads exact responses.csv
   export-trace.mjs         captures authenticated GET /swiggy/trace → research/live-trace.json
   responses.sample.csv     SYNTHETIC 12-row fixture
