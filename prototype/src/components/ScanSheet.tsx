@@ -20,43 +20,52 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-/** Fridge-scan capture flow — sends real image bytes to Gemini Vision via /stock/scan with clean offline fallback. */
+/** Fridge-scan capture flow — sends real image bytes to Gemini Vision via /stock/scan. No fake detections. */
 export default function ScanSheet({ onClose }: Props) {
   const { applyScan, go } = useApp();
-  const [stage, setStage] = useState<'idle' | 'scanning' | 'done'>('idle');
+  const [stage, setStage] = useState<'idle' | 'scanning' | 'done' | 'error'>('idle');
   const [previewUrl, setPreviewUrl] = useState('/img/veggies.jpg');
   const [statusNote, setStatusNote] = useState('Point at the shelf or upload a fridge photo');
   const [detectedCount, setDetectedCount] = useState(0);
   const [lowConfidenceCount, setLowConfidenceCount] = useState(0);
+  const [lastBase64, setLastBase64] = useState<{ base64: string; mimeType: string } | null>(null);
 
   const scanBytes = async (base64: string, mimeType: string) => {
     setStage('scanning');
+    setLastBase64({ base64, mimeType });
     setStatusNote('Sending photo to Gemini Vision…');
     try {
       const res = await api.scan(base64, mimeType);
       setDetectedCount(res.detected);
       setLowConfidenceCount(res.needsConfirmation.length);
-      applyScan(
-        res.items.map((item) => ({
+      // Low-confidence detections come back unsaved and land in the stocklist unchecked.
+      const low = res.needsConfirmation.map((item) => ({
+        name: item.name,
+        quantity: item.quantity ?? '1',
+        category: item.category ?? 'Other',
+        confidence: item.confidence,
+      }));
+      applyScan([
+        ...res.items.map((item) => ({
           name: item.name,
           quantity: item.quantity,
           category: item.category,
           confidence: item.confidence,
         })),
-      );
+        ...low,
+      ]);
       setStatusNote(
-        res.needsConfirmation.length > 0
-          ? `${res.detected} items detected · ${res.needsConfirmation.length} low-confidence flagged for check`
-          : `${res.detected} items detected via vision AI — editable before saving`,
+        res.detected === 0
+          ? 'No food items were recognised in that photo — try a brighter, closer shot'
+          : res.needsConfirmation.length > 0
+            ? `${res.detected} items detected · ${res.needsConfirmation.length} below 55% confidence left unchecked`
+            : `${res.detected} items detected via vision AI — editable in your stocklist`,
       );
       setStage('done');
-    } catch {
-      // Offline / API unreachable fallback keeps walkthrough reliable.
-      setDetectedCount(14);
-      setLowConfidenceCount(0);
-      applyScan();
-      setStatusNote('14 ingredients found — editable before saving');
-      setStage('done');
+    } catch (err) {
+      // Never invent a scan result: say what failed and let the user retry.
+      setStatusNote(err instanceof Error ? err.message : 'The scan could not be completed');
+      setStage('error');
     }
   };
 
@@ -65,13 +74,13 @@ export default function ScanSheet({ onClose }: Props) {
     setStatusNote('Reading shelf photo…');
     try {
       const res = await fetch('/img/veggies.jpg');
+      if (!res.ok) throw new Error('Sample photo not found');
       const blob = await res.blob();
       const base64 = await blobToBase64(blob);
       await scanBytes(base64, 'image/jpeg');
-    } catch {
-      setDetectedCount(14);
-      applyScan();
-      setStage('done');
+    } catch (err) {
+      setStatusNote(err instanceof Error ? err.message : 'Could not load the sample photo');
+      setStage('error');
     }
   };
 
@@ -102,8 +111,18 @@ export default function ScanSheet({ onClose }: Props) {
           </Btn>
         ) : (
           <div className="scan__actions">
-            <Btn block onClick={() => void runSampleScan()} disabled={stage === 'scanning'} icon="camera">
-              {stage === 'scanning' ? 'Reading ingredients…' : 'Scan sample shelf with AI'}
+            {stage === 'error' ? (
+              <p className="form-error" role="alert">
+                {statusNote}
+              </p>
+            ) : null}
+            <Btn
+              block
+              onClick={() => (lastBase64 ? void scanBytes(lastBase64.base64, lastBase64.mimeType) : void runSampleScan())}
+              disabled={stage === 'scanning'}
+              icon="camera"
+            >
+              {stage === 'scanning' ? 'Reading ingredients…' : stage === 'error' ? 'Try again' : 'Scan sample shelf with AI'}
             </Btn>
             <label className="scan__upload">
               <Icon name="plus" size={14} />
@@ -131,8 +150,8 @@ export default function ScanSheet({ onClose }: Props) {
 
       <p className="small scan__note">
         {lowConfidenceCount > 0
-          ? 'Items under 55% confidence stay unchecked so you never trust a wrong detection.'
-          : 'Photos go straight to your stocklist and are never shared. You can also edit items by hand.'}
+          ? 'Items under 55% confidence are not saved — they appear unchecked in your stocklist for you to confirm.'
+          : 'Photos are sent to the vision model for this scan only and are never stored. You can edit items by hand.'}
       </p>
     </Sheet>
   );

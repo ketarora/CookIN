@@ -78,7 +78,9 @@ export default function ForkScreen() {
     const picked = recipe.ingredientGroups.flatMap((group) => {
       const oneOf = /choose one|alternativ|optional|either/i.test(group.heading);
       const items = oneOf ? group.items.slice(0, 1) : group.items;
-      return items.map((item) => cleanIngredient(item)).filter(Boolean);
+      return items
+        .map((item) => cleanIngredient(item))
+        .filter((name) => Boolean(name) && !/(your choice|to taste|optional|for garnish|for serving|as needed|for frying|for drizzling)/i.test(name));
     });
     return dedupe(picked);
   }, [recipe]);

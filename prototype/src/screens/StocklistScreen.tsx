@@ -136,8 +136,8 @@ export default function StocklistScreen() {
 
             <div className="pad stock__note">
               <p className="small">
-                Scanned items are never trusted blindly — anything below 80% confidence stays unchecked for you
-                to confirm.
+                Scanned items are never trusted blindly — anything below 55% confidence is not saved and stays
+                unchecked for you to confirm.
               </p>
             </div>
           </>

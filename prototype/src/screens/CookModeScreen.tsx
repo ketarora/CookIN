@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../app/store';
 import { recipeById } from '../app/data';
 import Btn from '../components/Btn';
@@ -13,6 +13,18 @@ export default function CookModeScreen() {
   const index = Math.min(Math.max(state.cookStep, 1), total);
   const step = recipe.steps[index - 1];
   const isLast = index === total;
+  const speechOk = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  // Hands-free cooking: narrate the current step when the toggle is on.
+  useEffect(() => {
+    if (!audio || !speechOk) return;
+    const utterance = new SpeechSynthesisUtterance(`${step.title}. ${step.body.join('. ')}`);
+    utterance.lang = 'en-IN';
+    utterance.rate = 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    return () => window.speechSynthesis.cancel();
+  }, [audio, speechOk, step]);
 
   return (
     <div className="scene scene--push">
@@ -55,12 +67,17 @@ export default function CookModeScreen() {
             role="switch"
             aria-checked={audio}
             aria-label="Audio narration"
+            disabled={!speechOk}
             onClick={() => setAudio(!audio)}
           >
             <span className="toggle__knob" />
           </button>
           <span className="micro cook__audio-hint">
-            {audio ? 'Reading the step aloud' : 'Hands-free narration'}
+            {!speechOk
+              ? 'Audio narration is not supported in this browser'
+              : audio
+                ? 'Reading the step aloud'
+                : 'Hands-free narration'}
           </span>
         </div>
 
