@@ -4,6 +4,8 @@
 
 Cook In is the AI planning layer for India’s college students that decides *cook or order*, routes every missing ingredient into an Instamart basket through Swiggy's live MCP servers, and routes rushed sessions to Swiggy Food.
 
+> Keep this repository private until Swiggy approves public sharing. Share the walkthrough video by unlisted link.
+
 ---
 
 ## Read this first
@@ -12,8 +14,8 @@ Cook In is the AI planning layer for India’s college students that decides *co
 |---|---|---|
 | 1 | `_deck/Cook-In-Submission-5-Slides.pdf` | **The 5-slide competition PDF** (strictly within the 5-slide brief limit), generated from `_deck/submission-deck.html`. |
 | 2 | `_deck/deck.html` | Extended 14-slide deep-dive appendix. |
-| 3 | `BUSINESS_CASE.md` | The full financial model (`₹12.2 Cr/yr` base contribution swing, `4.9 mo` payback), sources cited. |
-| 4 | `research/` | Campus Google Form deploy guide (`DEPLOY-SURVEY.md`), pre-registered protocol (`protocol.md`), execution roadmap (`execution-plan.md`), video script (`VIDEO-SCRIPT.md`), honesty ledger (`honesty.md`), and analysis scripts (`analyze.mjs`, `model.mjs`). |
+| 3 | `BUSINESS_CASE.md` | The full argument: campus insight, solution, journey and stakeholders, student-cohort model with cannibalisation and sensitivity, risks, and a defined 6-week campus pilot. |
+| 4 | `research/` | Google Form builder (`code.gs`), deploy guide (`DEPLOY-SURVEY.md`), pre-registered protocol (`protocol.md`), execution roadmap (`execution-plan.md`), video script (`VIDEO-SCRIPT.md`), honesty ledger (`honesty.md`), impact model (`model.mjs`) and analysis script (`analyze.mjs`). |
 | 5 | `prototype/` + `server/` | The working product (React 19 + Express/SQLite + Gemini 3 Flash/Vision + live Swiggy MCP OAuth 2.1 PKCE). |
 
 ## Run the prototype
@@ -31,9 +33,9 @@ Open `http://127.0.0.1:4321`. The app bootstraps a demo account automatically. D
 ## Reproduce the numbers
 
 ```bash
-node research/model.mjs                                    # impact model on slide 04
+node research/model.mjs                                    # student cohort, cannibalisation, sensitivity
 node research/analyze.mjs                                  # real CSVs (or .sample.csv fallback)
-node research/analyze.mjs projected-responses.csv projected-diary.csv   # test 65-row fixture
+node research/analyze.mjs projected-responses.csv projected-diary.csv   # test 65-row synthetic fixture
 ```
 
 ## What is real & verified
@@ -42,23 +44,24 @@ node research/analyze.mjs projected-responses.csv projected-diary.csv   # test 6
 - **AI & Vision:** Live Gemini powers real-time `cook` vs `order` verdicts across dynamic `15m / 35m / 60m` & budget constraints, plus real fridge-photo ingredient detection (`POST /stock/scan`). Two API keys rotate per request when one hits its free-tier quota, and a model ladder (`gemini-3-flash-preview` → `gemini-flash-lite-latest` → `gemini-3.5-flash-lite`) sits behind it, then cross-provider OpenRouter, then a deterministic heuristic. `GET /health` reports the model that actually answered (`aiModel`) and per-key cooldown, so the AI claim is checkable rather than asserted.
 - **Backend:** Express + zod + `node:sqlite`, JWT with refresh rotation, bcrypt, rate limiting, persistent meal logs (`POST /logs`) backing the monthly receipt.
 - **UI:** 22-scene Cook In design system with micro-interactions, real photo upload scan sheet, empty-state onboarding, and a 9:16 shareable savings card (`ShareCard`).
+- **Demo data:** the receipt on the demo account (₹8,820 / 49 meals / 17.2 kg food / 117.6 kg CO₂) comes from **seeded demo meal logs**, not a real user. CO₂ uses 2.4 kg CO₂e per delivery avoided; food waste uses 0.35 kg per meal.
 
 ## What is not yet proven (action items before upload)
 
 See `research/honesty.md` for full details:
 
-1. **Live reads verified; cart write blocked by delivery zone:** OAuth is complete and `tools/list` (17 tools), `get_addresses`, `search_products` (real SKUs and prices) and a live AI verdict all work against the connected account. `update_cart` returns Swiggy's own message — *"The selected address is not serviceable"* — because none of the account's saved addresses is inside an Instamart delivery zone. The UI states this explicitly instead of faking a cart. Add a serviceable address in Swiggy to complete `update_cart → view_cart → checkout`, then capture it in `research/live-trace.json`.
+1. **Live reads verified; cart write blocked by delivery zone:** OAuth is complete and `tools/list`, `get_addresses`, `search_products` (real SKUs and prices) and a live AI verdict all work against the connected account. `update_cart` returns Swiggy's own message — *"The selected address is not serviceable"* — because none of the account's saved addresses is inside an Instamart delivery zone. The UI states this explicitly instead of faking a cart. Add a serviceable address in Swiggy to complete `update_cart → view_cart → checkout`, then capture it in `research/live-trace.json`.
 
 > Note: Swiggy rate-limits aggressively (HTTP 429). The client now surfaces that as an actionable message and caches tool discovery; leave ~60s between live runs during a demo.
-2. **Primary campus fieldwork is ready to field:** `research/DEPLOY-SURVEY.md` has the copy-paste Google Form + 48-hour campus sprint playbook. `projected-responses.csv` and `findings.json` are explicitly flagged as **SYNTHETIC** fixtures until replaced with `research/responses.csv` and `research/diary.csv`.
-3. **Final video walkthrough:** Record 2:30–3:00 min following `research/VIDEO-SCRIPT.md` after OTP approval.
+2. **Primary campus fieldwork has not been collected:** all `n = 61` survey and `n = 12` diary figures in `findings.json` are **synthetic fixtures** (`synthetic: true`). Use `research/code.gs` or `research/DEPLOY-SURVEY.md` to field the survey, export real CSVs to `research/responses.csv` and `research/diary.csv`, then re-run `node research/analyze.mjs`. Do not cite synthetic rows as findings.
+3. **Final video walkthrough:** Record 2:30–3:00 min following `research/VIDEO-SCRIPT.md` after OTP approval. Name the MCP call behind each step and state plainly what is live vs blocked.
 
 ## Repository
 
 ```
 _deck/          5-slide competition PDF + HTML + 14-slide appendix + screenshots
-research/       survey deploy guide, execution plan, video script, protocol, analysis, model
+research/       survey form builder, deploy guide, execution plan, video script, protocol, analysis, model
 prototype/      React 19 + TS + Vite client
 server/         Express + TS API, Gemini 3 + live Swiggy MCP client
-PRD.md ARCHITECTURE.md SCHEMA.md RULES.md MEMORY.md   project source of truth
+PRD.md ARCHITECTURE.md SCHEMA.md   product and system docs
 ```

@@ -29,9 +29,11 @@ Cook In is that layer. It reads the pantry, decides **cook or order**, prices th
 
 |  |  |
 |---|---|
-| **₹760** | median weekly delivery spend for the students we interviewed |
-| **63.9%** | report two or more "nothing to cook" failures in a single week |
-| **+200 bps** | contribution lift needed on planned baskets to justify the model |
+| **4 servers · 62 tools** | Swiggy MCP discovered at runtime — no mock transport anywhere |
+| **+₹3.00 a cooked night** | base-case contribution, counted only on nights that would otherwise be skipped |
+| **22% break-even** | most cooked nights that can displace a Food order at +200 bps before net value turns negative |
+
+> The campus survey is designed and pre-registered but not yet fielded. No synthetic figure is quoted here as a finding.
 
 ---
 
@@ -44,7 +46,7 @@ Cook In is that layer. It reads the pantry, decides **cook or order**, prices th
 <td align="center" width="33%"><img src="assets/screens/verdict.png" width="250" alt="Verdict — cook or order"><br><sub><b>Tonight's call</b><br>Confidence, reasoning, priced gap</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="assets/screens/receipt.png" width="250" alt="Monthly savings receipt"><br><sub><b>Receipt</b><br>₹ kept, meals cooked, CO₂ avoided</sub></td>
+<td align="center"><img src="assets/screens/receipt.png" width="250" alt="Monthly savings receipt"><br><sub><b>Receipt</b><br>Demo account with seeded meal logs</sub></td>
 <td align="center"><img src="assets/screens/monthly.png" width="250" alt="Monthly log calendar"><br><sub><b>Monthly log</b><br>Every day accounted for</sub></td>
 <td align="center"><img src="assets/screens/profile.png" width="250" alt="Profile and Swiggy connection"><br><sub><b>Swiggy hub</b><br>Live tool counts, not a logo</sub></td>
 </tr>
@@ -131,24 +133,36 @@ Unconnected accounts get `HTTP 428` with an actionable body. `GET /swiggy/trace`
 
 ## Why Swiggy, and what it is worth
 
-Instamart's gross order value reached **₹28,496 cr** in FY26, up 94.1% YoY, while contribution sat at **−2.8% of GOV**. Quick commerce is structurally a top-up channel: the user opens the app with one craving already chosen, so the basket is capped by the size of that intent. The levers left are **basket size** and **frequency**, and both are planning problems, not acquisition problems.
+Instamart's gross order value reached **₹28,496 cr** in FY26, up 94.1% YoY, while contribution sat at **−2.8% of GOV** (FY26). By Q2 FY27 contribution had improved to **−1.0% of GOV** — still negative — while Food earns **+3.4% of GOV** in adjusted EBITDA. Quick commerce is structurally a top-up channel: the basket is capped by the size of the intent that opened the app. The levers left are **basket size** and **frequency**, and both are planning problems.
 
 <div align="center">
-  <img src="assets/impact.svg" alt="Year one contribution improvement by adoption scenario" width="100%">
+  <img src="assets/impact.svg" alt="Student cohort contribution scenarios and the cannibalisation break-even" width="100%">
 </div>
 
-| Scenario | Adoption | Cohort | Incremental GOV / yr | Contribution / yr | Payback |
-|---|:--:|--:|--:|--:|:--:|
-| Conservative | 0.5% | 74,000 | ₹61.9 cr | ₹4.1 cr | 14.8 mo |
-| **Base** | **1.5%** | **222,000** | **₹185.6 cr** | **₹12.2 cr** | **4.9 mo** |
-| Scale (Yr 3) | 5.0% | 740,000 | ₹618.8 cr | ₹40.6 cr | 1.5 mo |
+A cooked night is priced as a platform decision, not a win:
 
 ```
-Before:  222,000 × 2.8 orders × ₹691 AOV  = ₹42.95 cr GOV / month  →  −₹0.43 cr contribution
-After:   222,000 × 3.4 orders × ₹774 AOV  = ₹58.42 cr GOV / month  →  +₹0.58 cr contribution
+gain  = gap basket ₹300 × planned contribution (+1.0% at +200 bps) = +₹3.00
+loss  = Food AOV ₹400 × Food margin +3.4% × share displaced         = −₹13.60 per displaced night
 ```
 
-Every assumption is a named line in [`research/model.mjs`](research/model.mjs) — run `node research/model.mjs` and you get the table above from the same numbers. The full argument, with sources and the falsifiers that would break it, is in [`BUSINESS_CASE.md`](BUSINESS_CASE.md).
+The base case counts value **only on nights that would otherwise have been skipped**. The cohort comes from a student funnel: 50 campuses × 3,000 students × 60% cooking access × 50% order weekly × 10% adoption = **4,500 engaged students** → **3,780 cooked nights a month** → **₹1.36 L of contribution a year**. That is small — the student wedge does not repay a ₹5 cr build on its own, and we say so. It is a cheap testbed for the book-wide prize below.
+
+| Scenario | Campuses | Adoption | Engaged | Contribution / yr (base case) |
+|---|:--:|:--:|--:|--:|
+| Conservative | 20 | 8% | 1,440 | ₹43.5 k |
+| **Base (Yr 1)** | **50** | **10%** | **4,500** | **₹1.36 L** |
+| Scale (Yr 3) | 300 | 20% | 54,000 | ₹16.3 L |
+
+**Sensitivity — net ₹ per cooked night**
+
+| Planned uplift | 0% displaced | 10% | 22% | 30% | 50% |
+|---|---:|---:|---:|---:|---:|
+| +0 bps (−1.0%) | −₹3.00 | −₹4.36 | −₹5.99 | −₹7.08 | −₹9.80 |
+| +100 bps (0.0%) | ₹0.00 | −₹1.36 | −₹2.99 | −₹4.08 | −₹6.80 |
+| **+200 bps (+1.0%)** | **+₹3.00** | **+₹1.64** | **+₹0.01** | **−₹1.08** | **−₹3.80** |
+
+At +200 bps, up to **22%** of cooked nights can displace a Food order before net value turns negative. The pilot measures that share; nights with strong order intent route to Food instead. The prize is not the cohort: every **100 bps** of contribution across Instamart's ₹36,920 cr book is worth **₹369 cr a year**. Every assumption is a named constant in [`research/model.mjs`](research/model.mjs) — run `node research/model.mjs` to get these tables. Sources, stakeholders, risks, pilot gates and kill criteria are in [`BUSINESS_CASE.md`](BUSINESS_CASE.md).
 
 ---
 
@@ -162,9 +176,9 @@ This section exists because a prototype that overclaims is worse than a smaller 
 | `tools/list` across 4 servers → 62 tools | **Live** — reproduced on every reconnect |
 | `get_addresses`, `search_products` with real SKUs and prices | **Live** |
 | Gemini cook-vs-order verdict, including a live 95%-confidence run | **Live** — `aiModel` reported in `/health` |
-| Receipt arithmetic from persisted meal logs | **Live** — ₹8,820 / 49 meals / 17.2 kg / 117.6 kg CO₂ |
+| Receipt screen (₹8,820 / 49 meals / 17.2 kg / 117.6 kg CO₂) | **Demo data** — seeded meal logs on the demo account. CO₂ uses 2.4 kg CO₂e per delivery avoided; food waste uses 0.35 kg per meal |
 | `update_cart` → `checkout` | **Blocked by Swiggy**, not by code: every saved address on the test account is outside an Instamart zone. The UI says so and keeps prices real |
-| Campus survey results (n = 61) | **Synthetic fixture** — clearly labelled `synthetic: true` in `findings.json`; the survey kit is ready to field |
+| Campus survey results (n = 61) | **Synthetic fixture, not findings** — `synthetic: true` in `findings.json`; the survey (`research/code.gs`) is ready to field. No campus number is quoted in this README |
 
 ---
 
@@ -230,10 +244,10 @@ server/             Express + TypeScript API
   src/services/     Gemini client with rotation + ladder · recognition · agent
   src/routes/       auth · stock · recipes · plan · logs · agent · swiggy
   test/             smoke tests
-research/           pre-registered protocol, survey kit, impact model, analysis scripts
+research/           pre-registered protocol, survey form builder, impact model, analysis scripts
 _deck/              5-slide submission PDF, 14-slide appendix, source HTML
 assets/             README banner, architecture & flow diagrams, impact chart, product screenshots
-PRD.md · ARCHITECTURE.md · SCHEMA.md · RULES.md · MEMORY.md   the source of truth
+PRD.md · ARCHITECTURE.md · SCHEMA.md   product and system docs
 ```
 
 ---
@@ -243,7 +257,7 @@ PRD.md · ARCHITECTURE.md · SCHEMA.md · RULES.md · MEMORY.md   the source of 
 ```bash
 cd server    && npx tsc --noEmit && npm test     # typecheck + smoke
 cd prototype && npx tsc -b --noEmit && npm run build
-node research/model.mjs                           # the impact table above
+node research/model.mjs                           # the impact tables above
 ```
 
 ---
