@@ -132,16 +132,50 @@ export class ApiError extends Error {
   }
 }
 
+function isValidSession(candidate: unknown): candidate is Session {
+  if (!candidate || typeof candidate !== 'object') return false;
+  const s = candidate as Partial<Session>;
+  return (
+    typeof s.accessToken === 'string' &&
+    s.accessToken.split('.').length === 3 &&
+    typeof s.refreshToken === 'string' &&
+    s.refreshToken.length >= 10 &&
+    typeof s.email === 'string' &&
+    s.email.includes('@') &&
+    typeof s.password === 'string'
+  );
+}
+
+/** True if the JWT `exp` claim is missing or within 30 seconds of expiry. */
+function isJwtExpiringSoon(token: string): boolean {
+  try {
+    const part = token.split('.')[1];
+    if (!part) return true;
+    const norm = part.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+    const payload = JSON.parse(atob(norm + pad)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now() + 30_000;
+  } catch {
+    return true;
+  }
+}
+
 function loadSession(): Session | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (isValidSession(parsed)) return parsed;
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
   } catch {
     return null;
   }
 }
 
 function saveSession(next: Session): void {
+  if (!isValidSession(next)) return;
   session = next;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -159,144 +193,162 @@ function clearSession(): void {
   }
 }
 
-/** Shared in-flight bootstrap so StrictMode double-mounts cannot create two accounts. */
-let booting: Promise<Session> | null = null;
+/** Single shared mutex across bootstrap and 401 recovery so parallel mounts never race. */
+let authGate: Promise<Session> | null = null;
 let refreshing: Promise<Session | null> | null = null;
-let recovering: Promise<Session | null> | null = null;
 
-/** Creates or signs into a stable demo account for this browser. */
-async function bootstrapSession(): Promise<Session> {
-  if (!booting) {
-    booting = doBootstrap().finally(() => {
-      booting = null;
+async function postAuthJson(
+  path: string,
+  payload: Record<string, unknown>,
+  retriesLeft = 1,
+): Promise<{ status: number; ok: boolean; body: Record<string, unknown> }> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
     });
+  } catch (err) {
+    if (retriesLeft > 0) {
+      await new Promise((r) => setTimeout(r, 700));
+      return postAuthJson(path, payload, retriesLeft - 1);
+    }
+    throw err;
   }
-  return booting;
+  if ((res.status === 502 || res.status === 503 || res.status === 504) && retriesLeft > 0) {
+    await new Promise((r) => setTimeout(r, 800));
+    return postAuthJson(path, payload, retriesLeft - 1);
+  }
+  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  return { status: res.status, ok: res.ok, body };
 }
 
-/** Performs the actual demo signup/login exchange. */
-async function doBootstrap(): Promise<Session> {
-  const existing = session ?? loadSession();
-  if (existing?.email && existing?.password) {
+function sessionFromAuth(
+  body: Record<string, unknown>,
+  email: string,
+  password: string,
+  displayName: string,
+): Session | null {
+  const candidate: Session = {
+    accessToken: String(body.accessToken ?? ''),
+    refreshToken: String(body.refreshToken ?? ''),
+    email,
+    password,
+    displayName: typeof (body.user as { displayName?: unknown } | undefined)?.displayName === 'string'
+      ? String((body.user as { displayName: string }).displayName)
+      : displayName,
+  };
+  return isValidSession(candidate) ? candidate : null;
+}
+
+/** Creates or signs into a stable demo account for this browser under a single mutex. */
+async function bootstrapSession(): Promise<Session> {
+  if (!authGate) {
+    authGate = doBootstrap(loadSession()).finally(() => {
+      authGate = null;
+    });
+  }
+  return authGate;
+}
+
+async function doBootstrap(hint: Session | null): Promise<Session> {
+  if (hint?.email && hint?.password) {
     try {
-      const res = await fetch(`${BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: existing.email, password: existing.password }),
-      });
+      const res = await postAuthJson('/auth/login', { email: hint.email, password: hint.password });
       if (res.ok) {
-        const data = (await res.json()) as { accessToken: string; refreshToken: string };
-        const next = { ...existing, ...data };
-        saveSession(next);
-        return next;
+        const next = sessionFromAuth(res.body, hint.email, hint.password, hint.displayName || 'Isha');
+        if (next) {
+          saveSession(next);
+          return next;
+        }
       }
     } catch {
-      /* fall through to a fresh signup */
+      /* fall through to signup */
     }
   }
 
-  const email = existing?.email ?? `demo-${Date.now().toString(36)}@cookin.app`;
-  const password = existing?.password || 'cookin-demo-2026';
-  const displayName = existing?.displayName ?? 'Isha';
+  const safeName = (hint?.displayName ?? '').trim().length >= 2 ? hint!.displayName.trim().slice(0, 60) : 'Isha';
+  const safePass = (hint?.password ?? '').length >= 8 ? hint!.password : 'cookin-demo-2026';
+  const preferredEmail = hint?.email?.includes('@') ? hint.email : `demo-${Date.now().toString(36)}@cookin.app`;
 
-  const signup = await fetch(`${BASE}/auth/signup`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password, displayName }),
-  });
-
-  if (signup.ok) {
-    const data = (await signup.json()) as { accessToken: string; refreshToken: string };
-    const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, email, password, displayName };
-    saveSession(next);
-    return next;
+  try {
+    const signup = await postAuthJson('/auth/signup', {
+      email: preferredEmail,
+      password: safePass,
+      displayName: safeName,
+    });
+    if (signup.ok) {
+      const next = sessionFromAuth(signup.body, preferredEmail, safePass, safeName);
+      if (next) {
+        saveSession(next);
+        return next;
+      }
+    }
+  } catch {
+    /* try guaranteed fresh demo account below */
   }
 
-  const fallbackEmail = `demo-${Date.now().toString(36)}@cookin.app`;
-  const fallbackPassword = 'cookin-demo-2026';
-  const fallbackSignup = await fetch(`${BASE}/auth/signup`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: fallbackEmail, password: fallbackPassword, displayName }),
+  const freshEmail = `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}@cookin.app`;
+  const freshPass = 'cookin-demo-2026';
+  const freshSignup = await postAuthJson('/auth/signup', {
+    email: freshEmail,
+    password: freshPass,
+    displayName: safeName,
   });
-  if (fallbackSignup.ok) {
-    const data = (await fallbackSignup.json()) as { accessToken: string; refreshToken: string };
-    const next = {
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
-      email: fallbackEmail,
-      password: fallbackPassword,
-      displayName,
-    };
-    saveSession(next);
-    return next;
+  if (freshSignup.ok) {
+    const next = sessionFromAuth(freshSignup.body, freshEmail, freshPass, safeName);
+    if (next) {
+      saveSession(next);
+      return next;
+    }
   }
-
-  const login = await fetch(`${BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!login.ok) throw new ApiError(login.status, 'Could not start a demo session');
-  const data = (await login.json()) as { accessToken: string; refreshToken: string };
-  const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, email, password, displayName };
-  saveSession(next);
-  return next;
+  const errMsg = typeof freshSignup.body.error === 'string' ? freshSignup.body.error : 'Could not start a session';
+  throw new ApiError(freshSignup.status || 503, errMsg);
 }
 
-/** Recovers silently when a stored JWT/refresh token outlived an ephemeral database reset. */
-async function recoverSession(failed: Session): Promise<Session | null> {
-  if (session && session.accessToken !== failed.accessToken) return session;
-  if (!recovering) {
-    recovering = (async () => {
-      try {
-        if (session && session.accessToken !== failed.accessToken) return session;
-        clearSession();
-        if (failed.email && failed.password) {
-          const login = await fetch(`${BASE}/auth/login`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ email: failed.email, password: failed.password }),
-          });
-          if (login.ok) {
-            const data = (await login.json()) as { accessToken: string; refreshToken: string };
-            const next = { ...failed, ...data };
-            saveSession(next);
-            return next;
-          }
-          const signup = await fetch(`${BASE}/auth/signup`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              email: failed.email,
-              password: failed.password,
-              displayName: failed.displayName || 'Isha',
-            }),
-          });
-          if (signup.ok) {
-            const data = (await signup.json()) as { accessToken: string; refreshToken: string };
-            const next = { ...failed, ...data };
-            saveSession(next);
-            return next;
-          }
-        }
-        return await doBootstrap();
-      } catch {
-        return null;
+/** Recovers cleanly under the same mutex as `bootstrapSession` when DB resets or tokens expire. */
+async function recoverSession(failed: Session, forceFresh = false): Promise<Session> {
+  if (!forceFresh) {
+    if (session && session.accessToken !== failed.accessToken && !isJwtExpiringSoon(session.accessToken)) {
+      return session;
+    }
+    const stored = loadSession();
+    if (stored && stored.accessToken !== failed.accessToken && !isJwtExpiringSoon(stored.accessToken)) {
+      session = stored;
+      return stored;
+    }
+  }
+  if (!authGate) {
+    authGate = (async () => {
+      if (!forceFresh && session && session.accessToken !== failed.accessToken && !isJwtExpiringSoon(session.accessToken)) {
+        return session;
       }
+      const hint = forceFresh ? null : failed;
+      clearSession();
+      return doBootstrap(hint);
     })().finally(() => {
-      recovering = null;
+      authGate = null;
     });
   }
-  return recovering;
+  return authGate;
 }
 
 /** Exchanges the refresh token for a new access token cleanly under concurrency. */
 async function refresh(current: Session): Promise<Session | null> {
-  if (session && session.accessToken !== current.accessToken) return session;
+  if (session && session.accessToken !== current.accessToken && !isJwtExpiringSoon(session.accessToken)) {
+    return session;
+  }
+  const stored = loadSession();
+  if (stored && stored.accessToken !== current.accessToken && !isJwtExpiringSoon(stored.accessToken)) {
+    session = stored;
+    return stored;
+  }
   if (!refreshing) {
     refreshing = (async () => {
-      if (session && session.accessToken !== current.accessToken) return session;
+      if (session && session.accessToken !== current.accessToken && !isJwtExpiringSoon(session.accessToken)) {
+        return session;
+      }
       try {
         const res = await fetch(`${BASE}/auth/refresh`, {
           method: 'POST',
@@ -304,8 +356,9 @@ async function refresh(current: Session): Promise<Session | null> {
           body: JSON.stringify({ refreshToken: current.refreshToken }),
         });
         if (!res.ok) return null;
-        const data = (await res.json()) as { accessToken: string; refreshToken: string };
-        const next = { ...current, ...data };
+        const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        const next = sessionFromAuth(body, current.email, current.password, current.displayName);
+        if (!next) return null;
         saveSession(next);
         return next;
       } catch {
@@ -318,14 +371,27 @@ async function refresh(current: Session): Promise<Session | null> {
   return refreshing;
 }
 
-/** Performs an authenticated request, bootstrapping and refreshing as needed. */
-async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
-  const current = session ?? (await bootstrapSession());
-  return requestWith<T>(path, init, current, retried);
+/** Resolves the best valid active session, proactively refreshing if expired. */
+async function activeSession(): Promise<Session> {
+  if (!session || !isValidSession(session)) {
+    const stored = loadSession();
+    if (stored) session = stored;
+  }
+  let current = session ?? (await bootstrapSession());
+  if (isJwtExpiringSoon(current.accessToken)) {
+    current = (await refresh(current)) ?? (await recoverSession(current));
+  }
+  return current;
 }
 
-/** Sends one authenticated request using an explicit session (used before `session` is set). */
-async function requestWith<T>(path: string, init: RequestInit, current: Session, retried: boolean): Promise<T> {
+/** Performs an authenticated request, bootstrapping and refreshing cleanly. */
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const current = await activeSession();
+  return requestWith<T>(path, init, current, 0);
+}
+
+/** Sends one authenticated request, recovering automatically from DB wipes or token expiry. */
+async function requestWith<T>(path: string, init: RequestInit, current: Session, attempt: number): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
@@ -335,14 +401,17 @@ async function requestWith<T>(path: string, init: RequestInit, current: Session,
     },
   });
 
-  if (res.status === 401 && !retried) {
-    const next = await refresh(current);
-    if (next) return requestWith<T>(path, init, next, true);
-    const recovered = await recoverSession(current);
-    if (recovered) return requestWith<T>(path, init, recovered, true);
+  if (res.status === 401 && attempt < 2) {
+    if (attempt === 0) {
+      const refreshed = await refresh(current);
+      if (refreshed) return requestWith<T>(path, init, refreshed, 1);
+    }
+    const recovered = await recoverSession(current, attempt >= 1);
+    return requestWith<T>(path, init, recovered, attempt + 1);
   }
 
   if (!res.ok) {
+    if (res.status === 401) clearSession();
     let message = 'Something went wrong';
     try {
       const body = (await res.json()) as { error?: string };

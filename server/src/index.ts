@@ -19,6 +19,7 @@ import swiggyRoutes from './routes/swiggy';
 import shoppingRoutes from './routes/shopping';
 
 const app = express();
+app.set('trust proxy', 1);
 
 /** Only the prototype origin (or Render's own URL) may call this API; no wildcard in production. */
 const allowed = new Set(
