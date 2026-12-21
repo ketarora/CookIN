@@ -161,6 +161,7 @@ function clearSession(): void {
 
 /** Shared in-flight bootstrap so StrictMode double-mounts cannot create two accounts. */
 let booting: Promise<Session> | null = null;
+let refreshing: Promise<Session | null> | null = null;
 let recovering: Promise<Session | null> | null = null;
 
 /** Creates or signs into a stable demo account for this browser. */
@@ -245,9 +246,11 @@ async function doBootstrap(): Promise<Session> {
 
 /** Recovers silently when a stored JWT/refresh token outlived an ephemeral database reset. */
 async function recoverSession(failed: Session): Promise<Session | null> {
+  if (session && session.accessToken !== failed.accessToken) return session;
   if (!recovering) {
     recovering = (async () => {
       try {
+        if (session && session.accessToken !== failed.accessToken) return session;
         clearSession();
         if (failed.email && failed.password) {
           const login = await fetch(`${BASE}/auth/login`, {
@@ -288,22 +291,31 @@ async function recoverSession(failed: Session): Promise<Session | null> {
   return recovering;
 }
 
-/** Exchanges the refresh token for a new access token. */
+/** Exchanges the refresh token for a new access token cleanly under concurrency. */
 async function refresh(current: Session): Promise<Session | null> {
-  try {
-    const res = await fetch(`${BASE}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ refreshToken: current.refreshToken }),
+  if (session && session.accessToken !== current.accessToken) return session;
+  if (!refreshing) {
+    refreshing = (async () => {
+      if (session && session.accessToken !== current.accessToken) return session;
+      try {
+        const res = await fetch(`${BASE}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ refreshToken: current.refreshToken }),
+        });
+        if (!res.ok) return null;
+        const data = (await res.json()) as { accessToken: string; refreshToken: string };
+        const next = { ...current, ...data };
+        saveSession(next);
+        return next;
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      refreshing = null;
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { accessToken: string; refreshToken: string };
-    const next = { ...current, ...data };
-    saveSession(next);
-    return next;
-  } catch {
-    return null;
   }
+  return refreshing;
 }
 
 /** Performs an authenticated request, bootstrapping and refreshing as needed. */

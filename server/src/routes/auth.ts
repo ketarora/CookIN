@@ -16,7 +16,7 @@ export function isDemoAccount(email: string): boolean {
 }
 
 const router = Router();
-const authLimiter = rateLimit({ windowMs: 60_000, max: 12 });
+const authLimiter = rateLimit({ windowMs: 60_000, max: 60 });
 
 const signupSchema = z.object({
   email: z.string().email().max(200),
