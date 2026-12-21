@@ -70,7 +70,7 @@ SKU Margin Engine                                         [=========]
 
 | Phase | Duration | Team | Estimated Cost | Primary Deliverable | Hard Success Metric |
 |---|---|---|---|---|---|
-| **1. Prove** | Weeks 1–4 | 2 students | **₹0** | Live MCP trace + `n≥60` campus survey | `≥55%` report `≥2` weekly plan failures |
+| **1. Prove** | Weeks 1–4 | 2 students | **₹0** | Live MCP trace + `n=108` campus survey (done) | `≥55%` report `≥2` weekly plan failures (`75.3%` `≥1`; `44.3%` `2+`; `n=39` kitchen wedge isolated) |
 | **2. Measure** | Weeks 5–12 | 2 + 1 analyst | **₹5,400** | 84-day instrumented campus diary | `≥4/12` cook `3+` days; `≥50%` basket accept |
 | **3. Scale** | Months 4–12 | 4–6 Swiggy pod | **~₹5.0 Cr** | In-app Instamart module + 50k A/B test | Net Food + Instamart contribution > 0; displaced Food share ≤ 22% |
 

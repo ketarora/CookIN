@@ -152,6 +152,29 @@ function analyseSurvey(path, synthetic) {
   const meanSpend = spend.length ? Math.round(spend.reduce((s, x) => s + x, 0) / spend.length) : null;
   const useFourPlus = delegate.filter((v) => v >= 4).length;
 
+  const segSummary = (subset) => {
+    const f = subset.map((r) => num(r.b1_planning_failures_7d)).filter((v) => v !== null);
+    const sp = subset.map((r) => num(r.a2_weekly_delivery_spend)).filter((v) => v !== null);
+    const dl = subset.map((r) => num(r.c1_usefulness)).filter((v) => v !== null);
+    const capRows = subset.filter((r) => (r.c2_one_tap_basket ?? '').trim() !== '');
+    const capYes = capRows.filter((r) => /^(yes|add them in one tap)/i.test((r.c2_one_tap_basket ?? '').trim())).length;
+    const cap100 = capRows.filter((r) => /yes|add them in one tap|under ₹100|under 100/i.test(r.c2_one_tap_basket ?? '')).length;
+    return {
+      n: subset.length,
+      failAtLeast1Pct: pct(f.filter((v) => v >= 1).length, f.length),
+      failAtLeast2Pct: pct(f.filter((v) => v >= 2).length, f.length),
+      spendMedian: median(sp),
+      spendMean: sp.length ? Math.round(sp.reduce((s, x) => s + x, 0) / sp.length) : null,
+      intentMedian: median(dl),
+      intentFourPlusPct: pct(dl.filter((v) => v >= 4).length, dl.length),
+      oneTapBlindPct: pct(capYes, capRows.length),
+      oneTapUnder100Pct: pct(cap100, capRows.length),
+      oneTapAnswered: capRows.length,
+    };
+  };
+  const kitchenTarget = rows.filter((r) => !/no cooking/i.test(r.cooking_access ?? ''));
+  const messOnlyRows = rows.filter((r) => /no cooking/i.test(r.cooking_access ?? ''));
+
   return {
     source: basename(path),
     synthetic,
@@ -196,6 +219,10 @@ function analyseSurvey(path, synthetic) {
       blockerResponders,
       blockers: blockerCounts,
       pilotOptIns,
+      segments: {
+        kitchenAccessTarget: segSummary(kitchenTarget),
+        messOnly: segSummary(messOnlyRows),
+      },
     },
     distribution: {
       failures_7d: countBy(failures),

@@ -83,7 +83,8 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
       segment: String(payload.segment ?? 'beginner'),
     };
     next();
-  } catch {
+  } catch (err) {
+    console.warn('[auth] rejected token on', req.method, req.originalUrl, err instanceof Error ? err.message : err);
     next(new ApiError(401, 'Access token is invalid or expired'));
   }
 }

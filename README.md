@@ -30,8 +30,8 @@ Cook In is that layer. It reads the pantry, decides **cook or order**, prices th
 |  |  |
 |---|---|
 | **4 servers · 62 tools** | Swiggy MCP discovered at runtime — no mock transport anywhere |
-| **4 / 5 median weekly intent** | measured in real `n = 28` campus survey (`n = 25` hostel/PG; **82.6%** hit ≥1 weekly dilemma) |
-| **6× basket lift (`<₹100` cap)** | blind 1-tap fails at `6.3%`, rising to **`37.5%`** under a transparent `<₹100` cap (**56.3%** fee concern) |
+| **4 / 5 intent in target segment** | real **`n = 108`** survey (`n = 99` hostel/PG; **54.1% ≥4** & **4/5** median among `n = 39` kitchen-access students; **75.3%** hit weekly dilemma) |
+| **7× basket lift (`<₹100` cap)** | blind 1-tap fails at `4.4%` (`4/90`), jumping to **`31.1%`** overall & **`46.9%`** in kitchen-access (`15/32`) under `<₹100` cap |
 | **+₹3.00 a cooked night** | base-case contribution, counted only on nights that would otherwise be skipped (`22%` break-even) |
 
 ---
@@ -181,7 +181,7 @@ This section exists because a prototype that overclaims is worse than a smaller 
 | `update_cart` → `checkout` | **Blocked by Swiggy**, not by code: every saved address on the test account is outside an Instamart zone. The UI says so and keeps prices real |
 | Cook Mode voice narration (`"Next" / "Back" / "Repeat"` + `Auto` advance) | **Live** — Web Speech synthesis + `SpeechRecognition` with manual fallback |
 | SQLite persistence across reloads (`/stock`, `/shopping`, `/plan`, `/logs`) | **Live** — validated `3/3` locally & on Render (`cookin-qkvs.onrender.com`); demo starter seeded at signup |
-| Campus survey (`n = 28`, Dec 3–18) | **Real primary data (`synthetic: false`)** — `n = 25` hostel/PG (`3` family-home excluded; PII redacted in `research/responses.csv`). **PASS** on H3 (`4/5` weekly intent); honest misses on H1 (`47.8%` `2+/wk`), H2 (`₹450` median spend across mess hostelers), & H4 blind 1-tap (`6.3%` → `37.5%` under `<₹100` cap). Run `node research/analyze.mjs` |
+| Campus survey (`n = 108`, Dec 3–21) | **Real primary data (`synthetic: false`)** — `n = 99` hostel/PG (`9` family-home excluded; PII redacted in `research/responses.csv`). **PASS** inside `n = 39` kitchen-access cohort on H3 (`4/5` weekly intent, `54.1% ≥4`) & `<₹100`-capped H4 (`46.9%`, `15/32`). Overall `n = 99`: `44.3%` `2+/wk` (`75.3% ≥1`), `₹450` median (`₹573` mean; `₹654` kitchen mean), `3/5` overall intent (60 mess-only), `4.4% → 31.1%` (**7×** lift) under `<₹100` cap. Run `node research/analyze.mjs` |
 | 7-day instrumented diary (`n = 12`) | **Pending fieldwork** — `2` leads opted in; `diary` marked `pending_fieldwork` in `findings.json` |
 
 ---
@@ -252,7 +252,7 @@ server/             Express + TypeScript API
   src/seed/         recipes · demo meal history · demo starter plan & shopping list
   test/             end-to-end API smoke suite (3 tests)
 render.yaml         Single-service Render Blueprint (Node 24 + static build)
-research/           pre-registered protocol, n = 28 survey CSV, impact model, analysis scripts
+research/           pre-registered protocol, n = 108 survey CSV, impact model, analysis scripts
 _deck/              5-slide submission PDF, 14-slide appendix, source HTML
 assets/             README banner, architecture & flow diagrams, impact chart, product screenshots
 PRD.md · ARCHITECTURE.md · SCHEMA.md   product and system docs

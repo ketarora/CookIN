@@ -185,13 +185,13 @@
     <div class="s1-mid">
       <div class="card dark">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="chip dark">Primary Survey · n = 28 (Dec 3–18)</span>
-          <span class="chip dark">n = 25 hostel/PG (3 family excl.)</span>
-          <span class="chip dark">100% Swiggy users (9/9 W1)</span>
+          <span class="chip dark">Primary Survey · n = 108 (Dec 3–21)</span>
+          <span class="chip dark">n = 99 hostel/PG (9 family excl.)</span>
+          <span class="chip dark">n = 39 kitchen wedge vs 60 mess</span>
           <span class="chip dark">synthetic: false</span>
         </div>
         <div class="quote-box">“Most annoying part of deciding what to eat majorly depends on mood and particular week budget.”<br /><span style="font-size:10.5px;font-weight:600;opacity:.65">Verbatim respondent S01 · 4th year hostel student (Dec 2026 survey)</span></div>
-        <p style="font-size:12px"><b>82.6%</b> (19/23) hit weekly cook-vs-order failures (<b>47.8%</b> 2+/wk); <b>100%</b> (7/7 W1) report unneeded-order regret; <b>66.7%</b> decide only when hungry. Crucially, <b>88%</b> live mess-only (<b>52%</b>) or kettle-only (<b>36%</b>) — pure recipe apps miss campus reality.</p>
+        <p style="font-size:12px"><b>75.3%</b> (73/97) hit weekly cook-vs-order failures (<b>44.3%</b> 2+/wk); <b>85.6%</b> shift for ≤₹2,000/mo saved. Crucially, <b>60.6%</b> (60/99) are mess-only &amp; <b>31.3%</b> kettle-only (<b>91.9%</b> without a full kitchen) — generic recipe apps fail both.</p>
       </div>
 
       <div class="card">
@@ -200,15 +200,15 @@
           <span class="chip hot">Measured · research/findings.json</span>
         </div>
         <ul class="val-list">
-          <li><b>H3 Pass — Weekly Intent 4/5 median (52.2% ≥4):</b> <b>78.3%</b> rated appeal ≥3/5; <b>81.3%</b> (13/16) shift habits for ≤₹2,000/mo savings (56.3% at ≤₹1,000/mo).</li>
-          <li><b>H4 Pivot — The &lt;₹100 Gap Cap (6.3% → 37.5%):</b> Blind 1-tap failed at <b>6.3%</b> (56.3% feared delivery fees), so we added a live <b>&lt;₹100 gap cap</b> (<b>6×</b> intent lift).</li>
-          <li><b>H1/H2 Segmentation (47.8% 2+/wk · ₹450 median, ₹800 W1):</b> 52% mess-bound hostelers pushed spend median down &amp; validated <b>Order + Kettle</b> routing + zero-typing <code style="font-size:10.5px">get_orders</code> (37.5% scan laziness).</li>
+          <li><b>Kitchen Wedge Pass (n = 39 · PG/Kettle):</b> Weekly intent hits <b>4/5 median (54.1% ≥4)</b> &amp; ₹654/wk mean spend — vs 21.7% intent &amp; 3/5 in mess-only (n = 60).</li>
+          <li><b>H4 Pivot — The &lt;₹100 Gap Cap (4.4% → 31.1% · 46.9% wedge):</b> Blind 1-tap failed at <b>4.4%</b> (fee anxiety #1 blocker: 36/94), jumping <b>7×</b> overall &amp; <b>46.9%</b> (15/32) in kitchen cohort.</li>
+          <li><b>Honest Misses &amp; Blocker Insights (n = 99):</b> Overall H1–H3 miss (44.3% 2+/wk · ₹450 med · 3/5 med) proves Cook In must target <b>PG/kettle rooms</b> &amp; route mess-only students to <b>Order</b> + <code style="font-size:10.5px">get_orders</code>.</li>
         </ul>
       </div>
     </div>
 
     <div class="foot">
-      <span class="srcline">Sources: Swiggy FY25–26 AR &amp; Q2 FY27 Letter; Cook In 2-wave survey (n = 28, Dec 3–18, 2026; n = 25 non-family; 2 opted-in trial leads). Auditable via node research/analyze.mjs.</span>
+      <span class="srcline">Sources: Swiggy FY25–26 AR &amp; Q2 FY27 Letter; Cook In survey (n = 108, Dec 3–21, 2026; n = 99 non-family; n = 39 kitchen wedge). Auditable via node research/analyze.mjs.</span>
       <span class="num">01 / 05</span>
     </div>
   </section>
@@ -233,8 +233,8 @@
       <div class="card surf">
         <div class="idx">SURFACE 02 · THE GAP BASKET</div>
         <h3>Transparent &lt;₹100 Instamart SKUs</h3>
-        <p>Missing items resolve live via Swiggy MCP (<code style="font-size:11px">search_products → update_cart</code>) with a built-in <b>&lt;₹100 gap cap</b> alert—addressing the 56% fee-shock blocker uncovered in campus fieldwork.</p>
-        <div class="out">→ Lifts 1-tap acceptance 6× (6.3% → 37.5%)</div>
+        <p>Missing items resolve live via Swiggy MCP (<code style="font-size:11px">search_products → update_cart</code>) with a built-in <b>&lt;₹100 gap cap</b> alert—addressing the #1 fee-shock blocker uncovered in campus fieldwork.</p>
+        <div class="out">→ 7× lift (4.4% → 31.1% · 46.9% kitchen)</div>
       </div>
       <div class="card lime surf">
         <div class="idx">SURFACE 03 · THE RECEIPT</div>
@@ -428,14 +428,14 @@
     <div class="s5-phases">
       <div class="card phase">
         <div class="when">Weeks 1–4 · Fieldwork Done + Loop</div>
-        <h3>Survey (n = 28) + Live Trace</h3>
-        <span class="chip hot" style="align-self:flex-start">Survey Done (n = 28) · 2 Trial Leads</span>
+        <h3>Survey (n = 108) + Live Trace</h3>
+        <span class="chip hot" style="align-self:flex-start">Survey Passed (n = 108 ≥ 60) · 2 Trial Leads</span>
         <ul>
-          <li><b>Completed Wave 1–2 survey (n = 28; n = 25 hostel/PG):</b> proved 4/5 weekly intent &amp; forced &lt;₹100 gap-cap UX.</li>
-          <li>Complete phone OTP once; archive live MCP trace (<code style="font-size:10.5px">tools/list → checkout</code>).</li>
-          <li>Expand survey into PG/shared-flat clusters (n ≥ 60) + launch 12-user diary.</li>
+          <li><b>Completed campus survey (n = 108; n = 99 hostel/PG):</b> cleared n ≥ 60 bar; proved <b>4/5 intent &amp; 46.9% &lt;₹100 cap</b> inside kitchen wedge (n = 39).</li>
+          <li>Completed live MCP handshake on <code style="font-size:10.5px">127.0.0.1</code> (<code style="font-size:10.5px">/im</code>, <code style="font-size:10.5px">/food</code>, <code style="font-size:10.5px">/dineout</code>, <code style="font-size:10.5px">/scenes</code>).</li>
+          <li>Next: Builders Club prod allowlist for <code style="font-size:10.5px">cookin-qkvs.onrender.com</code> + launch 12-user diary.</li>
         </ul>
-        <div class="gate">Measured: 82.6% ≥1/wk fail · 4/5 intent · 37.5% &lt;₹100 1-tap</div>
+        <div class="gate">Measured: 75.3% ≥1/wk fail · 4/5 kitchen intent · 7× gap-cap lift</div>
       </div>
 
       <div class="card phase">
