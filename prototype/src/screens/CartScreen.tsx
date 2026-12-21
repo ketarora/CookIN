@@ -10,6 +10,7 @@ import {
   FoodChannel,
   InstamartChannel,
   parseList,
+  type WhitelistNotice,
 } from '../components/cart/CartChannels';
 import {
   CartConfirmModal,
@@ -36,6 +37,7 @@ export default function CartScreen() {
   const [notConnected, setNotConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | null>(null);
+  const [whitelistNotice, setWhitelistNotice] = useState<WhitelistNotice | null>(null);
   /** Nothing is ever placed on a single tap — every order passes a confirm sheet. */
   const [confirming, setConfirming] = useState<null | 'instamart' | 'food'>(null);
 
@@ -129,9 +131,14 @@ export default function CartScreen() {
   const connect = async () => {
     setConnecting(true);
     setAuthUrl(null);
+    setWhitelistNotice(null);
     try {
-      notify('Approve access in the Swiggy tab', 'info');
-      const connected = await connectSwiggyFlow((url, popupOpened) => {
+      notify('Checking Swiggy connection…', 'info');
+      const connected = await connectSwiggyFlow((url, popupOpened, meta) => {
+        if (meta && !meta.whitelisted) {
+          setWhitelistNotice({ redirectUri: meta.redirectUri, buildersAccessUrl: meta.buildersAccessUrl });
+          return;
+        }
         setAuthUrl(url);
         if (!popupOpened) {
           notify('Tap "Open Swiggy approval" below to continue', 'info');
@@ -139,6 +146,7 @@ export default function CartScreen() {
       });
       if (connected) {
         setAuthUrl(null);
+        setWhitelistNotice(null);
         setNotConnected(false);
         notify('Swiggy connected', 'success');
         await loadChannel();
@@ -300,6 +308,7 @@ export default function CartScreen() {
             notConnected={false}
             connecting={connecting}
             authUrl={authUrl}
+            whitelistNotice={whitelistNotice}
             swiggyInstamartUrl={swiggyInstamartUrl}
             onConnect={() => void connect()}
             onGo={go}
@@ -318,6 +327,7 @@ export default function CartScreen() {
             notConnected={notConnected}
             connecting={connecting}
             authUrl={authUrl}
+            whitelistNotice={whitelistNotice}
             swiggyInstamartUrl={swiggyInstamartUrl}
             onConnect={() => void connect()}
             onGo={go}
@@ -333,6 +343,7 @@ export default function CartScreen() {
             notConnected={notConnected}
             connecting={connecting}
             authUrl={authUrl}
+            whitelistNotice={whitelistNotice}
             swiggyFoodUrl={swiggyFoodUrl}
             onSelectVenue={setSelectedVenue}
             onConnect={() => void connect()}
@@ -346,6 +357,7 @@ export default function CartScreen() {
             notConnected={notConnected}
             connecting={connecting}
             authUrl={authUrl}
+            whitelistNotice={whitelistNotice}
             swiggyDineoutUrl={swiggyDineoutUrl}
             onConnect={() => void connect()}
           />

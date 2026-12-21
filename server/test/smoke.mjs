@@ -57,6 +57,8 @@ test('Cook In API end-to-end smoke test', async () => {
   assert.equal(oauth.status, 200);
   assert.ok(oauth.body.url.startsWith('https://mcp.swiggy.com/auth/authorize?'));
   assert.ok(oauth.body.url.includes('code_challenge_method=S256'));
+  assert.equal(typeof oauth.body.redirectUri, 'string');
+  assert.equal(typeof oauth.body.whitelisted, 'boolean');
 
   // Decision endpoint returns valid verdict + non-zero estimated basket total when gaps exist
   const decide = await json('/agent/decide', {

@@ -131,8 +131,9 @@ export default function ForkScreen() {
   const connectSwiggy = async () => {
     setConnecting(true);
     try {
-      notify('Approve access in the Swiggy tab', 'info');
-      const connected = await connectSwiggyFlow((url, popupOpened) => {
+      notify('Checking Swiggy connection…', 'info');
+      const connected = await connectSwiggyFlow((url, popupOpened, meta) => {
+        if (meta && !meta.whitelisted) return;
         if (!popupOpened) {
           notify('Allow popups or link Swiggy inside Instamart basket', 'info');
           window.open(url, '_blank', 'noopener');

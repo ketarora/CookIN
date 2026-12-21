@@ -40,6 +40,11 @@ function StatusBanner({ heading, action }: { heading: string; action: string }) 
   );
 }
 
+export type WhitelistNotice = {
+  redirectUri?: string;
+  buildersAccessUrl?: string;
+};
+
 function ConnectSwiggyCard({
   heading,
   copy,
@@ -47,6 +52,7 @@ function ConnectSwiggyCard({
   externalLabel,
   connecting,
   authUrl,
+  whitelistNotice,
   onConnect,
 }: {
   heading: string;
@@ -55,8 +61,45 @@ function ConnectSwiggyCard({
   externalLabel: string;
   connecting: boolean;
   authUrl?: string | null;
+  whitelistNotice?: WhitelistNotice | null;
   onConnect: () => void;
 }) {
+  if (whitelistNotice) {
+    return (
+      <div className="agent__connect" role="status">
+        <p className="h3">Hosted domain awaiting Swiggy allowlist</p>
+        <p className="small">
+          Swiggy MCP enables live sign-in on localhost (<code>http://127.0.0.1:4321</code>) immediately, while hosted
+          HTTPS callbacks{whitelistNotice.redirectUri ? ` (${whitelistNotice.redirectUri})` : ''} require Builders Club
+          whitelisting.
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a
+            href={whitelistNotice.buildersAccessUrl ?? 'https://mcp.swiggy.com/builders/access/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn--primary btn--sm"
+            style={{ textDecoration: 'none' }}
+          >
+            Request allowlist ↗
+          </a>
+          <a
+            href={externalHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn--secondary btn--sm"
+            style={{ textDecoration: 'none' }}
+          >
+            {externalLabel}
+          </a>
+          <Btn size="sm" variant="secondary" onClick={onConnect} disabled={connecting}>
+            {connecting ? 'Checking…' : 'Check again'}
+          </Btn>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="agent__connect">
       <p className="h3">{heading}</p>
@@ -103,6 +146,7 @@ export function InstamartChannel({
   notConnected,
   connecting,
   authUrl,
+  whitelistNotice,
   swiggyInstamartUrl,
   onConnect,
   onGo,
@@ -117,6 +161,7 @@ export function InstamartChannel({
   notConnected: boolean;
   connecting: boolean;
   authUrl?: string | null;
+  whitelistNotice?: WhitelistNotice | null;
   swiggyInstamartUrl: string;
   onConnect: () => void;
   onGo: (scene: Scene) => void;
@@ -208,6 +253,7 @@ export function InstamartChannel({
             externalLabel="Open Instamart ↗"
             connecting={connecting}
             authUrl={authUrl}
+            whitelistNotice={whitelistNotice}
             onConnect={onConnect}
           />
         ) : null}
@@ -224,6 +270,7 @@ export function InstamartChannel({
         externalLabel="Open Instamart ↗"
         connecting={connecting}
         authUrl={authUrl}
+        whitelistNotice={whitelistNotice}
         onConnect={onConnect}
       />
     );
@@ -254,6 +301,7 @@ export function FoodChannel({
   notConnected,
   connecting,
   authUrl,
+  whitelistNotice,
   swiggyFoodUrl,
   onSelectVenue,
   onConnect,
@@ -265,6 +313,7 @@ export function FoodChannel({
   notConnected: boolean;
   connecting: boolean;
   authUrl?: string | null;
+  whitelistNotice?: WhitelistNotice | null;
   swiggyFoodUrl: string;
   onSelectVenue: (v: VenueOption) => void;
   onConnect: () => void;
@@ -278,6 +327,7 @@ export function FoodChannel({
         externalLabel="Open Swiggy.com ↗"
         connecting={connecting}
         authUrl={authUrl}
+        whitelistNotice={whitelistNotice}
         onConnect={onConnect}
       />
     );
@@ -342,6 +392,7 @@ export function DineoutChannel({
   notConnected,
   connecting,
   authUrl,
+  whitelistNotice,
   swiggyDineoutUrl,
   onConnect,
 }: {
@@ -350,6 +401,7 @@ export function DineoutChannel({
   notConnected: boolean;
   connecting: boolean;
   authUrl?: string | null;
+  whitelistNotice?: WhitelistNotice | null;
   swiggyDineoutUrl: string;
   onConnect: () => void;
 }) {
@@ -362,6 +414,7 @@ export function DineoutChannel({
         externalLabel="Open Dineout ↗"
         connecting={connecting}
         authUrl={authUrl}
+        whitelistNotice={whitelistNotice}
         onConnect={onConnect}
       />
     );

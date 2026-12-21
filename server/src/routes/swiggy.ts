@@ -42,8 +42,8 @@ router.post(
   requireAuth,
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
-    const { url } = await beginAuth(userId);
-    res.json({ url, redirectUri: redirectUri() });
+    const { url, redirectUri: callbackUri, whitelisted, buildersAccessUrl } = await beginAuth(userId);
+    res.json({ url, redirectUri: callbackUri, whitelisted, buildersAccessUrl });
   }),
 );
 

@@ -8,6 +8,8 @@ const ISSUER = 'https://mcp.swiggy.com/auth';
 const AUTHORIZE = 'https://mcp.swiggy.com/auth/authorize';
 const TOKEN = 'https://mcp.swiggy.com/auth/token';
 const REGISTER = 'https://mcp.swiggy.com/auth/register';
+const CHECK_REDIRECT_URI = 'https://mcp.swiggy.com/auth/check-redirect-uri';
+export const BUILDERS_ACCESS_URL = 'https://mcp.swiggy.com/builders/access/';
 const RESOURCE = 'https://mcp.swiggy.com';
 const SCOPE = 'mcp:tools mcp:resources mcp:prompts';
 
@@ -85,27 +87,54 @@ async function clientId(): Promise<string> {
 
 /* ---------------- authorization code flow ---------------- */
 
+/** Checks Swiggy's documented preflight endpoint to see whether `uri` is allowlisted. */
+async function isRedirectWhitelisted(uri: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${CHECK_REDIRECT_URI}?redirect_uri=${encodeURIComponent(uri)}`, {
+      signal: AbortSignal.timeout(2_500),
+    });
+    if (!res.ok) return true;
+    const data = (await res.json()) as { whitelisted?: boolean };
+    return data.whitelisted !== false;
+  } catch {
+    return true;
+  }
+}
+
 /** Starts the handshake and returns the URL the user must open to approve access. */
-export async function beginAuth(userId: string): Promise<{ url: string; state: string }> {
-  const cid = await clientId();
+export async function beginAuth(userId: string): Promise<{
+  url: string;
+  state: string;
+  redirectUri: string;
+  whitelisted: boolean;
+  buildersAccessUrl: string;
+}> {
+  const uri = redirectUri();
+  const [cid, whitelisted] = await Promise.all([clientId(), isRedirectWhitelisted(uri)]);
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
   const state = randomUUID();
 
   db.prepare(
     'INSERT INTO swiggy_pending (state,user_id,verifier,redirect_uri,created_at) VALUES (?,?,?,?,?)',
-  ).run(state, userId, verifier, redirectUri(), new Date().toISOString());
+  ).run(state, userId, verifier, uri, new Date().toISOString());
 
   const url = new URL(AUTHORIZE);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('client_id', cid);
-  url.searchParams.set('redirect_uri', redirectUri());
+  url.searchParams.set('redirect_uri', uri);
   url.searchParams.set('code_challenge', challenge);
   url.searchParams.set('code_challenge_method', 'S256');
   url.searchParams.set('scope', SCOPE);
   url.searchParams.set('state', state);
   url.searchParams.set('resource', RESOURCE);
-  return { url: url.toString(), state };
+  return {
+    url: url.toString(),
+    state,
+    redirectUri: uri,
+    whitelisted,
+    buildersAccessUrl: BUILDERS_ACCESS_URL,
+  };
 }
 
 type TokenResponse = {

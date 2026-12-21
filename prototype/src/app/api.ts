@@ -343,27 +343,48 @@ async function requestWith<T>(path: string, init: RequestInit, current: Session,
   return (await res.json()) as T;
 }
 
+export type ConnectSwiggyMeta = {
+  whitelisted: boolean;
+  redirectUri?: string;
+  buildersAccessUrl?: string;
+};
+
 /**
  * Opens Swiggy's approval page and resolves true once the server reports a session.
- * Opens the tab synchronously during the user click gesture to avoid popup blockers.
+ * Checks Swiggy's redirect-URI whitelist first so unapproved hosted domains show
+ * Builders Club guidance instead of flashing Swiggy's dead-end error tab.
  */
 export async function connectSwiggyFlow(
-  onUrl?: (url: string, popupOpened: boolean) => void,
+  onUrl?: (url: string, popupOpened: boolean, meta?: ConnectSwiggyMeta) => void,
 ): Promise<boolean> {
   const popup = typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
-  let url: string;
+  let info: { url: string; redirectUri?: string; whitelisted?: boolean; buildersAccessUrl?: string };
   try {
-    ({ url } = await api.connectSwiggy());
+    info = await api.connectSwiggy();
   } catch (err) {
     if (popup && !popup.closed) popup.close();
     throw err;
+  }
+
+  const whitelisted = info.whitelisted !== false;
+  if (!whitelisted) {
+    if (popup && !popup.closed) popup.close();
+    onUrl?.(info.url, false, {
+      whitelisted: false,
+      redirectUri: info.redirectUri,
+      buildersAccessUrl: info.buildersAccessUrl,
+    });
+    throw new ApiError(
+      403,
+      `Hosted callback (${info.redirectUri ?? 'this URL'}) is not allowlisted by Swiggy yet. Run locally on http://127.0.0.1:4321 for live OTP or request access on Swiggy Builders Club.`,
+    );
   }
 
   let popupOpened = false;
   if (popup && !popup.closed) {
     try {
       popup.opener = null;
-      popup.location.href = url;
+      popup.location.href = info.url;
       popup.focus();
       popupOpened = true;
     } catch {
@@ -371,9 +392,13 @@ export async function connectSwiggyFlow(
     }
   }
   if (!popupOpened && typeof window !== 'undefined') {
-    popupOpened = Boolean(window.open(url, '_blank', 'noopener'));
+    popupOpened = Boolean(window.open(info.url, '_blank', 'noopener'));
   }
-  onUrl?.(url, popupOpened);
+  onUrl?.(info.url, popupOpened, {
+    whitelisted: true,
+    redirectUri: info.redirectUri,
+    buildersAccessUrl: info.buildersAccessUrl,
+  });
 
   for (let attempt = 0; attempt < 60; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -635,7 +660,11 @@ export const api = {
     request<{ ok: true }>('/plan/entries', { method: 'PATCH', body: JSON.stringify({ id, status }) }),
 
   /** Starts the Swiggy OAuth handshake and returns the approval URL. */
-  connectSwiggy: () => request<{ url: string }>('/swiggy/connect', { method: 'POST', body: '{}' }),
+  connectSwiggy: () =>
+    request<{ url: string; redirectUri?: string; whitelisted?: boolean; buildersAccessUrl?: string }>(
+      '/swiggy/connect',
+      { method: 'POST', body: '{}' },
+    ),
 
   /** Reads whether this user has a live Swiggy session. */
   swiggySession: () => request<SwiggySession>('/swiggy/session'),
