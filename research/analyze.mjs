@@ -62,7 +62,11 @@ function readCsv(path) {
 }
 
 const num = (v) => {
-  const n = Number(String(v).replace(/[^\d.-]/g, ''));
+  const s = String(v ?? '').trim().replace(/,/g, '');
+  if (!s || !/\d/.test(s)) return null;
+  const cleaned = s.replace(/[^\d.-]/g, '');
+  if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+  const n = Number(cleaned);
   return Number.isFinite(n) ? n : null;
 };
 const median = (xs) => {
@@ -91,48 +95,108 @@ function resolve(arg, name, sample) {
 
 function analyseSurvey(path, synthetic) {
   const raw = readCsv(path);
-  const rows = raw.filter((r) => (r.s3_lives_where ?? '').toLowerCase() !== 'family home');
+  const rows = raw.filter((r) => !/family home/i.test(r.s3_lives_where ?? ''));
   const excluded = raw.length - rows.length;
 
   const failures = rows.map((r) => num(r.b1_planning_failures_7d)).filter((v) => v !== null);
   const spend = rows.map((r) => num(r.a2_weekly_delivery_spend)).filter((v) => v !== null);
   const delegate = rows.map((r) => num(r.c1_usefulness)).filter((v) => v !== null);
-  const oneTap = rows.filter((r) => (r.c2_one_tap_basket ?? '').toLowerCase().startsWith('yes')).length;
+  const appeal = rows.map((r) => num(r.appeal)).filter((v) => v !== null);
 
+  const oneTapAnswered = rows.filter((r) => (r.c2_one_tap_basket ?? '').trim() !== '');
+  const oneTapUncond = oneTapAnswered.filter((r) => {
+    const v = (r.c2_one_tap_basket ?? '').toLowerCase();
+    return v.startsWith('yes') || v.startsWith('add them in one tap');
+  }).length;
+  const oneTapUnder100 = oneTapAnswered.filter((r) => {
+    const v = (r.c2_one_tap_basket ?? '').toLowerCase();
+    return v.startsWith('yes') || v.startsWith('add them in one tap') || v.includes('under ₹100') || v.includes('under 100');
+  }).length;
+
+  const atLeastOne = failures.filter((v) => v >= 1).length;
   const atLeastTwo = failures.filter((v) => v >= 2).length;
   const primaryRate = pct(atLeastTwo, failures.length);
+
+  // Additional fieldwork breakdowns (only populated when columns exist)
+  const accessCounts = { messOnly: 0, basicKettle: 0, fullOrSharedKitchen: 0 };
+  for (const r of rows) {
+    const a = (r.cooking_access ?? '').toLowerCase();
+    if (!a) continue;
+    if (a.includes('no cooking')) accessCounts.messOnly += 1;
+    else if (a.includes('basic')) accessCounts.basicKettle += 1;
+    else accessCounts.fullOrSharedKitchen += 1;
+  }
+
+  const blockerCounts = {};
+  let blockerResponders = 0;
+  for (const r of rows) {
+    const b = (r.blockers ?? '').trim();
+    if (!b) continue;
+    blockerResponders += 1;
+    for (const part of b.split(';')) {
+      const k = part.trim();
+      if (k) blockerCounts[k] = (blockerCounts[k] ?? 0) + 1;
+    }
+  }
+
+  const savers = rows.filter((r) => (r.min_monthly_saving ?? '').trim() !== '');
+  const saveUnder2k = savers.filter((r) => /under ₹500|₹500|₹1,000/i.test(r.min_monthly_saving ?? '')).length;
+  const saveUnder1k = savers.filter((r) => /under ₹500|₹500–1,000/i.test(r.min_monthly_saving ?? '')).length;
+
+  const regretRows = rows.filter((r) => (r.regret_30d ?? '').trim() !== '');
+  const regretYes = regretRows.filter((r) => !/^no$/i.test((r.regret_30d ?? '').trim())).length;
+  const whenHungryRows = rows.filter((r) => (r.when_decided ?? '').trim() !== '');
+  const whenHungryYes = whenHungryRows.filter((r) => /hungry/i.test(r.when_decided ?? '')).length;
+  const pilotOptIns = rows.filter((r) => (r.pilot_opt_in ?? '').toLowerCase() === 'yes').length;
+
+  const meanSpend = spend.length ? Math.round(spend.reduce((s, x) => s + x, 0) / spend.length) : null;
+  const useFourPlus = delegate.filter((v) => v >= 4).length;
 
   return {
     source: basename(path),
     synthetic,
+    totalCollected: raw.length,
     n: rows.length,
     excluded: { count: excluded, reason: 'lives in family home — outside target segment' },
     hypotheses: [
       {
         id: 'H1',
         label: '≥55% report ≥2 planning failures in 7 days',
-        value: `${primaryRate}% (${atLeastTwo}/${failures.length})`,
+        value: `${primaryRate}% (${atLeastTwo}/${failures.length}; ${pct(atLeastOne, failures.length)}% ≥1)`,
         pass: primaryRate >= 55,
       },
       {
         id: 'H2',
         label: 'Median weekly delivery spend ≥ ₹600',
-        value: `₹${median(spend) ?? '—'}`,
+        value: `₹${median(spend) ?? '—'} median (₹${meanSpend ?? '—'} mean, n=${spend.length})`,
         pass: (median(spend) ?? 0) >= 600,
       },
       {
         id: 'H3',
-        label: 'Median usefulness of a cook-tonight verdict ≥ 4/5',
-        value: `${median(delegate) ?? '—'} / 5`,
+        label: 'Median usefulness / weekly intent ≥ 4/5',
+        value: `${median(delegate) ?? '—'} / 5 (${pct(useFourPlus, delegate.length)}% ≥4, n=${delegate.length})`,
         pass: (median(delegate) ?? 0) >= 4,
       },
       {
         id: 'H4',
-        label: '≥40% would accept a one-tap basket',
-        value: `${pct(oneTap, rows.length)}% (${oneTap}/${rows.length})`,
-        pass: pct(oneTap, rows.length) >= 40,
+        label: '≥40% accept a 1-tap gap basket (unconditional)',
+        value: `${pct(oneTapUncond, oneTapAnswered.length)}% (${oneTapUncond}/${oneTapAnswered.length}) → ${pct(oneTapUnder100, oneTapAnswered.length)}% (${oneTapUnder100}/${oneTapAnswered.length}) with <₹100 cap`,
+        pass: pct(oneTapUncond, oneTapAnswered.length) >= 40,
       },
     ],
+    insights: {
+      cookingAccess: accessCounts,
+      appealMedian: median(appeal),
+      appealThreePlusPct: appeal.length ? pct(appeal.filter((v) => v >= 3).length, appeal.length) : null,
+      cappedUnder100OneTapPct: pct(oneTapUnder100, oneTapAnswered.length),
+      savingUnder2000Pct: savers.length ? pct(saveUnder2k, savers.length) : null,
+      savingUnder1000Pct: savers.length ? pct(saveUnder1k, savers.length) : null,
+      wave1RegretPct: regretRows.length ? pct(regretYes, regretRows.length) : null,
+      wave1DecidedWhenHungryPct: whenHungryRows.length ? pct(whenHungryYes, whenHungryRows.length) : null,
+      blockerResponders,
+      blockers: blockerCounts,
+      pilotOptIns,
+    },
     distribution: {
       failures_7d: countBy(failures),
       spend_bands: countBy(spend),
@@ -196,7 +260,11 @@ function analyseDiary(path, synthetic) {
 
 const [, , argSurvey, argDiary] = process.argv;
 const surveyPath = resolve(argSurvey, 'responses.csv', 'responses.sample.csv');
-const diaryPath = resolve(argDiary, 'diary.csv', 'diary.sample.csv');
+const diaryPath = argDiary
+  ? resolve(argDiary, 'diary.csv', 'diary.sample.csv')
+  : existsSync(join(here, 'diary.csv'))
+    ? { path: join(here, 'diary.csv'), synthetic: false }
+    : null;
 
 if (!surveyPath) {
   console.error('No survey CSV found. Add research/responses.csv or keep the sample.');
@@ -210,7 +278,9 @@ const findings = {
       ? 'SYNTHETIC SAMPLE DATA — these rows are illustrative, not collected from participants. Replace with real CSVs before citing any result.'
       : null,
   survey: analyseSurvey(surveyPath.path, surveyPath.synthetic),
-  diary: diaryPath ? analyseDiary(diaryPath.path, diaryPath.synthetic) : null,
+  diary: diaryPath
+    ? analyseDiary(diaryPath.path, diaryPath.synthetic)
+    : { status: 'pending_fieldwork', synthetic: false, plannedParticipants: 12 },
 };
 
 const out = join(here, 'findings.json');
@@ -223,20 +293,22 @@ console.log(`\nCook In — validation analysis`);
 console.log(line);
 if (findings.warning) console.log(`⚠  ${findings.warning}\n`);
 
-  const s = findings.survey;
-  const excl = s.excluded.count ? `   excluded=${s.excluded.count} (${s.excluded.reason})` : '';
-  console.log(`SURVEY  ${s.source}   n=${s.n}${excl}`);
+const s = findings.survey;
+const excl = s.excluded.count ? `   excluded=${s.excluded.count} (${s.excluded.reason})` : '';
+console.log(`SURVEY  ${s.source}   total=${s.totalCollected}   eligible n=${s.n}${excl}`);
 for (const h of s.hypotheses) {
   console.log(`  ${h.pass ? 'PASS' : 'FAIL'}  ${h.id}  ${h.label}\n        → ${h.value}`);
 }
 
-if (findings.diary) {
+if (findings.diary && 'funnel' in findings.diary) {
   const d = findings.diary;
   console.log(`\nDIARY   ${d.source}   participants=${d.participants}   days=${d.days}`);
   console.log(`  funnel  shown ${d.funnel.verdicts_shown} → accepted ${d.funnel.verdicts_accepted} → cooked ${d.funnel.meals_cooked}`);
   for (const h of d.hypotheses) {
     console.log(`  ${h.pass ? 'PASS' : 'FAIL'}  ${h.id}  ${h.label}\n        → ${h.value}`);
   }
+} else {
+  console.log(`\nDIARY   not yet fielded (target n=12 · opted-in leads=${s.insights.pilotOptIns})`);
 }
 
 console.log(line);

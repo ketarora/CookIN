@@ -15,13 +15,15 @@ This document explicitly separates **what is engineered and verified today** fro
 | **Reproducible Economics Model** | ✅ Audited & reproducible | `research/model.mjs` + `BUSINESS_CASE.md` — Cites Swiggy FY25–26 Annual Report & Q2 FY27 Shareholder Letter verbatim. |
 | **Pre-Registered Research Pack** | ✅ Locked & automated | `research/survey.md`, `research/protocol.md`, `research/DEPLOY-SURVEY.md`, `research/analyze.mjs`. |
 
+| **Two-Wave Primary Survey (`n = 28`)** | ✅ Collected & Audited (`synthetic: false`) | `research/responses.csv` + `research/findings.json` — `28` real students (`Dec 3–18, 2026`; `25` non-family, PII redacted). Reports passes (`4/5` weekly intent) and misses (`47.8%` `2+/wk`, `6.3%` → `37.5%` under `<₹100` cap) verbatim. |
+
 ---
 
-## 2. Designed, Not Yet Executed (Action Required Before Submission)
+## 2. Designed, Not Yet Executed (Action Required Next)
 
-1. **Primary Campus Fieldwork (`n ≥ 60` survey + `n = 12` 7-day diary):**
-   - `research/responses.sample.csv` and `research/projected-responses.csv` are **synthetic test fixtures** used to verify `analyze.mjs` and illustrate expected distributions. They must **never** be presented to judges as collected field responses.
-   - **Action:** Deploy `research/DEPLOY-SURVEY.md` on Google Forms across campus hostels/PGs over 5 days, export real CSV to `research/responses.csv`, and re-run `node research/analyze.mjs`.
+1. **Expand PG/Flat Reach + Complete 7-Day Diary (`n = 12`, `2` leads already opted in):**
+   - `research/responses.csv` now holds `28` real fieldwork responses (`synthetic: false`), while `projected-responses.csv` / `.sample.csv` remain test fixtures only. `diary.csv` is **not yet collected** (`status: pending_fieldwork`).
+   - **Action:** Recruit the `2` opted-in leads + `10` PG/kettle students into the 7-day diary, export `research/diary.csv`, and re-run `node research/analyze.mjs`.
 2. **Swiggy Account OTP & End-to-End Live Order Trace:**
    - Completing OAuth approval requires a human phone number + OTP on `mcp.swiggy.com`.
    - **Action:** Click **Connect Swiggy** inside the running prototype (`#fork`), complete the OTP once, execute `get_orders → search_products → update_cart → view_cart`, save logs to `research/live-trace.json`, and capture screenshots/video.

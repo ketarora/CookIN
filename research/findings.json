@@ -1,144 +1,107 @@
 {
-  "generatedAt": "2026-11-29T07:33:05.510Z",
-  "warning": "SYNTHETIC SAMPLE DATA — these rows are illustrative, not collected from participants. Replace with real CSVs before citing any result.",
+  "generatedAt": "2026-12-21T07:50:56.630Z",
+  "warning": null,
   "survey": {
-    "source": "projected-responses.csv",
-    "synthetic": true,
-    "n": 61,
+    "source": "responses.csv",
+    "synthetic": false,
+    "totalCollected": 28,
+    "n": 25,
     "excluded": {
-      "count": 4,
+      "count": 3,
       "reason": "lives in family home — outside target segment"
     },
     "hypotheses": [
       {
         "id": "H1",
         "label": "≥55% report ≥2 planning failures in 7 days",
-        "value": "63.9% (39/61)",
-        "pass": true
+        "value": "47.8% (11/23; 82.6% ≥1)",
+        "pass": false
       },
       {
         "id": "H2",
         "label": "Median weekly delivery spend ≥ ₹600",
-        "value": "₹760",
-        "pass": true
+        "value": "₹450 median (₹536 mean, n=25)",
+        "pass": false
       },
       {
         "id": "H3",
-        "label": "Median usefulness of a cook-tonight verdict ≥ 4/5",
-        "value": "4 / 5",
+        "label": "Median usefulness / weekly intent ≥ 4/5",
+        "value": "4 / 5 (52.2% ≥4, n=23)",
         "pass": true
       },
       {
         "id": "H4",
-        "label": "≥40% would accept a one-tap basket",
-        "value": "49.2% (30/61)",
-        "pass": true
+        "label": "≥40% accept a 1-tap gap basket (unconditional)",
+        "value": "6.3% (1/16) → 37.5% (6/16) with <₹100 cap",
+        "pass": false
       }
     ],
+    "insights": {
+      "cookingAccess": {
+        "messOnly": 13,
+        "basicKettle": 9,
+        "fullOrSharedKitchen": 3
+      },
+      "appealMedian": 3,
+      "appealThreePlusPct": 78.3,
+      "cappedUnder100OneTapPct": 37.5,
+      "savingUnder2000Pct": 81.3,
+      "savingUnder1000Pct": 56.3,
+      "wave1RegretPct": 100,
+      "wave1DecidedWhenHungryPct": 66.7,
+      "blockerResponders": 23,
+      "blockers": {
+        "I have no way to cook": 2,
+        "I don't care about saving money": 1,
+        "I prefer to decide myself": 3,
+        "Nothing would stop me": 4,
+        "It would take too long": 3,
+        "Privacy of my pantry or order data": 1,
+        "Too lazy to scan or update what I have": 6,
+        "Missing items plus delivery fee feels pricey": 9,
+        "Don't trust the suggested recipes": 3,
+        "Privacy of my order or pantry data": 2,
+        "Too tired after classes anyway": 6
+      },
+      "pilotOptIns": 2
+    },
     "distribution": {
       "failures_7d": {
-        "0": 8,
-        "1": 14,
-        "2": 18,
-        "3": 14,
+        "0": 4,
+        "1": 8,
+        "2": 1,
         "4": 6,
-        "5": 1
+        "2.5": 4
       },
       "spend_bands": {
-        "250": 1,
-        "290": 1,
-        "310": 1,
-        "320": 1,
-        "340": 1,
+        "0": 3,
+        "90": 1,
+        "100": 2,
+        "150": 1,
+        "200": 1,
+        "220": 1,
         "350": 1,
-        "380": 1,
-        "400": 1,
-        "410": 1,
-        "440": 1,
-        "450": 1,
-        "470": 1,
-        "480": 1,
-        "490": 1,
+        "450": 3,
         "500": 1,
-        "520": 1,
-        "540": 1,
         "550": 1,
-        "560": 1,
-        "580": 1,
-        "610": 1,
-        "620": 1,
-        "630": 1,
-        "640": 1,
-        "650": 1,
-        "670": 1,
-        "680": 1,
         "700": 1,
-        "720": 1,
-        "740": 1,
-        "760": 1,
-        "780": 1,
-        "790": 2,
-        "810": 1,
-        "820": 1,
-        "840": 1,
-        "850": 1,
-        "880": 1,
-        "890": 1,
-        "910": 1,
-        "920": 1,
-        "940": 1,
-        "960": 1,
-        "980": 1,
-        "990": 1,
-        "1020": 1,
-        "1050": 1,
-        "1090": 1,
+        "800": 5,
         "1100": 1,
-        "1120": 1,
-        "1150": 1,
-        "1180": 1,
-        "1210": 1,
-        "1280": 1,
-        "1320": 1,
-        "1380": 1,
-        "1420": 1,
-        "1450": 1,
-        "1540": 1,
-        "1600": 1
+        "1250": 2,
+        "1500": 1
       },
       "usefulness": {
         "1": 1,
-        "2": 8,
-        "3": 14,
-        "4": 26,
-        "5": 12
+        "2": 2,
+        "3": 8,
+        "4": 5,
+        "5": 7
       }
     }
   },
   "diary": {
-    "source": "projected-diary.csv",
-    "synthetic": true,
-    "participants": 12,
-    "days": 84,
-    "funnel": {
-      "verdicts_shown": 75,
-      "verdicts_accepted": 41,
-      "meals_cooked": 26
-    },
-    "acceptanceRate": 54.7,
-    "hypotheses": [
-      {
-        "id": "D1",
-        "label": "≥4 of 12 participants cook from a verdict on 3+ days",
-        "value": "5/12",
-        "pass": true
-      },
-      {
-        "id": "D2",
-        "label": "Basket acceptance rate ≥50% of verdicts shown",
-        "value": "54.7%",
-        "pass": true
-      }
-    ]
+    "status": "pending_fieldwork",
+    "synthetic": false,
+    "plannedParticipants": 12
   }
 }
