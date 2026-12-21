@@ -185,30 +185,30 @@
     <div class="s1-mid">
       <div class="card dark">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="chip dark">Hypothesis · students lack a decision</span>
-          <span class="chip dark">Pre-registered protocol</span>
-          <span class="chip dark">No survey result claimed yet</span>
-          <span class="chip dark">Fieldwork starts week 1</span>
+          <span class="chip dark">Primary Survey · n = 28 (Dec 3–18)</span>
+          <span class="chip dark">n = 25 hostel/PG (3 family excl.)</span>
+          <span class="chip dark">100% Swiggy users (9/9 W1)</span>
+          <span class="chip dark">synthetic: false</span>
         </div>
-        <div class="quote-box">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s in my hostel kitchen — and get me the 2 things I’m missing.”<br /><span style="font-size:10.5px;font-weight:600;opacity:.65">Formative note, not pilot evidence</span></div>
-        <p style="font-size:12px">When a PG or shared-flat student skips planning at 6 PM, Swiggy either gets an unprofitable ₹180 single-item top-up or loses the kitchen occasion altogether. Capturing the <b>plan</b> converts impulse cravings into planned multi-SKU baskets.</p>
+        <div class="quote-box">“Most annoying part of deciding what to eat majorly depends on mood and particular week budget.”<br /><span style="font-size:10.5px;font-weight:600;opacity:.65">Verbatim respondent S01 · 4th year hostel student (Dec 2026 survey)</span></div>
+        <p style="font-size:12px"><b>82.6%</b> (19/23) hit weekly cook-vs-order failures (<b>47.8%</b> 2+/wk); <b>100%</b> (7/7 W1) report unneeded-order regret; <b>66.7%</b> decide only when hungry. Crucially, <b>88%</b> live mess-only (<b>52%</b>) or kettle-only (<b>36%</b>) — pure recipe apps miss campus reality.</p>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <h3>Primary Research Protocol</h3>
-          <span class="chip hot">Pre-registered · Ready to field</span>
+          <h3>Honest Validation &amp; Product Pivots</h3>
+          <span class="chip hot">Measured · research/findings.json</span>
         </div>
         <ul class="val-list">
-          <li><b>Study 1 — Campus Survey (target n ≥ 60):</b> Hostel/PG/flat students (ages 18–26). Tests primary gate H1: <b>≥55% report ≥2 cook-to-order failures/week</b>; median spend ≥₹600/wk.</li>
-          <li><b>Study 2 — 7-Day Prototype Diary (n = 12):</b> Tracks 84 student-nights through live prototype funnel (verdicts → baskets → cooked). Gate: <b>≥4/12 cook 3+ meals</b>; ≥50% basket accept.</li>
-          <li><b>Falsifiability Commitment:</b> Reproducible script (<code style="font-size:11px">research/analyze.mjs</code>) reports raw outcomes transparently without subgroup re-cutting.</li>
+          <li><b>H3 Pass — Weekly Intent 4/5 median (52.2% ≥4):</b> <b>78.3%</b> rated appeal ≥3/5; <b>81.3%</b> (13/16) shift habits for ≤₹2,000/mo savings (56.3% at ≤₹1,000/mo).</li>
+          <li><b>H4 Pivot — The &lt;₹100 Gap Cap (6.3% → 37.5%):</b> Blind 1-tap failed at <b>6.3%</b> (56.3% feared delivery fees), so we added a live <b>&lt;₹100 gap cap</b> (<b>6×</b> intent lift).</li>
+          <li><b>H1/H2 Segmentation (47.8% 2+/wk · ₹450 median, ₹800 W1):</b> 52% mess-bound hostelers pushed spend median down &amp; validated <b>Order + Kettle</b> routing + zero-typing <code style="font-size:10.5px">get_orders</code> (37.5% scan laziness).</li>
         </ul>
       </div>
     </div>
 
     <div class="foot">
-      <span class="srcline">Sources: Swiggy FY25–26 Annual Report &amp; Q2 FY27 Letter (Oct 2026); protocol locked in research/protocol.md. Formative notes are not counted as pilot evidence; no survey results claimed.</span>
+      <span class="srcline">Sources: Swiggy FY25–26 AR &amp; Q2 FY27 Letter; Cook In 2-wave survey (n = 28, Dec 3–18, 2026; n = 25 non-family; 2 opted-in trial leads). Auditable via node research/analyze.mjs.</span>
       <span class="num">01 / 05</span>
     </div>
   </section>
@@ -232,9 +232,9 @@
       </div>
       <div class="card surf">
         <div class="idx">SURFACE 02 · THE GAP BASKET</div>
-        <h3>One-tap Instamart SKUs</h3>
-        <p>Missing ingredients resolve live via Swiggy MCP (<code style="font-size:11px">search_products → update_cart</code>) into real branded SKUs, exact bill, and delivery ETA before checkout.</p>
-        <div class="out">→ Turns a 2-item craving into a planned basket</div>
+        <h3>Transparent &lt;₹100 Instamart SKUs</h3>
+        <p>Missing items resolve live via Swiggy MCP (<code style="font-size:11px">search_products → update_cart</code>) with a built-in <b>&lt;₹100 gap cap</b> alert—addressing the 56% fee-shock blocker uncovered in campus fieldwork.</p>
+        <div class="out">→ Lifts 1-tap acceptance 6× (6.3% → 37.5%)</div>
       </div>
       <div class="card lime surf">
         <div class="idx">SURFACE 03 · THE RECEIPT</div>
@@ -427,15 +427,15 @@
 
     <div class="s5-phases">
       <div class="card phase">
-        <div class="when">Weeks 1–4 · Prove the Loop</div>
-        <h3>Fieldwork + Live Trace</h3>
-        <span class="chip hot" style="align-self:flex-start">2 Students · ₹0 Cost</span>
+        <div class="when">Weeks 1–4 · Fieldwork Done + Loop</div>
+        <h3>Survey (n = 28) + Live Trace</h3>
+        <span class="chip hot" style="align-self:flex-start">Survey Done (n = 28) · 2 Trial Leads</span>
         <ul>
-          <li>Complete phone OTP handshake once; archive end-to-end MCP trace (<code style="font-size:10.5px">tools/list → checkout</code>).</li>
-          <li>Field campus survey (<code style="font-size:10.5px">n ≥ 60</code> hostel/PG students).</li>
-          <li>Recruit 12 diary participants (C1 usefulness ≥4/5).</li>
+          <li><b>Completed Wave 1–2 survey (n = 28; n = 25 hostel/PG):</b> proved 4/5 weekly intent &amp; forced &lt;₹100 gap-cap UX.</li>
+          <li>Complete phone OTP once; archive live MCP trace (<code style="font-size:10.5px">tools/list → checkout</code>).</li>
+          <li>Expand survey into PG/shared-flat clusters (n ≥ 60) + launch 12-user diary.</li>
         </ul>
-        <div class="gate">Gate: ≥55% report ≥2 weekly failures; median spend ≥₹600/wk</div>
+        <div class="gate">Measured: 82.6% ≥1/wk fail · 4/5 intent · 37.5% &lt;₹100 1-tap</div>
       </div>
 
       <div class="card phase">

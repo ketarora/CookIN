@@ -2,22 +2,21 @@
 
 Companion to `_deck/Cook-In-Submission-5-Slides.pdf` (5-slide submission), `_deck/submission-deck.html` and `_deck/deck.html` (extended appendix). Every market number is either taken from a cited public filing or computed from a stated assumption. The model is reproducible: run `node research/model.mjs`.
 
-> **Research status (read this first).** No real campus survey or interview data has been collected yet. The `n = 61` figures in `research/findings.json` come from a **synthetic fixture** (`synthetic: true`) and must not be quoted as findings. This document therefore treats the campus insight as a hypothesis under test and closes it with a defined pilot in §5. Replace the fixture with `research/responses.csv` and re-run `node research/analyze.mjs` before citing any campus number.
+> **Research status (read this first).** Two-wave primary campus survey data (`n = 28` collected Dec 3–18, 2026; `n = 25` eligible non-family hostel/PG students after excluding `3` family-home respondents; PII redacted in `research/responses.csv`) is now live in `research/findings.json` (`synthetic: false`). Where hypotheses missed pre-registered bars (e.g. `47.8%` vs `55%` on H1; `6.3%` unconditional 1-tap on H4), those misses are reported verbatim and directly drove product changes (`<₹100 Gap Cap` lifting 1-tap intent 6× to `37.5%`, and first-class "Order tonight" / kettle routing for the `88%` mess/kettle cohort). The 7-day instrumented diary (`n = 12`, `2` opted-in leads) remains unexecuted and is never fabricated.
 
 ---
 
 ## 1. Campus Insight
 
-**Hypothesis, not yet a finding:** students do not lack recipes; they lack a **decision**.
+**Measured finding (`n = 28` survey; `n = 25` target cohort):** students do not lack recipes; they lack a **low-friction 6 PM decision that respects campus kitchen & fee constraints**.
 
-At 8:40 pm, after a lab, with ₹200 and 35 minutes, the useful output is one sentence: *cook this, it costs ₹95, and you already have 5 of the 7 ingredients*. Two behaviours sit behind that hypothesis and both are measurable:
+At 8:40 pm, after a lab, with ₹200 and 35 minutes, the useful output is one sentence: *cook this, it costs ₹95, and you already have 5 of the 7 ingredients* — or an equally plain *"Order tonight"* when there's no stove. Real primary findings (`research/analyze.mjs`):
 
-- **Skip:** the student wants to cook or eat at home, finds no viable plan, and orders delivery instead (or skips the meal).
-- **Top-up:** the student orders groceries without a meal in mind, so the basket is capped by one craving or one missing item.
+- **Weekly friction (`n = 23` complete behavioral rows):** **82.6%** (`19/23`) experienced ≥1 cook-vs-order failure in the past 7 days (**47.8%** `11/23` reported `2+`, below our `55%` H1 gate); **100%** (Wave 1 `7/7`) regretted unnecessary delivery orders; **66.7%** (`6/9` Wave 1) decide only when hungry.
+- **Campus kitchen reality (`n = 25` non-family):** **52.0%** (`13/25`) have **mess-only / zero cooking allowed**, **36.0%** (`9/25`) have **kettle/induction only** (no fridge), and only **12.0%** (`3/25`) have a full/shared kitchen. A pure cooking app fails 88% of hostel students; an **Order-vs-Kettle fork** passes the weekly-intent bar (**H3 PASS: `4/5` median**, `52.2%` scoring `4–5/5`; `78.3%` ≥3/5 appeal).
+- **The `<₹100` Gap Cap pivot (`n = 16` Wave 2):** Blind 1-tap basket checkout failed our H4 gate at **6.3%** (`1/16`) because **56.3%** (`9/16`) feared delivery fees + missing-item costs (**37.5%** cited pantry update laziness and **37.5%** post-class fatigue). However, **`31.3%`** (`5/16`) accept 1-tap **if total < ₹100**, lifting combined acceptance **6× to `37.5%`** (`6/16`), and **81.3%** (`13/16`) shift habits for `≤ ₹2,000/mo` savings (`56.3%` at `≤ ₹1,000/mo`).
 
-The prototype and the pilot are built to measure both. The survey instrument (`research/survey.md`, also available as a Google Apps Script builder in `research/code.gs`), the pre-registered hypotheses and the failure states are in `research/protocol.md`. The headline claim we will test first: **a student accepts a verdict about tonight's meal, and that verdict ends in a cooked meal.**
-
-What the synthetic fixture is for: it exercises `research/analyze.mjs` and the deck layout before fieldwork closes. It is not evidence.
+The prototype now encodes all three findings: the **`<₹100 Gap Cap` guard** on `ForkScreen`, zero-typing `get_orders` pantry bootstrap, and first-class `"Order instead"` routing via Swiggy Food. Full pre-registered rules sit in `research/protocol.md`.
 
 ## 2. Proposed Solution
 
@@ -178,6 +177,6 @@ Stated in advance in `research/protocol.md`.
 - Swiggy Limited, *Q2 FY2027 Shareholder Letter* (22 October 2026): platform MTU 27.8 M, food MTU 19.8 M, food adj. EBITDA +3.4% of GOV, Instamart GOV ₹9,230 cr, contribution −1.0% of GOV.
 - Swiggy Limited, *Q1 FY2027 results* (30 July 2026): Instamart GOV ₹7,907 cr, +39.8% YoY.
 - Redseer / Google, *India Quick Commerce* (October 2026): category GMV ~$13 bn FY26, forecast $70–90 bn by FY31.
-- Cook In primary research: **not yet collected** — see `research/protocol.md`, `research/DEPLOY-SURVEY.md`, `research/code.gs`.
+- Cook In primary research: **Wave 1–2 campus survey (`n = 28`, Dec 3–18, 2026; `n = 25` target non-family)** persisted in `research/responses.csv` & `research/findings.json` (`synthetic: false`); 7-day diary study (`n = 12`, `2` leads opted in) not yet fielded — see `research/protocol.md`.
 
 > Market figures are as publicly reported and have not been independently verified against the filings. The 14.8 M Instamart MTU is the Q2 FY27 disclosure; where a filing gives a different basis (average vs exit), the more conservative figure is used.

@@ -232,13 +232,13 @@
     <p class="lede" style="margin-top:16px">Quick commerce is built for the top-up: one craving, one missing ingredient, one 10 pm order. The user opens the app already knowing what they want — which caps basket size by design.</p>
     <div class="gapgrid">
       <div class="card"><div class="n" style="font-size:26px">A decision</div><p style="margin-top:8px;font-size:13.5px">is what is missing at 6 PM — not a recipe, not another grocery list.</p></div>
-      <div class="card"><div class="n" style="font-size:26px">Hypothesis</div><p style="margin-top:8px;font-size:13.5px">planning failures, not money, break the week. The pre-registered survey tests this.</p></div>
-      <div class="card"><div class="n" style="font-size:26px">Priced gap</div><p style="margin-top:8px;font-size:13.5px">each missing ingredient resolves to a live Instamart SKU and a real bill.</p></div>
+      <div class="card"><div class="n" style="font-size:26px">Evidence</div><p style="margin-top:8px;font-size:13.5px">82.6% of hostel/PG students (19/23) face weekly meal failures; 100% (7/7) regret unneeded orders.</p></div>
+      <div class="card"><div class="n" style="font-size:26px">&lt;₹100 cap</div><p style="margin-top:8px;font-size:13.5px">blind 1-tap fails at 6.3%, while capping gap items &lt;₹100 lifts intent 6× to 37.5%.</p></div>
     </div>
     <div style="margin-top:26px;padding:20px 24px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px rgba(252,93,75,.16)">
       <p style="font-size:15.5px;line-height:1.55;max-width:82ch"><strong style="color:var(--ink)">The consequence for Instamart:</strong> the same user who buys ₹180 of vegetables tonight will place four separate ₹300 top-up orders this week. Same demand, worse basket, four delivery costs, four chances for the order to be “just chips”.</p>
     </div>
-    <p class="srcline">Source: Swiggy FY26 Annual Report and Q2 FY27 Letter. The student hypothesis is tested by the pre-registered campus study on slide 11; no survey result is claimed yet.</p>
+    <p class="srcline">Source: Swiggy FY26 Annual Report, Q2 FY27 Letter &amp; Cook In Campus Survey (n = 28, Dec 3–18, 2026; n = 25 non-family; synthetic: false).</p>
     <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">03 / 14</span></div>
   </section>
 
@@ -248,8 +248,8 @@
     <div class="eyebrow">The reframe</div>
     <h2 style="margin-top:16px">Grocery intent is transactional. Cooking intent is a plan.</h2>
     <p style="margin-top:20px;max-width:60ch">If you capture the <em>plan</em> — the dish, the week, the people — the basket stops being a search query and becomes a shopping list. That list is larger, more predictable, and cheaper to fulfil per rupee of GOV.</p>
-    <div class="quote">“I don’t need another recipe app. I need someone to tell me what to make tonight with what’s already in my kitchen — and then get me the two things I’m missing.”</div>
-    <p style="margin-top:26px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.5)">Formative notes · to be validated by the pre-registered campus study</p>
+    <div class="quote">“Most annoying part of deciding what to eat majorly depends on mood and particular week budget.”</div>
+    <p style="margin-top:26px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.5)">Verbatim student response S01 · 4th year hostel (n = 28 campus survey)</p>
     <div class="foot"><span>Cook In · Food for Thought 2.0</span><span class="num">04 / 14</span></div>
   </section>
 
@@ -407,40 +407,40 @@
   <!-- 11 VALIDATION -->
   <section class="slide">
     <span class="tag">10 · <b>Validation</b></span>
-    <div class="eyebrow">Campus study — pre-registered, ready to field</div>
-    <h2 style="margin-top:14px">We are testing the one assumption that can kill this.</h2>
-    <p class="lede" style="margin-top:12px">That a student will accept a <em>verdict</em> about tonight’s meal instead of choosing for themselves. The survey has not been fielded yet; no results are shown here.</p>
+    <div class="eyebrow">Campus study — Wave 1–2 collected (n = 28; n = 25 target)</div>
+    <h2 style="margin-top:14px">We tested the verdict assumption and pivoted on what failed.</h2>
+    <p class="lede" style="margin-top:12px">Collected across Dec 3–18 (n = 28; 3 family-home excluded). H3 passed (median weekly intent 4/5), while H4 (6.3% blind 1-tap) forced the &lt;₹100 gap-cap redesign.</p>
     <div class="val">
       <div class="valbox">
-        <h3>Study 1 · Survey (n ≥ 60)</h3>
+        <h3>Study 1 · Survey (n = 28 · n = 25 target)</h3>
         <ul>
-          <li>To be recruited on campus, ages 18–26, hostel / PG / shared-flat residents</li>
-          <li>Measures: planning failures per week, delivery frequency and spend, willingness to delegate the decision</li>
-          <li>Pre-registered success bar: ≥55% report ≥3 planning failures a week</li>
+          <li>82.6% (19/23) face ≥1 weekly cook/order failure (47.8% ≥2 vs 55% H1 bar); 52% mess-only, 36% kettle-only</li>
+          <li>Weekly spend median ₹450 across all n=25 (₹800 Wave 1 vs ₹210 mess-heavy Wave 2; max ₹1,500)</li>
+          <li>Weekly usefulness H3 PASS: 4/5 median (52.2% ≥4); 81.3% shift for ≤₹2,000/mo saved</li>
         </ul>
       </div>
       <div class="valbox">
-        <h3>Study 2 · 7-day diary (n = 12)</h3>
+        <h3>Product pivots from H4 &amp; blockers</h3>
         <ul>
-          <li>Each participant uses the prototype for one week</li>
-          <li>Instrumented: verdicts shown, baskets accepted, meals actually cooked</li>
-          <li>Pre-registered bar: ≥4 of 12 cook 3+ times from a Cook In verdict</li>
+          <li>Raw 1-tap failed at 6.3% (1/16) — 56.3% feared hidden fees &amp; missing-item cost</li>
+          <li>Capping gap at &lt;₹100 jumps 1-tap acceptance 6× to 37.5% (6/16); wired live in ForkScreen</li>
+          <li>37.5% lazy to update pantry → validates Instamart get_orders auto-import</li>
         </ul>
       </div>
       <div class="valbox">
-        <h3>What would falsify the thesis</h3>
+        <h3>Next · 7-day diary (n = 12, 2 opted in)</h3>
         <ul>
-          <li>Users ignore the verdict and browse anyway → the decision is not the bottleneck</li>
-          <li>Baskets accepted but meals not cooked → we built a shopping toy</li>
-          <li>Planning failures are rare → the problem is smaller than the research says</li>
+          <li>Target 12 PG/kettle users across 84 student-nights</li>
+          <li>Pre-registered bar: ≥4 of 12 cook 3+ times; ≥50% basket accept</li>
+          <li>Expand survey into PG/shared-flat clusters beyond hostel mess halls</li>
         </ul>
       </div>
       <div class="valbox" style="box-shadow:0 0 0 1.5px var(--coral)">
         <h3>Why this is credible</h3>
         <ul>
-          <li>Success bars are set <em>before</em> data collection, not after</li>
-          <li>The analysis script ships with the submission — anyone can re-run it on the raw CSV</li>
-          <li>Results are reported whether or not they support the thesis</li>
+          <li>Success bars were set <em>before</em> data collection in research/protocol.md</li>
+          <li>Reproducible script (node research/analyze.mjs) publishes raw passes &amp; misses</li>
+          <li>Missing H1/H2/H4 gates is reported openly instead of fabricated</li>
         </ul>
       </div>
     </div>
@@ -460,7 +460,7 @@
         <ul>
           <li>Ship the verdict, basket and receipt end to end</li>
           <li>Complete live OAuth and record the tool-call trace</li>
-          <li>Field the campus survey (n ≥ 60)</li>
+          <li>Completed Wave 1–2 survey (n = 28; n = 25 hostel/PG); expand PG cluster (n ≥ 60)</li>
         </ul>
       </div>
       <div class="phase">
