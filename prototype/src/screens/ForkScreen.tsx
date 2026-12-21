@@ -345,6 +345,16 @@ export default function ForkScreen() {
                   </span>
                   <b>₹{displayBasketTotal}</b>
                 </div>
+                {displayBasketTotal > 0 ? (
+                  <div className={`agent__cap ${displayBasketTotal > 100 ? 'is-over' : ''}`.trim()}>
+                    <Icon name={displayBasketTotal <= 100 ? 'check' : 'arrow-right'} size={12} />
+                    <span>
+                      {displayBasketTotal <= 100
+                        ? 'Under ₹100 gap cap — transparent bill, zero impulse fees'
+                        : 'Over ₹100 gap cap — check item sizes or Order instead'}
+                    </span>
+                  </div>
+                ) : null}
                 {!result.livePriced ? (
                   <p className="micro" style={{ color: 'var(--muted)', marginTop: 6 }}>
                     {result.pricingNote ??
