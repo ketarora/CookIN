@@ -16,11 +16,16 @@ import planRoutes from './routes/plan';
 import logRoutes from './routes/logs';
 import agentRoutes from './routes/agent';
 import swiggyRoutes from './routes/swiggy';
+import shoppingRoutes from './routes/shopping';
 
 const app = express();
 
-/** Only the prototype origin may call this API; no wildcard in production. */
-const allowed = new Set([config.APP_ORIGIN, 'http://localhost:4321', 'http://127.0.0.1:4321']);
+/** Only the prototype origin (or Render's own URL) may call this API; no wildcard in production. */
+const allowed = new Set(
+  [config.APP_ORIGIN, process.env.RENDER_EXTERNAL_URL, 'http://localhost:4321', 'http://127.0.0.1:4321'].filter(
+    (origin): origin is string => Boolean(origin),
+  ),
+);
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -43,6 +48,7 @@ app.get('/health', (_req, res) => {
     ai: aiProvider ?? 'none',
     aiModel: lastModelUsed() || null,
     geminiKeys: geminiKeyStatus(),
+    openrouterConfigured: Boolean(config.OPENROUTER_API_KEY),
     swiggy: 'oauth',
     recipes: recipes.n,
     version: '1.0.0',
@@ -54,6 +60,7 @@ app.use('/stock', stockRoutes);
 app.use('/recipes', recipeRoutes);
 app.use('/plan', planRoutes);
 app.use('/logs', logRoutes);
+app.use('/shopping', shoppingRoutes);
 app.use('/agent', agentRoutes);
 app.use('/swiggy', swiggyRoutes);
 
@@ -61,7 +68,7 @@ const publicDir = path.resolve(__dirname, '..', 'public');
 if (existsSync(publicDir)) {
   // Single-service deploy: the built prototype ships inside server/public.
   app.use(express.static(publicDir));
-  const apiPrefixes = ['/auth', '/stock', '/recipes', '/plan', '/logs', '/agent', '/swiggy', '/health'];
+  const apiPrefixes = ['/auth', '/stock', '/recipes', '/plan', '/logs', '/shopping', '/agent', '/swiggy', '/health'];
   app.get('*', (req, res, next) => {
     if (apiPrefixes.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`))) {
       return next();

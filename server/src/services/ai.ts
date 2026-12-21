@@ -139,21 +139,29 @@ async function callOpenRouter(parts: Part[], opts: { json: boolean }): Promise<s
       ? { type: 'text' as const, text: p.text }
       : { type: 'image_url' as const, image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` } },
   );
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${config.OPENROUTER_API_KEY ?? ''}`,
-      'x-title': 'Cook In',
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'user', content }],
-      temperature: 0.4,
-      ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+
+  const send = (useJsonFormat: boolean) =>
+    fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${config.OPENROUTER_API_KEY ?? ''}`,
+        'x-title': 'Cook In',
+      },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content }],
+        temperature: 0.4,
+        ...(useJsonFormat ? { response_format: { type: 'json_object' } } : {}),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+  let res = await send(opts.json);
+  // Several OpenRouter vision/free models reject response_format with 400; parseJson already parses prose cleanly.
+  if (res.status === 400 && opts.json) {
+    res = await send(false);
+  }
   if (!res.ok) {
     const body = await res.text();
     console.error('[ai:openrouter]', model, res.status, body.slice(0, 300));
@@ -162,7 +170,7 @@ async function callOpenRouter(parts: Part[], opts: { json: boolean }): Promise<s
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = json.choices?.[0]?.message?.content ?? '';
   if (!text.trim()) throw new ApiError(502, 'The AI provider returned an empty response');
-  lastAnsweredModel = `${config.OPENROUTER_MODEL} (openrouter)`;
+  lastAnsweredModel = `${model} (openrouter)`;
   return text;
 }
 

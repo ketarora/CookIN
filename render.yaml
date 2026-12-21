@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: cookin-app
+    runtime: node
+    plan: free
+    buildCommand: >-
+      cd prototype && npm install && npm run build &&
+      cd ../server && npm install --include=dev &&
+      mkdir -p public && cp -r ../prototype/dist/* public/
+    startCommand: cd server && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.12.0
+      - key: SEED_DEMO_HISTORY
+        value: "true"
+      - key: DATABASE_PATH
+        value: ./data/cookin.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY_2
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+

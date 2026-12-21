@@ -8,326 +8,21 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
-import { INITIAL_PLAN, INITIAL_PURCHASES, INITIAL_STOCK } from './data';
 import { api } from './api';
 import {
-  SCENE_KEYS,
-  type CartContext,
-  type MealSlot,
-  type PlanEntry,
-  type Scene,
-  type ShopItem,
-  type StockItem,
-  type Toast,
-} from './types';
+  dateOffsetISO,
+  initialState,
+  readRoute,
+  reducer,
+  slotFromServer,
+  slotToServer,
+  statusFromServer,
+  type State,
+} from './storeReducer';
+import type { CartContext, MealSlot, PlanEntry, Scene } from './types';
 
-/** Reads `#scene` from the URL so any screen can be opened directly. */
-function readRoute(): Scene | null {
-  const hash = window.location.hash.replace(/^#/, '');
-  return (SCENE_KEYS as readonly string[]).includes(hash) ? (hash as Scene) : null;
-}
-
-/** Sensible parent screen when a user opens a page directly or refreshes with an empty stack. */
-function fallbackParent(route: Scene): Scene {
-  switch (route) {
-    case 'splash':
-    case 'home':
-      return 'home';
-    case 'carousel':
-    case 'login':
-    case 'signup':
-      return 'splash';
-    case 'communities':
-      return 'carousel';
-    case 'planPick':
-      return 'communities';
-    case 'article':
-      return 'articles';
-    case 'fork':
-    case 'cook':
-      return 'recipe';
-    case 'cart':
-      return 'fork';
-    case 'cooked':
-      return 'home';
-    case 'monthly':
-      return 'track';
-    case 'receipt':
-      return 'monthly';
-    default:
-      return 'home';
-  }
-}
-
-type State = {
-  route: Scene;
-  stack: Scene[];
-  signedIn: boolean;
-  userName: string;
-  communities: string[];
-  activePlan: string;
-  stock: StockItem[];
-  shopping: ShopItem[];
-  plan: PlanEntry[];
-  activeRecipeId: string;
-  activeArticleId: string;
-  cookStep: number;
-  likes: Record<string, boolean>;
-  loggedMeals: number;
-  searchQuery: string;
-  cartContext: CartContext | null;
-  toast: Toast | null;
-  scanned: boolean;
-};
-
-type Action =
-  | { type: 'navigate'; scene: Scene }
-  | { type: 'replace'; scene: Scene }
-  | { type: 'back' }
-  | { type: 'signIn'; name?: string }
-  | { type: 'signOut' }
-  | { type: 'setCommunities'; ids: string[] }
-  | { type: 'setPlan'; id: string }
-  | { type: 'setSearchQuery'; query: string }
-  | { type: 'openCart'; ctx: CartContext }
-  | { type: 'toggleStock'; id: string }
-  | { type: 'hydrateStock'; items: StockItem[] }
-  | { type: 'applyScan'; detected?: { name: string; quantity: string; category: string; confidence: number | null }[] }
-  | { type: 'clearStock' }
-  | { type: 'addToShopping'; names: string[] }
-  | { type: 'addShopItem'; name: string; quantity?: string }
-  | { type: 'togglePurchased'; id: string }
-  | { type: 'markAllPurchased' }
-  | { type: 'clearPurchased' }
-  | { type: 'removeShopItem'; id: string }
-  | { type: 'schedule'; recipeId: string; day: 'today' | 'tomorrow'; slot: MealSlot }
-  | { type: 'openRecipe'; id: string }
-  | { type: 'openArticle'; id: string }
-  | { type: 'startCooking'; id: string }
-  | { type: 'setStep'; step: number }
-  | { type: 'finishCooking' }
-  | { type: 'logMeal'; count?: number }
-  | { type: 'like'; id: string; liked: boolean }
-  | { type: 'toast'; message: string; tone?: 'success' | 'info' }
-  | { type: 'clearToast' };
-
-const initialState: State = {
-  route: readRoute() ?? 'splash',
-  stack: [],
-  signedIn: false,
-  userName: 'Isha',
-  communities: ['everyday', 'salad'],
-  activePlan: 'balanced-7',
-  stock: INITIAL_STOCK,
-  shopping: INITIAL_PURCHASES,
-  plan: INITIAL_PLAN,
-  activeRecipeId: 'beetroot-tikki',
-  activeArticleId: 'what-makes-a-diet-healthy',
-  cookStep: 8,
-  likes: { 'beetroot-tikki': true },
-  loggedMeals: 3,
-  searchQuery: '',
-  cartContext: null,
-  toast: null,
-  scanned: false,
-};
-
-/** Pure reducer for the prototype's in-memory app state. */
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case 'navigate':
-      if (action.scene === state.route) return state;
-      return { ...state, route: action.scene, stack: [...state.stack, state.route] };
-    case 'replace':
-      return { ...state, route: action.scene };
-    case 'back': {
-      if (state.stack.length > 0) {
-        const prev = state.stack[state.stack.length - 1];
-        return {
-          ...state,
-          route: prev === state.route ? fallbackParent(state.route) : prev,
-          stack: state.stack.slice(0, -1),
-        };
-      }
-      const fallback = fallbackParent(state.route);
-      if (fallback === state.route) return state;
-      return { ...state, route: fallback, stack: [] };
-    }
-    case 'signIn':
-      return {
-        ...state,
-        signedIn: true,
-        userName: action.name || state.userName,
-        route: 'home',
-        stack: [],
-      };
-    case 'signOut':
-      return { ...state, signedIn: false, route: 'splash', stack: [] };
-    case 'setCommunities':
-      return { ...state, communities: action.ids };
-    case 'setPlan':
-      return { ...state, activePlan: action.id };
-    case 'setSearchQuery':
-      return { ...state, searchQuery: action.query };
-    case 'openCart':
-      return {
-        ...state,
-        cartContext: action.ctx,
-        route: 'cart',
-        stack: state.route === 'cart' ? state.stack : [...state.stack, state.route],
-      };
-    case 'toggleStock':
-      return {
-        ...state,
-        stock: state.stock.map((item) =>
-          item.id === action.id ? { ...item, available: !item.available } : item,
-        ),
-      };
-    case 'hydrateStock':
-      return { ...state, stock: action.items };
-    case 'applyScan': {
-      if (action.detected && action.detected.length > 0) {
-        const merged = [...state.stock];
-        for (const d of action.detected) {
-          const idx = merged.findIndex((s) => s.name.toLowerCase() === d.name.toLowerCase());
-          // Matches the server: detections below 55% confidence stay unchecked.
-          const available = d.confidence === null || d.confidence >= 0.55;
-          if (idx >= 0) {
-            merged[idx] = { ...merged[idx], quantity: d.quantity || merged[idx].quantity, available };
-          } else {
-            merged.push({
-              id: `scan-${Date.now()}-${merged.length}`,
-              name: d.name,
-              quantity: d.quantity || '1',
-              category: d.category || 'Other',
-              available,
-            });
-          }
-        }
-        return {
-          ...state,
-          scanned: true,
-          stock: merged,
-          toast: { id: Date.now(), message: `${action.detected.length} ingredients scanned from photo`, tone: 'success' },
-        };
-      }
-      return {
-        ...state,
-        scanned: true,
-        stock: state.stock.map((item) => ({ ...item, available: true })),
-        toast: { id: Date.now(), message: '14 ingredients found in your fridge', tone: 'success' },
-      };
-    }
-    case 'clearStock':
-      return { ...state, stock: [] };
-    case 'addToShopping': {
-      const additions = action.names
-        .filter((name) => !state.shopping.some((item) => item.name.toLowerCase() === name.toLowerCase()))
-        .map((name, index) => ({
-          id: `shop-${Date.now()}-${index}`,
-          name,
-          quantity: '1 pack',
-          purchased: false,
-        }));
-      if (additions.length === 0) {
-        return { ...state, toast: { id: Date.now(), message: 'Already in your shop list', tone: 'info' } };
-      }
-      return {
-        ...state,
-        shopping: [...state.shopping, ...additions],
-        toast: { id: Date.now(), message: `Added ${additions.length} to your shop list`, tone: 'success' },
-      };
-    }
-    case 'addShopItem': {
-      const trimmed = action.name.trim();
-      if (!trimmed) return state;
-      return {
-        ...state,
-        shopping: [
-          {
-            id: `shop-${Date.now()}`,
-            name: trimmed,
-            quantity: action.quantity?.trim() || '1 pack',
-            purchased: false,
-          },
-          ...state.shopping,
-        ],
-        toast: { id: Date.now(), message: `Added ${trimmed}`, tone: 'success' },
-      };
-    }
-    case 'togglePurchased':
-      return {
-        ...state,
-        shopping: state.shopping.map((item) =>
-          item.id === action.id ? { ...item, purchased: !item.purchased } : item,
-        ),
-      };
-    case 'markAllPurchased':
-      return {
-        ...state,
-        shopping: state.shopping.map((item) => ({ ...item, purchased: true })),
-        toast: { id: Date.now(), message: 'All items moved to basket', tone: 'success' },
-      };
-    case 'clearPurchased':
-      return {
-        ...state,
-        shopping: state.shopping.filter((item) => !item.purchased),
-        toast: { id: Date.now(), message: 'Cleared bought items', tone: 'info' },
-      };
-    case 'removeShopItem':
-      return {
-        ...state,
-        shopping: state.shopping.filter((item) => item.id !== action.id),
-      };
-    case 'schedule': {
-      const entry: PlanEntry = {
-        id: `p-${Date.now()}`,
-        day: action.day,
-        slot: action.slot,
-        recipeId: action.recipeId,
-        status: 'scheduled',
-        time: action.slot === 'Snacks' ? '5 pm' : undefined,
-      };
-      return {
-        ...state,
-        plan: [...state.plan.filter((item) => !(item.day === action.day && item.slot === action.slot)), entry],
-        toast: { id: Date.now(), message: `Scheduled for ${action.slot.toLowerCase()}`, tone: 'success' },
-      };
-    }
-    case 'openRecipe':
-      return { ...state, activeRecipeId: action.id, route: 'recipe', stack: [...state.stack, state.route] };
-    case 'openArticle':
-      return { ...state, activeArticleId: action.id, route: 'article', stack: [...state.stack, state.route] };
-    case 'startCooking':
-      return {
-        ...state,
-        activeRecipeId: action.id,
-        cookStep: 1,
-        route: 'cook',
-        stack: [...state.stack, state.route],
-      };
-    case 'setStep':
-      return { ...state, cookStep: action.step };
-    case 'finishCooking':
-      return { ...state, route: 'cooked', stack: [...state.stack, state.route] };
-    case 'logMeal': {
-      const next = action.count !== undefined ? action.count : Math.min(4, state.loggedMeals + 1);
-      return {
-        ...state,
-        loggedMeals: next,
-        toast: { id: Date.now(), message: `Logged ${next}/4 meals today`, tone: 'success' },
-      };
-    }
-    case 'like':
-      return { ...state, likes: { ...state.likes, [action.id]: action.liked } };
-    case 'toast':
-      return { ...state, toast: { id: Date.now(), message: action.message, tone: action.tone ?? 'info' } };
-    case 'clearToast':
-      return { ...state, toast: null };
-    default:
-      return state;
-  }
-}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHOP_EMPTY_FLAG = 'cookin_shop_empty_ok';
 
 type AppContextValue = {
   state: State;
@@ -362,6 +57,22 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function markShopEmptyAllowed() {
+  try {
+    window.localStorage.setItem(SHOP_EMPTY_FLAG, '1');
+  } catch {
+    /* ignore storage errors in private frames */
+  }
+}
+
+function isShopEmptyAllowed(): boolean {
+  try {
+    return window.localStorage.getItem(SHOP_EMPTY_FLAG) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Provides the prototype store to the whole screen tree. */
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -370,8 +81,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const back = useCallback(() => dispatch({ type: 'back' }), []);
   const hydrated = useRef(false);
 
-  // The server pantry is the source of truth once signed in. A fresh demo
-  // account mirrors the starter pantry up so ticks and scans persist.
+  // Server SQLite is the source of truth once signed in; starter demo rows are
+  // seeded once per fresh account so ticks, shop items, and schedules survive reload.
   useEffect(() => {
     if (!state.signedIn) {
       hydrated.current = false;
@@ -379,19 +90,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     if (hydrated.current) return;
     hydrated.current = true;
+
     void (async () => {
       try {
-        let res = await api.stock();
-        if (res.items.length === 0) {
+        let stockRes = await api.stock();
+        if (stockRes.items.length === 0) {
           for (const item of initialState.stock) {
             await api.addStockItem({ name: item.name, quantity: item.quantity, category: item.category }).catch(() => undefined);
           }
-          res = await api.stock();
+          stockRes = await api.stock();
         }
-        if (res.items.length > 0) {
+        if (stockRes.items.length > 0) {
           dispatch({
             type: 'hydrateStock',
-            items: res.items.map((i) => ({
+            items: stockRes.items.map((i) => ({
               id: i.id,
               name: i.name,
               quantity: i.quantity,
@@ -402,6 +114,74 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         /* offline: keep the local starter pantry */
+      }
+
+      try {
+        let shopRes = await api.shopping();
+        if (shopRes.items.length === 0 && !isShopEmptyAllowed() && initialState.shopping.length > 0) {
+          await api
+            .addShoppingItems(
+              initialState.shopping.map((item) => ({ name: item.name, quantity: item.quantity, addedFrom: 'starter' })),
+            )
+            .catch(() => undefined);
+          shopRes = await api.shopping();
+        }
+        if (shopRes.items.length > 0 || isShopEmptyAllowed()) {
+          dispatch({
+            type: 'hydrateShopping',
+            items: shopRes.items.map((i) => ({
+              id: i.id,
+              name: i.name,
+              quantity: i.quantity,
+              purchased: i.purchased,
+            })),
+          });
+        }
+      } catch {
+        /* offline: keep local shopping list */
+      }
+
+      try {
+        const todayStr = dateOffsetISO(0);
+        const tomorrowStr = dateOffsetISO(1);
+        let planRes = await api.plan();
+        let relevant = planRes.entries.filter((e) => e.scheduled_date === todayStr || e.scheduled_date === tomorrowStr);
+        if (relevant.length === 0) {
+          for (const entry of initialState.plan) {
+            const created = await api
+              .addPlanEntry({
+                recipeId: entry.recipeId,
+                scheduledDate: entry.day === 'today' ? todayStr : tomorrowStr,
+                mealSlot: slotToServer(entry.slot),
+              })
+              .catch(() => null);
+            if (created && entry.status !== 'pending') {
+              await api
+                .patchPlanEntry(created.entry.id, entry.status === 'done' ? 'completed' : 'in_progress')
+                .catch(() => undefined);
+            }
+          }
+          planRes = await api.plan();
+          relevant = planRes.entries.filter((e) => e.scheduled_date === todayStr || e.scheduled_date === tomorrowStr);
+        }
+        if (relevant.length > 0) {
+          const deduped = new Map<string, PlanEntry>();
+          for (const row of relevant) {
+            const day = row.scheduled_date === todayStr ? 'today' : 'tomorrow';
+            const slot = slotFromServer(row.meal_slot);
+            deduped.set(`${day}:${slot}`, {
+              id: row.id,
+              day,
+              slot,
+              recipeId: row.recipe_id,
+              status: statusFromServer(row.status),
+              time: slot === 'Snacks' ? '5 pm' : undefined,
+            });
+          }
+          dispatch({ type: 'hydratePlan', entries: Array.from(deduped.values()) });
+        }
+      } catch {
+        /* offline: keep local meal plan */
       }
     })();
   }, [state.signedIn]);
@@ -435,8 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toggleStock: (id: string) => {
         const item = state.stock.find((i) => i.id === id);
         dispatch({ type: 'toggleStock', id });
-        // Server ids are UUIDs; local starter ids are not persisted until hydration.
-        if (item && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        if (item && UUID_RE.test(id)) {
           void api.patchStockItem(id, { status: item.available ? 'to_buy' : 'available' }).catch(() => {
             dispatch({ type: 'toast', message: 'Saved on this device only — API unreachable', tone: 'info' });
           });
@@ -444,13 +223,81 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       applyScan: (detected) => dispatch({ type: 'applyScan', detected }),
       clearStock: () => dispatch({ type: 'clearStock' }),
-      addToShopping: (names: string[]) => dispatch({ type: 'addToShopping', names }),
-      addShopItem: (name: string, quantity?: string) => dispatch({ type: 'addShopItem', name, quantity }),
-      togglePurchased: (id: string) => dispatch({ type: 'togglePurchased', id }),
-      markAllPurchased: () => dispatch({ type: 'markAllPurchased' }),
-      clearPurchased: () => dispatch({ type: 'clearPurchased' }),
-      removeShopItem: (id: string) => dispatch({ type: 'removeShopItem', id }),
-      schedule: (recipeId, day, slot) => dispatch({ type: 'schedule', recipeId, day, slot }),
+      addToShopping: (names: string[]) => {
+        const fresh = names.filter(
+          (name) => !state.shopping.some((item) => item.name.toLowerCase() === name.toLowerCase()),
+        );
+        dispatch({ type: 'addToShopping', names });
+        if (state.signedIn && fresh.length > 0) {
+          void api
+            .addShoppingItems(fresh.map((name) => ({ name, quantity: '1 pack', addedFrom: 'recipe' })))
+            .then((res) => {
+              if (res.items.length > 0) {
+                dispatch({
+                  type: 'syncShoppingServerIds',
+                  items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
+                });
+              }
+            })
+            .catch(() => undefined);
+        }
+      },
+      addShopItem: (name: string, quantity?: string) => {
+        const trimmed = name.trim();
+        const exists = state.shopping.some((item) => item.name.toLowerCase() === trimmed.toLowerCase());
+        dispatch({ type: 'addShopItem', name, quantity });
+        if (state.signedIn && trimmed && !exists) {
+          void api
+            .addShoppingItems([{ name: trimmed, quantity: quantity?.trim() || '1 pack', addedFrom: 'manual' }])
+            .then((res) => {
+              if (res.items.length > 0) {
+                dispatch({
+                  type: 'syncShoppingServerIds',
+                  items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
+                });
+              }
+            })
+            .catch(() => undefined);
+        }
+      },
+      togglePurchased: (id: string) => {
+        const item = state.shopping.find((i) => i.id === id);
+        dispatch({ type: 'togglePurchased', id });
+        if (state.signedIn && item && UUID_RE.test(id)) {
+          void api.patchShoppingItem(id, !item.purchased).catch(() => undefined);
+        }
+      },
+      markAllPurchased: () => {
+        dispatch({ type: 'markAllPurchased' });
+        if (state.signedIn) void api.markAllShoppingPurchased().catch(() => undefined);
+      },
+      clearPurchased: () => {
+        markShopEmptyAllowed();
+        dispatch({ type: 'clearPurchased' });
+        if (state.signedIn) void api.clearPurchasedShopping().catch(() => undefined);
+      },
+      removeShopItem: (id: string) => {
+        markShopEmptyAllowed();
+        dispatch({ type: 'removeShopItem', id });
+        if (state.signedIn && UUID_RE.test(id)) void api.removeShoppingItem(id).catch(() => undefined);
+      },
+      schedule: (recipeId, day, slot) => {
+        dispatch({ type: 'schedule', recipeId, day, slot });
+        if (state.signedIn) {
+          void api
+            .addPlanEntry({
+              recipeId,
+              scheduledDate: dateOffsetISO(day === 'today' ? 0 : 1),
+              mealSlot: slotToServer(slot),
+            })
+            .then((res) => {
+              const serverId = res.entry.id;
+              dispatch({ type: 'syncPlanServerId', day, slot, recipeId, serverId });
+              void api.patchPlanEntry(serverId, 'in_progress').catch(() => undefined);
+            })
+            .catch(() => undefined);
+        }
+      },
       openRecipe: (id: string) => dispatch({ type: 'openRecipe', id }),
       openArticle: (id: string) => dispatch({ type: 'openArticle', id }),
       startCooking: (id: string) => dispatch({ type: 'startCooking', id }),

@@ -21,6 +21,7 @@ test('Cook In API end-to-end smoke test', async () => {
   const health = await json('/health');
   assert.equal(health.status, 200);
   assert.equal(health.body.ok, true);
+  assert.equal(typeof health.body.openrouterConfigured, 'boolean');
 
   const email = `smoke-${Date.now()}@cookin.app`;
   const signup = await json('/auth/signup', {
@@ -87,6 +88,57 @@ test('Cook In API end-to-end smoke test', async () => {
   assert.equal(receipt.status, 200);
   assert.ok(receipt.body.mealsCooked > 0);
   assert.ok(receipt.body.rupeesSaved > 0);
+
+  // Shopping list CRUD round-trip
+  const shopAdd = await json('/shopping/items', {
+    method: 'POST',
+    headers: hdr,
+    body: JSON.stringify({
+      items: [
+        { name: 'Chilli flakes', quantity: '1 jar', addedFrom: 'smoke' },
+        { name: 'Chilli flakes', quantity: '1 jar', addedFrom: 'smoke' },
+      ],
+    }),
+  });
+  assert.equal(shopAdd.status, 201);
+  assert.equal(shopAdd.body.items.length, 1);
+  const shopId = shopAdd.body.items[0].id;
+
+  const shopList = await json('/shopping', { headers: hdr });
+  assert.equal(shopList.status, 200);
+  assert.ok(shopList.body.items.some((i) => i.id === shopId && i.purchased === false));
+
+  const shopPatch = await json(`/shopping/items/${shopId}`, {
+    method: 'PATCH',
+    headers: hdr,
+    body: JSON.stringify({ purchased: true }),
+  });
+  assert.equal(shopPatch.status, 200);
+
+  const shopClear = await json('/shopping/purchased', { method: 'DELETE', headers: hdr });
+  assert.equal(shopClear.status, 200);
+  const shopAfterClear = await json('/shopping', { headers: hdr });
+  assert.equal(shopAfterClear.body.items.length, 0);
+
+  // Meal plan scheduling & status update (works with catalog IDs outside recipes seed too)
+  const planAdd = await json('/plan/entries', {
+    method: 'POST',
+    headers: hdr,
+    body: JSON.stringify({ recipeId: 'beetroot-tikki', scheduledDate: today, mealSlot: 'dinner' }),
+  });
+  assert.equal(planAdd.status, 201);
+  const planId = planAdd.body.entry.id;
+
+  const planPatch = await json('/plan/entries', {
+    method: 'PATCH',
+    headers: hdr,
+    body: JSON.stringify({ id: planId, status: 'completed' }),
+  });
+  assert.equal(planPatch.status, 200);
+
+  const planList = await json('/plan', { headers: hdr });
+  assert.equal(planList.status, 200);
+  assert.ok(planList.body.entries.some((e) => e.id === planId && e.status === 'completed'));
 
   // Privacy deletion cascade removes the test user cleanly
   const del = await json('/auth/me', { method: 'DELETE', headers: hdr });
@@ -179,16 +231,16 @@ test('Auth, validation, ownership and refresh rotation hold', async () => {
   const removed = await json(`/stock/items/${stockId}`, { method: 'DELETE', headers: hdr2 });
   assert.equal(removed.status, 200);
 
-  // Plan: unknown recipes are rejected, and another user cannot touch the entry.
+  // Plan: malformed recipe ids are rejected, catalog slugs schedule, and another user cannot touch the entry.
   const recipes = await json('/recipes', { headers: hdr2 });
   assert.ok(recipes.body.recipes.length > 0);
   const recipeId = recipes.body.recipes[0].id;
   const bogus = await json('/plan/entries', {
     method: 'POST',
     headers: hdr2,
-    body: JSON.stringify({ recipeId: 'does-not-exist', scheduledDate: '2026-12-20', mealSlot: 'dinner' }),
+    body: JSON.stringify({ recipeId: 'invalid recipe id!', scheduledDate: '2026-12-20', mealSlot: 'dinner' }),
   });
-  assert.equal(bogus.status, 404);
+  assert.equal(bogus.status, 400);
   const planned = await json('/plan/entries', {
     method: 'POST',
     headers: hdr2,

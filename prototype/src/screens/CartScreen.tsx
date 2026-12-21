@@ -4,43 +4,20 @@ import { ApiError, api, connectSwiggyFlow, type CartBill, type OrderResult, type
 import type { CartMode } from '../app/types';
 import Btn from '../components/Btn';
 import Icon from '../components/Icon';
-import Sheet from '../components/Sheet';
 import TopBar from '../components/TopBar';
+import {
+  DineoutChannel,
+  FoodChannel,
+  InstamartChannel,
+  parseList,
+} from '../components/cart/CartChannels';
+import {
+  CartConfirmModal,
+  CartOrderReceipt,
+  type VenueOption,
+} from '../components/cart/CartConfirmModal';
 
 type Phase = 'loading' | 'ready' | 'error';
-
-type VenueOption = {
-  id: string;
-  name: string;
-  subtitle: string;
-  etaOrSlot: string;
-  price: number;
-};
-
-function parseList(data: unknown, fallbackDish: string): VenueOption[] {
-  const obj = data as {
-    restaurants?: { id?: string; name?: string; area?: string; cuisines?: string[]; etaMinutes?: number; price?: number; costForTwo?: number }[];
-    items?: { id?: string; name?: string; title?: string; description?: string; price?: number }[];
-    scenes?: { id?: string; title?: string; name?: string; venue?: string; time?: string; price?: number }[];
-    events?: { id?: string; title?: string; name?: string; venue?: string; price?: number }[];
-  };
-  const raw = obj.restaurants ?? obj.items ?? obj.scenes ?? obj.events ?? [];
-  return raw.slice(0, 6).map((r, i) => {
-    const rec = r as Record<string, unknown>;
-    return {
-      id: String(rec.id ?? `opt-${i}`),
-      name: String(rec.name ?? rec.title ?? `${fallbackDish} Spot`),
-      subtitle: String(
-        rec.area ??
-          rec.venue ??
-          rec.description ??
-          (Array.isArray(rec.cuisines) ? rec.cuisines.join(', ') : 'Swiggy partner'),
-      ),
-      etaOrSlot: rec.etaMinutes ? `${rec.etaMinutes} min` : String(rec.time ?? '25–35 min'),
-      price: Number(rec.price ?? rec.costForTwo ?? 240),
-    };
-  });
-}
 
 /**
  * Unified Swiggy Checkout & Discovery Hub covering all 4 Builders Club MCP servers:
@@ -211,66 +188,14 @@ export default function CartScreen() {
 
   if (order) {
     return (
-      <div className="scene scene--push">
-        <div className="statusbar">
-          <span>9:41</span>
-          <span className="statusbar__right">
-            <i className="sig" />
-            <i className="wifi" />
-            <i className="batt" />
-          </span>
-        </div>
-        <TopBar title="Order placed" onBack={() => go('home')} />
-        <div className="body pad cart">
-          <div className="cart__done">
-            <span className="cart__tick">✓</span>
-            <h1 className="h1">On its way in {order.etaMinutes} min</h1>
-            <p className="small">
-              {order.orderId} · ₹{order.total} · {order.paymentMethod}
-            </p>
-            <p className="micro">
-              {order.kind === 'instamart'
-                ? 'Your missing ingredients are arriving — ready for step-by-step cook mode.'
-                : 'Swiggy Food is handling dinner tonight — logged without breaking your streak.'}
-            </p>
-          </div>
-          <div className="tools">
-            <p className="tools__title micro">SWIGGY MCP · {order.toolCall?.transport.toUpperCase() ?? 'LIVE'}</p>
-            <p className="tools__line">
-              <span className="tools__ok">✓</span> {order.toolCall?.tool ?? 'checkout'}
-              <span className="tools__meta">{order.toolCall?.latencyMs ?? 0}ms</span>
-            </p>
-          </div>
-        </div>
-        <div className="dock">
-          {order.kind === 'instamart' ? (
-            <>
-              <Btn block onClick={() => go('cook')}>
-                Start cooking
-              </Btn>
-              <button type="button" className="agent__alt" onClick={() => go('home')}>
-                Back to home
-              </button>
-            </>
-          ) : (
-            <>
-              <Btn
-                block
-                onClick={() => {
-                  logMeal();
-                  go('track');
-                }}
-              >
-                Log dinner &amp; open Tracker
-              </Btn>
-              <button type="button" className="agent__alt" onClick={() => go('home')}>
-                Back to home
-              </button>
-            </>
-          )}
-        </div>
-        <div className="homebar" />
-      </div>
+      <CartOrderReceipt
+        order={order}
+        onGo={go}
+        onLogAndTrack={() => {
+          logMeal();
+          go('track');
+        }}
+      />
     );
   }
 
@@ -337,292 +262,46 @@ export default function CartScreen() {
           </div>
         ) : null}
 
-        {/* ==================== INSTAMART MODE ==================== */}
-        {phase === 'ready' && mode === 'instamart' && bill?.blocked ? (
-          <div className="agent__connect" role="status">
-            <span className="agent__connect-sub">SWIGGY MCP · LIVE · ADDRESS OUT OF ZONE</span>
-            <p className="h3">Checkout needs a serviceable address</p>
-            <p className="small">{bill.blocked.message}</p>
-            <a
-              href="https://www.swiggy.com/instamart"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--secondary btn--sm"
-              style={{ textDecoration: 'none' }}
-            >
-              Open Instamart to change address ↗
-            </a>
-          </div>
+        {phase === 'ready' && mode === 'instamart' ? (
+          <InstamartChannel
+            bill={bill}
+            gapItems={gapItems}
+            dishTitle={ctx?.dishTitle}
+            estGapSubtotal={estGapSubtotal}
+            estDelivery={estDelivery}
+            estHandling={estHandling}
+            estTotal={estTotal}
+            notConnected={notConnected}
+            connecting={connecting}
+            swiggyInstamartUrl={swiggyInstamartUrl}
+            onConnect={() => void connect()}
+            onGo={go}
+          />
         ) : null}
 
-        {phase === 'ready' && mode === 'instamart' && !bill?.blocked ? (
-          bill && bill.items.length > 0 ? (
-            <>
-              <ul className="cart__items">
-                {bill.items.map((item) => (
-                  <li key={item.skuId}>
-                    <div className="cart__item-info">
-                      <p className="cart__item-name">{item.name}</p>
-                      <p className="micro">
-                        {item.brand} · {item.unit} · qty {item.qty}
-                      </p>
-                    </div>
-                    <span className="cart__item-price">₹{item.lineTotal}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="cart__bill">
-                <div><span>Item total</span><span>₹{bill.subtotal}</span></div>
-                <div><span>Delivery</span><span>{bill.deliveryFee === 0 ? 'FREE' : `₹${bill.deliveryFee}`}</span></div>
-                <div><span>Handling</span><span>₹{bill.handlingFee}</span></div>
-                {bill.savings > 0 ? (
-                  <div className="cart__save"><span>You save</span><span>₹{bill.savings}</span></div>
-                ) : null}
-                <div className="cart__total"><span>To pay</span><span>₹{bill.total}</span></div>
-              </div>
-
-              <div className="tools">
-                <p className="tools__title micro">SWIGGY MCP · INSTAMART LIVE</p>
-                <p className="tools__line">
-                  <span className="tools__ok">✓</span> view_cart
-                  <span className="tools__meta">{bill.toolCall?.latencyMs ?? 0}ms</span>
-                </p>
-              </div>
-            </>
-          ) : gapItems.length > 0 ? (
-            <>
-              <div className="agent__block" style={{ marginBottom: 4 }}>
-                <p className="micro" style={{ color: 'var(--coral-ink)' }}>
-                  GAP BASKET FOR {ctx?.dishTitle?.toUpperCase() ?? 'TONIGHT'}
-                </p>
-                <p className="small" style={{ marginTop: 4 }}>
-                  Exact missing weights &amp; packs ready to buy on Instamart:
-                </p>
-              </div>
-
-              <ul className="cart__items">
-                {gapItems.map((item) => (
-                  <li key={item.name}>
-                    <div className="cart__item-info">
-                      <p className="cart__item-name">{item.name}</p>
-                      <p className="micro">{item.quantity || '1 pack'} · Instamart dark-store match</p>
-                    </div>
-                    <span className="cart__item-price">~₹{item.estPrice}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="cart__bill">
-                <div><span>Estimated items</span><span>₹{estGapSubtotal}</span></div>
-                <div><span>Est. delivery</span><span>₹{estDelivery}</span></div>
-                <div><span>Handling</span><span>₹{estHandling}</span></div>
-                <div className="cart__total"><span>Estimated total</span><span>~₹{estTotal}</span></div>
-              </div>
-
-              {notConnected ? (
-                <div className="agent__connect">
-                  <span className="agent__connect-sub">MCP.SWIGGY.COM/IM · 16 TOOLS</span>
-                  <p className="h3">Connect Swiggy to push directly to your cart</p>
-                  <p className="small">
-                    Approve once with OTP for real SKU prices &amp; 10-min checkout, or open Instamart web directly.
-                  </p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <Btn size="sm" onClick={() => void connect()} disabled={connecting}>
-                      {connecting ? 'Waiting for approval…' : 'Connect Swiggy (OTP)'}
-                    </Btn>
-                    <a
-                      href={swiggyInstamartUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--secondary btn--sm"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      Open Instamart ↗
-                    </a>
-                  </div>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div className="cart__empty">
-              <p className="h2">Nothing in the Instamart basket yet</p>
-              <p className="small">Run Tonight&rsquo;s call on a recipe or send items from your Shop list.</p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <Btn variant="secondary" size="sm" onClick={() => go('shoplist')}>
-                  Open shop list
-                </Btn>
-                <Btn size="sm" onClick={() => go('discover')}>
-                  Pick a recipe
-                </Btn>
-              </div>
-            </div>
-          )
-        ) : null}
-
-        {/* ==================== SWIGGY FOOD MODE ==================== */}
         {phase === 'ready' && mode === 'food' ? (
-          notConnected ? (
-            <>
-              <div className="agent__verdict is-order">
-                <div className="agent__verdict-head">
-                  <span className="agent__badge">SWIGGY FOOD · MCP.SWIGGY.COM/FOOD</span>
-                  <span className="agent__conf">20 tools</span>
-                </div>
-                <h2 className="h2" style={{ marginBottom: 6 }}>Order &ldquo;{dishQuery}&rdquo; instead</h2>
-                <p className="small">
-                  Cook In routes skipped-cooking nights directly into Swiggy Food so dinner isn&rsquo;t skipped —
-                  connect your Swiggy account to browse live restaurants, or continue straight on Swiggy.com.
-                </p>
-              </div>
-
-              <div className="agent__connect">
-                <span className="agent__connect-sub">LIVE SEARCH_RESTAURANTS → PLACE_FOOD_ORDER</span>
-                <p className="h3">Connect Swiggy to pick a live restaurant</p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Btn size="sm" onClick={() => void connect()} disabled={connecting}>
-                    {connecting ? 'Waiting for approval…' : 'Connect Swiggy (OTP)'}
-                  </Btn>
-                  <a
-                    href={swiggyFoodUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--secondary btn--sm"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    Order on Swiggy ↗
-                  </a>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="micro">LIVE RESTAURANTS NEAR YOU FOR &ldquo;{dishQuery.toUpperCase()}&rdquo;</p>
-              {venues.length === 0 ? (
-                <div className="cart__empty">
-                  <p className="h3">No matching restaurants returned</p>
-                  <a
-                    href={swiggyFoodUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--secondary btn--sm"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    Browse on Swiggy.com ↗
-                  </a>
-                </div>
-              ) : (
-                <ul className="cart__items">
-                  {venues.map((v) => {
-                    const active = selectedVenue?.id === v.id;
-                    return (
-                      <li
-                        key={v.id}
-                        style={{
-                          cursor: 'pointer',
-                          padding: '12px',
-                          borderRadius: 10,
-                          border: active ? '1.5px solid var(--coral)' : '1px solid var(--hair)',
-                          background: active ? 'var(--coral-wash)' : '#fff',
-                          marginBottom: 8,
-                        }}
-                        onClick={() => setSelectedVenue(v)}
-                      >
-                        <div className="cart__item-info">
-                          <p className="cart__item-name">{v.name}</p>
-                          <p className="micro">
-                            {v.subtitle} · {v.etaOrSlot}
-                          </p>
-                        </div>
-                        <span className="cart__item-price">₹{v.price}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {lastToolCall ? (
-                <div className="tools">
-                  <p className="tools__title micro">SWIGGY MCP · FOOD LIVE</p>
-                  <p className="tools__line">
-                    <span className="tools__ok">✓</span> {lastToolCall.tool}
-                    <span className="tools__meta">{lastToolCall.latencyMs}ms</span>
-                  </p>
-                </div>
-              ) : null}
-            </>
-          )
+          <FoodChannel
+            dishQuery={dishQuery}
+            venues={venues}
+            selectedVenue={selectedVenue}
+            lastToolCall={lastToolCall}
+            notConnected={notConnected}
+            connecting={connecting}
+            swiggyFoodUrl={swiggyFoodUrl}
+            onSelectVenue={setSelectedVenue}
+            onConnect={() => void connect()}
+          />
         ) : null}
 
-        {/* ==================== DINEOUT & SCENES MODE ==================== */}
         {phase === 'ready' && mode === 'dineout' ? (
-          notConnected ? (
-            <div className="agent__connect">
-              <span className="agent__connect-sub">DINEOUT (11 TOOLS) + SCENES (15 TOOLS)</span>
-              <p className="h3">Eat out or grab campus experiences</p>
-              <p className="small">
-                Connect Swiggy to discover real student Dineout tables (`mcp.swiggy.com/dineout`) and campus
-                events (`mcp.swiggy.com/scenes`).
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <Btn size="sm" onClick={() => void connect()} disabled={connecting}>
-                  {connecting ? 'Waiting for approval…' : 'Connect Swiggy (OTP)'}
-                </Btn>
-                <a
-                  href={swiggyDineoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--secondary btn--sm"
-                  style={{ textDecoration: 'none' }}
-                >
-                  Open Dineout ↗
-                </a>
-              </div>
-            </div>
-          ) : (
-            <>
-              <p className="micro">LIVE DINEOUT TABLES &amp; CAMPUS SCENES</p>
-              {venues.length === 0 ? (
-                <div className="agent__error" role="status">
-                  <p className="h3">No tables near you</p>
-                  <p className="small">
-                    Dineout returned no restaurants for your saved location. Nothing is broken — there is simply
-                    nothing inside the search radius. Try another area, or browse Dineout directly.
-                  </p>
-                  <a
-                    href={swiggyDineoutUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--secondary btn--sm"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    Open Dineout ↗
-                  </a>
-                </div>
-              ) : null}
-              <ul className="cart__items" hidden={venues.length === 0}>
-                {venues.map((v) => (
-                  <li key={v.id}>
-                    <div className="cart__item-info">
-                      <p className="cart__item-name">{v.name}</p>
-                      <p className="micro">
-                        {v.subtitle} · {v.etaOrSlot}
-                      </p>
-                    </div>
-                    <span className="cart__item-price">₹{v.price}</span>
-                  </li>
-                ))}
-              </ul>
-              {lastToolCall ? (
-                <div className="tools">
-                  <p className="tools__title micro">SWIGGY MCP · DINEOUT / SCENES</p>
-                  <p className="tools__line">
-                    <span className="tools__ok">✓</span> {lastToolCall.tool}
-                    <span className="tools__meta">{lastToolCall.latencyMs}ms</span>
-                  </p>
-                </div>
-              ) : null}
-            </>
-          )
+          <DineoutChannel
+            venues={venues}
+            lastToolCall={lastToolCall}
+            notConnected={notConnected}
+            connecting={connecting}
+            swiggyDineoutUrl={swiggyDineoutUrl}
+            onConnect={() => void connect()}
+          />
         ) : null}
       </div>
 
@@ -670,40 +349,17 @@ export default function CartScreen() {
         </div>
       ) : null}
 
-      {confirming ? (
-        <Sheet title={confirming === 'instamart' ? 'Confirm Instamart order' : 'Confirm food order'} onClose={() => setConfirming(null)}>
-          <p className="small">
-            {confirming === 'instamart'
-              ? `This places a live order for ${bill?.items.length ?? 0} item(s) on your connected Swiggy account.`
-              : `This places a live order with ${selectedVenue?.name ?? 'the selected restaurant'} on your connected Swiggy account.`}
-          </p>
-          <div className="cart__bill" style={{ marginTop: 10 }}>
-            <div><span>Item total</span><span>₹{confirming === 'instamart' ? bill?.subtotal ?? 0 : selectedVenue?.price ?? 0}</span></div>
-            <div><span>Delivery + handling</span><span>₹{confirming === 'instamart' ? (bill?.deliveryFee ?? 0) + (bill?.handlingFee ?? 0) : 0}</span></div>
-            <div className="cart__total"><span>To pay</span><span>₹{confirming === 'instamart' ? bill?.total ?? 0 : selectedVenue?.price ?? 0}</span></div>
-          </div>
-          <p className="micro" style={{ marginTop: 8, color: 'var(--muted)' }}>
-            Cash on delivery. You can revise this before it is dispatched.
-          </p>
-          <div className="dock" style={{ position: 'static', padding: '14px 0 0', boxShadow: 'none', background: 'transparent' }}>
-            <Btn
-              block
-              disabled={placing}
-              onClick={() => {
-                const kind = confirming;
-                setConfirming(null);
-                if (kind === 'instamart') void checkoutInstamart();
-                else void confirmFoodOrder();
-              }}
-            >
-              {placing ? 'Placing order…' : 'Place order'}
-            </Btn>
-            <button type="button" className="agent__alt" onClick={() => setConfirming(null)}>
-              Not yet
-            </button>
-          </div>
-        </Sheet>
-      ) : null}
+      <CartConfirmModal
+        confirming={confirming}
+        bill={bill}
+        selectedVenue={selectedVenue}
+        placing={placing}
+        onClose={() => setConfirming(null)}
+        onConfirm={(kind) => {
+          if (kind === 'instamart') void checkoutInstamart();
+          else void confirmFoodOrder();
+        }}
+      />
 
       <div className="homebar" />
     </div>

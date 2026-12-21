@@ -371,7 +371,9 @@ export const api = {
 
   /** Reports provider and MCP capability status. */
   health: () =>
-    fetch(`${BASE}/health`).then((r) => r.json() as Promise<{ ai: string; swiggy: string; recipes: number }>),
+    fetch(`${BASE}/health`).then(
+      (r) => r.json() as Promise<{ ai: string; openrouterConfigured?: boolean; swiggy: string; recipes: number }>,
+    ),
 
   /** Lists the signed-in user's stock. */
   stock: () => request<{ items: StockItem[]; available: number }>('/stock'),
@@ -484,6 +486,51 @@ export const api = {
 
   /** Reads the monthly savings receipt. */
   receipt: () => request<Receipt>('/agent/receipt'),
+
+  /** Lists the persisted shopping list from SQLite. */
+  shopping: () =>
+    request<{
+      items: { id: string; name: string; quantity: string; addedFrom: string; purchased: boolean }[];
+    }>('/shopping'),
+
+  /** Adds missing or manual items to the server shopping list. */
+  addShoppingItems: (items: { name: string; quantity?: string; addedFrom?: string }[]) =>
+    request<{
+      items: { id: string; name: string; quantity: string; addedFrom: string; purchased: boolean }[];
+    }>('/shopping/items', { method: 'POST', body: JSON.stringify({ items }) }),
+
+  /** Updates purchased state on a persisted shopping item. */
+  patchShoppingItem: (id: string, purchased: boolean) =>
+    request<{ ok: true }>(`/shopping/items/${id}`, { method: 'PATCH', body: JSON.stringify({ purchased }) }),
+
+  /** Marks all server shopping-list items purchased. */
+  markAllShoppingPurchased: () => request<{ ok: true }>('/shopping/mark-all', { method: 'POST', body: '{}' }),
+
+  /** Removes purchased items from the server shopping list. */
+  clearPurchasedShopping: () => request<{ ok: true }>('/shopping/purchased', { method: 'DELETE' }),
+
+  /** Removes one shopping item by id. */
+  removeShoppingItem: (id: string) => request<{ ok: true }>(`/shopping/items/${id}`, { method: 'DELETE' }),
+
+  /** Lists the user's persisted meal-plan entries. */
+  plan: () =>
+    request<{
+      entries: { id: string; recipe_id: string; scheduled_date: string; meal_slot: string; status: string }[];
+    }>('/plan'),
+
+  /** Persists a newly scheduled meal-plan entry. */
+  addPlanEntry: (input: {
+    recipeId: string;
+    scheduledDate: string;
+    mealSlot: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  }) =>
+    request<{
+      entry: { id: string; recipeId: string; scheduledDate: string; mealSlot: string; status: string };
+    }>('/plan/entries', { method: 'POST', body: JSON.stringify(input) }),
+
+  /** Updates a persisted meal-plan entry status. */
+  patchPlanEntry: (id: string, status: 'pending' | 'in_progress' | 'completed' | 'skipped') =>
+    request<{ ok: true }>('/plan/entries', { method: 'PATCH', body: JSON.stringify({ id, status }) }),
 
   /** Starts the Swiggy OAuth handshake and returns the approval URL. */
   connectSwiggy: () => request<{ url: string }>('/swiggy/connect', { method: 'POST', body: '{}' }),

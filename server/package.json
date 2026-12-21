@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "description": "Cook In API — auth, stock, recipes, cook-or-order agent, Swiggy MCP bridge.",
   "scripts": {
     "dev": "tsx watch src/index.ts",

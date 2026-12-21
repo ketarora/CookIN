@@ -9,7 +9,7 @@ const router = Router();
 router.use(requireAuth);
 
 const entrySchema = z.object({
-  recipeId: z.string().min(1).max(80),
+  recipeId: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/i),
   scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   mealSlot: z.enum(['breakfast', 'lunch', 'dinner', 'snack']),
 });
@@ -40,8 +40,6 @@ router.post(
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
     const body = parseBody(entrySchema, req.body);
-    const recipe = db.prepare('SELECT 1 FROM recipes WHERE id = ?').get(body.recipeId);
-    if (!recipe) throw new ApiError(404, 'Recipe not found');
     const id = randomUUID();
     db.prepare(
       'INSERT INTO meal_plan_entries (id,user_id,recipe_id,scheduled_date,meal_slot,status,created_at) VALUES (?,?,?,?,?,?,?)',
