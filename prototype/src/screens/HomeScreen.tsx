@@ -25,12 +25,11 @@ const JUNK_SWAPS = [
 
 const INGREDIENT_CHIPS = ['Eggs', 'Mushrooms', 'Beetroot', 'Rava', 'Curd', 'Spinach'];
 
-function greetingByHour(): { line: string; cue: string } {
+function greetingByHour(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return { line: 'Good morning', cue: 'Quick campus breakfast check' };
-  if (hour < 17) return { line: 'Good afternoon', cue: 'Between-classes meal check' };
-  if (hour < 22) return { line: 'Good evening', cue: 'Tonight’s dinner call' };
-  return { line: 'Late night', cue: '10-minute hostel kitchen check' };
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
 }
 
 /** Home — greeting, Tonight's Call hero, streak, fridge scan CTA, community & junk swaps. */
@@ -56,7 +55,7 @@ export default function HomeScreen() {
     };
   }, []);
   const firstName = state.userName.split(' ')[0];
-  const { line, cue } = greetingByHour();
+  const greeting = greetingByHour();
   const featured = recipeById(state.activeRecipeId);
   const availableCount = state.stock.filter((s) => s.available).length;
 
@@ -79,12 +78,9 @@ export default function HomeScreen() {
 
       <div className="body">
         <header className="home__head pad">
-          <div className="home__greet">
-            <span className="home__eyebrow">{cue}</span>
-            <h1 className="display">
-              {line}, {firstName}!
-            </h1>
-          </div>
+          <h1 className="display">
+            {greeting}, {firstName}
+          </h1>
           <Avatar interactive label="Profile" onClick={() => go('profile')} />
         </header>
 
@@ -101,12 +97,10 @@ export default function HomeScreen() {
           <button type="button" className="tonight-card" onClick={() => go('fork')}>
             <img src={featured.image} alt="" className="tonight-card__thumb" />
             <span className="tonight-card__copy">
-              <span className="tonight-card__kicker">
-                <Icon name="star" size={11} /> Tonight&rsquo;s call
-              </span>
-              <span className="tonight-card__title">Cook {featured.title} or order?</span>
+              <span className="tonight-card__kicker">Dinner call</span>
+              <span className="tonight-card__title">{featured.title} tonight?</span>
               <span className="tonight-card__sub">
-                {availableCount} items ready · time &amp; gap check
+                {availableCount} items ready · {featured.prepMinutes + featured.cookMinutes} min
               </span>
             </span>
             <span className="tonight-card__go" aria-hidden="true">
@@ -118,14 +112,14 @@ export default function HomeScreen() {
         <button type="button" className="banner pad-x" onClick={() => go('track')}>
           <span className="banner__text">
             <strong className="banner__title">
-              {streak && streak > 0 ? 'Nice streak!' : 'Start your streak'}
+              {streak && streak > 0 ? 'Cooking streak' : 'Start your streak'}
             </strong>
             <span className="banner__sub">
               {streak === null
-                ? 'Loading your cooking log…'
+                ? 'Checking your log…'
                 : streak > 0
-                  ? `You have cooked healthy meals for ${streak} ${streak === 1 ? 'day' : 'days'}`
-                  : 'Log your first home-cooked meal today'}
+                  ? `${streak} ${streak === 1 ? 'day' : 'days'} home-cooked`
+                  : 'Log a meal today'}
             </span>
           </span>
           <Swoosh width={104} thickness={4.5} />

@@ -147,11 +147,11 @@ export default function ProfileScreen() {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="micro" style={{ color: 'var(--lime)', letterSpacing: '0.08em' }}>
-                SWIGGY BUILDERS CLUB · 4 MCP SERVERS
+              <span className="micro" style={{ color: 'var(--lime)', fontWeight: 800 }}>
+                Swiggy ecosystem
               </span>
-              <span className="micro" style={{ color: connected ? 'var(--lime)' : '#aaa' }}>
-                {connected ? '● LIVE' : '62 tools ready'}
+              <span className="micro" style={{ color: connected ? 'var(--lime)' : 'rgba(255,255,255,0.68)' }}>
+                {connected ? '● Connected' : '4 services ready'}
               </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -184,7 +184,7 @@ export default function ProfileScreen() {
               ))}
             </div>
             <Btn size="sm" variant={connected ? 'secondary' : 'primary'} onClick={() => void toggleSwiggy()} disabled={connecting}>
-              {connected ? 'Disconnect Swiggy' : connecting ? 'Waiting for approval…' : 'Connect Swiggy (OAuth PKCE)'}
+              {connected ? 'Disconnect Swiggy' : connecting ? 'Connecting…' : 'Connect Swiggy'}
             </Btn>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function ProfileScreen() {
           </div>
         </div>
 
-        <p className="micro profile__version">Cook in · Builders Club MCP build 1.0</p>
+        <p className="micro profile__version">Cook in · v1.0</p>
       </div>
 
       <TabBar active="profile" />

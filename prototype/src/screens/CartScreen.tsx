@@ -214,7 +214,7 @@ export default function CartScreen() {
         onBack={back}
       />
 
-      <div className="pad" style={{ paddingBottom: 8 }}>
+      <div className="cart-tabs">
         <div className="segmented" style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr' }}>
           <button
             type="button"
@@ -244,7 +244,7 @@ export default function CartScreen() {
         {phase === 'loading' ? (
           <div className="agent__skeleton">
             <span className="agent__pulse" />
-            <p className="small">Talking to Swiggy {mode} MCP…</p>
+            <p className="small">Checking Swiggy…</p>
             <div className="agent__bar" />
             <div className="agent__bar agent__bar--short" />
           </div>
@@ -253,7 +253,7 @@ export default function CartScreen() {
         {phase === 'error' ? (
           <div className="agent__error" role="alert">
             <p className="h3">
-              {/rate-limit|429/i.test(error) ? 'Swiggy is throttling us' : 'Swiggy MCP unavailable'}
+              {/rate-limit|429/i.test(error) ? 'Too many requests' : "Couldn't reach Swiggy"}
             </p>
             <p className="small">{error}</p>
             <Btn size="sm" variant="secondary" onClick={() => void loadChannel()}>

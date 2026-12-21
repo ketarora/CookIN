@@ -48,7 +48,7 @@ Money rules (India, 2026):
 Health rules: favour dishes with vegetables and protein; be honest if the dish is fried.
 
 Return strict JSON:
-{"decision":"cook|order","headline":"max 7 words","reasoning":"2 sentences, concrete, no fluff",
+{"decision":"cook|order","headline":"2 to 5 plain words, natural tone (e.g. Make it at home, Order tonight)","reasoning":"1 concise sentence under 16 words about pantry coverage, time and cost",
  "confidence":0.0,"timeMinutes":0,"missing":[{"name":"","quantity":"","estPrice":0}],
  "steps":["3 to 6 short imperative steps"]}`;
 
@@ -84,10 +84,10 @@ function heuristic(input: { pantry: PantryLine[]; ingredients: string[]; cookMin
   const canCook = input.cookMinutes <= input.minutesAvailable && missing.length <= 2;
   return {
     decision: canCook ? 'cook' : 'order',
-    headline: canCook ? 'Cook it — you have almost everything' : 'Order tonight, cook tomorrow',
+    headline: canCook ? 'Make it at home' : 'Order tonight',
     reasoning: canCook
-      ? `You already have ${input.ingredients.length - missing.length} of ${input.ingredients.length} ingredients and ${input.minutesAvailable} minutes to spare.`
-      : `You are missing ${missing.length} ingredients and have ${input.minutesAvailable} minutes. Ordering is the honest call tonight.`,
+      ? `You own ${input.ingredients.length - missing.length} of ${input.ingredients.length} items and have ${input.minutesAvailable} minutes.`
+      : `${missing.length} items missing for a ${input.minutesAvailable} min window — ordering fits better.`,
     confidence: 0.62,
     timeMinutes: canCook ? input.cookMinutes : 28,
     costRupees: canCook ? 60 + missing.length * 35 : 240,

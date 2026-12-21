@@ -9,9 +9,9 @@ import TopBar from '../components/TopBar';
 type Phase = 'loading' | 'ready' | 'error';
 
 const TIME_OPTIONS = [
-  { minutes: 15, label: '15m rushed' },
-  { minutes: 35, label: '35m std' },
-  { minutes: 60, label: '60m chill' },
+  { minutes: 15, label: '15 min' },
+  { minutes: 35, label: '35 min' },
+  { minutes: 60, label: '60 min' },
 ];
 
 const BUDGET_OPTIONS = [150, 200, 350];
@@ -67,7 +67,6 @@ export default function ForkScreen() {
   const [connecting, setConnecting] = useState(false);
   const [minutesAvailable, setMinutesAvailable] = useState(35);
   const [budgetRupees, setBudgetRupees] = useState(200);
-  const [showWhy, setShowWhy] = useState(false);
 
   /**
    * Recipe groups such as "Binding Agents (choose one option)" list alternatives,
@@ -205,18 +204,17 @@ export default function ForkScreen() {
         <div className="agent__dish">
           <img src={recipe.image} alt={recipe.title} className="photo agent__thumb" />
           <div>
-            <p className="micro">YOU PICKED</p>
             <h2 className="h2">{recipe.title}</h2>
-            <p className="micro">{totalRecipeMins} min · {recipe.calories} kcal</p>
+            <p className="micro">{totalRecipeMins} min · {Math.round(recipe.calories)} kcal</p>
             {pulledFromHistory ? (
-              <p className="micro agent__history">Pantry filled from your Instamart order history</p>
+              <p className="micro agent__history">Synced from Swiggy orders</p>
             ) : null}
           </div>
         </div>
 
         <div className="fork-controls" aria-label="Tonight's constraints">
           <div className="fork-controls__row">
-            <span className="fork-controls__label">Time tonight</span>
+            <span className="fork-controls__label">Time</span>
             <div className="fork-pills">
               {TIME_OPTIONS.map((opt) => (
                 <button
@@ -250,7 +248,7 @@ export default function ForkScreen() {
         {phase === 'loading' ? (
           <div className="agent__skeleton" aria-live="polite">
             <span className="agent__pulse" />
-            <p className="small">Weighing your pantry, clock and ₹{budgetRupees} budget…</p>
+            <p className="small">Checking your kitchen and ₹{budgetRupees} budget…</p>
             <div className="agent__bar" />
             <div className="agent__bar agent__bar--short" />
           </div>
@@ -258,7 +256,7 @@ export default function ForkScreen() {
 
         {phase === 'error' ? (
           <div className="agent__error" role="alert">
-            <p className="h3">The agent is offline</p>
+            <p className="h3">Unavailable right now</p>
             <p className="small">{error}</p>
             <Btn size="sm" variant="secondary" onClick={() => void decide(minutesAvailable, budgetRupees)}>
               Try again
@@ -271,9 +269,11 @@ export default function ForkScreen() {
             <div className={`agent__verdict ${result.decision === 'cook' ? 'is-cook' : 'is-order'}`}>
               <div className="agent__verdict-head">
                 <span className="agent__badge">
-                  <Icon name="star" size={12} /> {result.source === 'ai' ? 'AI verdict' : 'Offline verdict'}
+                  {result.decision === 'cook' ? 'Cook at home' : 'Order tonight'}
                 </span>
-                <span className="agent__conf">{Math.round(result.confidence * 100)}% confident</span>
+                <span className="agent__conf">
+                  {matchedCount} of {ingredients.length} ready · {Math.round(result.confidence * 100)}% fit
+                </span>
               </div>
               <h1 className="agent__headline">{result.headline}</h1>
               <p className="small">{result.reasoning}</p>
@@ -285,46 +285,19 @@ export default function ForkScreen() {
                 </div>
                 <div>
                   <b>{result.timeMinutes}m</b>
-                  <span>door to plate</span>
+                  <span>total time</span>
                 </div>
                 <div>
                   <b className="is-lime">₹{result.saveRupees}</b>
-                  <span>kept</span>
+                  <span>saved</span>
                 </div>
               </div>
-
-              <button
-                type="button"
-                className="fork-why__btn"
-                aria-expanded={showWhy}
-                onClick={() => setShowWhy((v) => !v)}
-              >
-                <Icon name={showWhy ? 'chevron-down' : 'chevron-right'} size={13} />
-                {showWhy ? 'Hide reasoning trace' : 'Why this verdict?'}
-              </button>
-
-              {showWhy ? (
-                <div className="fork-why__panel">
-                  <span>
-                    <strong>Pantry match:</strong> {matchedCount} of {ingredients.length} ingredients ready
-                  </span>
-                  <span>
-                    <strong>Time check:</strong> {totalRecipeMins}m dish vs {minutesAvailable}m window
-                  </span>
-                  <span>
-                    <strong>Swiggy routing:</strong>{' '}
-                    {result.decision === 'cook'
-                      ? 'Routes gap grams to Instamart MCP basket'
-                      : 'Routes dinner to Swiggy Food / Dineout MCP'}
-                  </span>
-                </div>
-              ) : null}
             </div>
 
             {result.missing.length > 0 ? (
               <div className="agent__block">
                 <p className="h3">
-                  Missing {result.missing.length === 1 ? 'one thing' : `${result.missing.length} things`}
+                  To buy ({result.missing.length})
                 </p>
                 <ul className="agent__gaps">
                   {result.missing.map((gap) => (
@@ -343,7 +316,7 @@ export default function ForkScreen() {
                 </ul>
                 <div className="agent__basket">
                   <span>
-                    {result.livePriced ? 'Instamart basket · live SKUs' : 'Estimated gap total'}
+                    {result.livePriced ? 'Instamart total' : 'Est. basket'}
                   </span>
                   <b>₹{displayBasketTotal}</b>
                 </div>
@@ -352,44 +325,43 @@ export default function ForkScreen() {
                     <Icon name={displayBasketTotal <= 100 ? 'check' : 'arrow-right'} size={12} />
                     <span>
                       {displayBasketTotal <= 100
-                        ? 'Under ₹100 gap cap — transparent bill, zero impulse fees'
-                        : 'Over ₹100 gap cap — check item sizes or Order instead'}
+                        ? 'Under ₹100 top-up cap'
+                        : 'Above ₹100 cap — review items or order'}
                     </span>
                   </div>
                 ) : null}
-                {!result.livePriced ? (
+                {result.pricingNote ? (
                   <p className="micro" style={{ color: 'var(--muted)', marginTop: 6 }}>
-                    {result.pricingNote ??
-                      'Prices are estimates until Swiggy is connected — connect to lock in real SKUs.'}
+                    {result.pricingNote}
                   </p>
                 ) : null}
                 {!result.budgetFits ? (
-                  <p className="micro agent__warn">This runs over your ₹{budgetRupees} budget tonight.</p>
+                  <p className="micro agent__warn">Exceeds your ₹{budgetRupees} budget.</p>
                 ) : null}
               </div>
             ) : (
               <div className="agent__block agent__block--done">
-                <p className="h3">Nothing to buy</p>
-                <p className="small">You already have every ingredient. Nothing spoils tonight.</p>
+                <p className="h3">All set</p>
+                <p className="small">Everything needed is already in your kitchen.</p>
               </div>
             )}
 
             {!result.swiggyConnected ? (
               <div className="agent__connect">
-                <span className="agent__connect-sub">SWIGGY BUILDERS CLUB · 4 MCP SERVERS · 62 TOOLS</span>
-                <p className="h3">Connect Swiggy to price live SKUs &amp; menus</p>
+                <span className="agent__connect-sub">Swiggy Instamart</span>
+                <p className="h3">Link Swiggy for live prices</p>
                 <p className="small">
-                  Uses OAuth 2.1 + PKCE against mcp.swiggy.com (/im, /food, /dineout, /scenes) — never fake prices.
+                  Check dark-store stock and push this basket directly.
                 </p>
                 <Btn size="sm" onClick={() => void connectSwiggy()} disabled={connecting}>
-                  {connecting ? 'Waiting for approval…' : 'Connect Swiggy (OTP)'}
+                  {connecting ? 'Connecting…' : 'Connect Swiggy'}
                 </Btn>
               </div>
             ) : null}
 
             {result.toolCalls.length > 0 ? (
               <div className="tools">
-                <p className="micro tools__title">SWIGGY MCP · {result.mcp.transport.toUpperCase()}</p>
+                <p className="micro tools__title">Live Swiggy check</p>
                 {result.toolCalls.map((call, index) => (
                   <p className="tools__line" key={`${call.tool}-${index}`}>
                     <span className="tools__ok">✓</span> {call.domain ? `${call.domain}: ` : ''}

@@ -84,7 +84,7 @@ export default function StocklistScreen() {
           </div>
           <div className="stock__stat stock__stat--wide">
             <span className="micro">
-              {state.scanned ? 'Updated from vision scan' : 'Tap any item to toggle availability'}
+              {state.scanned ? 'Updated from photo' : 'Tap to toggle'}
             </span>
           </div>
         </div>
@@ -94,16 +94,15 @@ export default function StocklistScreen() {
             <div className="stock-empty__icon" aria-hidden="true">
               <Icon name="scan" size={24} />
             </div>
-            <h2 className="h2">Your kitchen is empty</h2>
+            <h2 className="h2">Pantry is empty</h2>
             <p className="small">
-              Connect Swiggy to auto-fill your pantry from Instamart order history, or scan your shelf in 3
-              seconds.
+              Sync past Swiggy orders or scan your shelf in 3 seconds.
             </p>
             <Btn size="sm" onClick={() => void importSwiggyPantry()} disabled={importing}>
-              {importing ? 'Connecting Swiggy…' : 'Import from Swiggy orders'}
+              {importing ? 'Syncing Swiggy…' : 'Import from Swiggy'}
             </Btn>
             <Btn size="sm" variant="secondary" onClick={() => setScanning(true)}>
-              Scan fridge photo
+              Scan shelf
             </Btn>
           </div>
         ) : (
@@ -135,9 +134,8 @@ export default function StocklistScreen() {
             </div>
 
             <div className="pad stock__note">
-              <p className="small">
-                Scanned items are never trusted blindly — anything below 55% confidence is not saved and stays
-                unchecked for you to confirm.
+              <p className="micro" style={{ color: 'var(--muted)' }}>
+                Uncertain photo matches stay unchecked until you tap them.
               </p>
             </div>
           </>

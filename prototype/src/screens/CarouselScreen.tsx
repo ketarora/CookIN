@@ -46,7 +46,6 @@ export default function CarouselScreen() {
               <img src="/img/onboarding-veg.jpg" alt="" aria-hidden="true" className="onb1__img" />
               <div className="onb1__scrim" />
               <div className="onb1__copy">
-                <p className="onb1__eyebrow">Pantry first</p>
                 <h1 className="onb1__title">
                   Cook tonight
                   <br />
@@ -55,8 +54,7 @@ export default function CarouselScreen() {
                   already home.
                 </h1>
                 <p className="onb1__sub">
-                  We read your kitchen once — scan it, or import your Instamart history — and every recipe after that
-                  knows what you already own.
+                  Scan a shelf or sync past Swiggy orders once — we keep track of what you have.
                 </p>
               </div>
             </div>
@@ -66,15 +64,14 @@ export default function CarouselScreen() {
 
         {index === 1 ? (
           <section className="onb2" key="s2">
-            <p className="onb__eyebrow">One decision, at 6 pm</p>
-            <h1 className="onb2__title">A verdict. Not another feed to scroll.</h1>
+            <h1 className="onb2__title">One call at 6 pm. Not another feed.</h1>
 
             <div className="onb2__card">
               <div className="onb2__card-head">
                 <span className="onb2__badge">
-                  <Icon name="star" size={11} /> AI verdict
+                  Recommended
                 </span>
-                <span className="onb2__conf">94% confident</span>
+                <span className="onb2__conf">5 of 7 ready</span>
               </div>
               <p className="onb2__headline">Beetroot tikkis fit your 35-minute window</p>
               <p className="onb2__why">You have potato and rava. One ₹20 buy and it&apos;s dinner.</p>
@@ -104,24 +101,23 @@ export default function CarouselScreen() {
 
         {index === 2 ? (
           <section className="onb3" key="s3">
-            <p className="onb__eyebrow">Swiggy Builders Club</p>
+            <p className="onb__eyebrow">Connected to Swiggy</p>
             <h1 className="onb3__title">
-              Four servers.
+              Cook the gap,
               <br />
-              Sixty-two tools.
+              or order it
               <br />
-              One loop.
+              instead.
             </h1>
 
             <div className="onb3__grid">
               {[
-                { name: 'Instamart', tools: 16, role: 'the gap basket' },
-                { name: 'Food', tools: 20, role: 'the order-instead' },
-                { name: 'Dineout', tools: 11, role: 'the night out' },
-                { name: 'Scenes', tools: 15, role: 'the occasion' },
+                { name: 'Instamart', tools: 16, role: 'missing items' },
+                { name: 'Food', tools: 20, role: 'ready meals' },
+                { name: 'Dineout', tools: 11, role: 'table bookings' },
+                { name: 'Scenes', tools: 15, role: 'campus events' },
               ].map((s) => (
                 <div className="onb3__server" key={s.name}>
-                  <span className="onb3__count">{s.tools}</span>
                   <span className="onb3__name">{s.name}</span>
                   <span className="onb3__role">{s.role}</span>
                 </div>
@@ -129,7 +125,7 @@ export default function CarouselScreen() {
             </div>
 
             <p className="onb3__foot">
-              Live OAuth · real SKUs · real prices · no mock data in the build.
+              Live prices and real availability from your Swiggy account.
             </p>
           </section>
         ) : null}

@@ -113,7 +113,7 @@ export default function ReceiptScreen() {
             <p className="micro receipt__month">{monthLabel.toUpperCase()}</p>
             <div className="receipt__hero">
               <p className="receipt__amount">₹{savedDisplay.toLocaleString('en-IN')}</p>
-              <p className="small">kept in your pocket by cooking instead of ordering</p>
+              <p className="small">saved vs ordering dinner out</p>
             </div>
 
             <div className="receipt__compare">
@@ -150,8 +150,7 @@ export default function ReceiptScreen() {
             </div>
 
             <p className="micro receipt__note">
-              Every cooked meal still starts with a Swiggy basket — the savings are real,
-              and so is the grocery order behind them.
+              Calculated against a ₹240 average delivery meal.
             </p>
           </>
         ) : null}

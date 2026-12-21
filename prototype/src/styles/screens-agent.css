@@ -6,9 +6,13 @@
 .receipt {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  /* Keep the last block comfortably clear of the fixed dock. */
-  padding-bottom: 112px;
+  gap: 16px;
+  padding-top: 8px;
+  padding-bottom: 116px;
+}
+
+.cart-tabs {
+  padding: 6px var(--gut) 12px;
 }
 
 /* Stack two full-width buttons in the dock without touching the base rule. */
@@ -99,7 +103,7 @@
 /* ---------- Verdict ---------- */
 .agent__verdict {
   border-radius: var(--r-md);
-  padding: 16px;
+  padding: 18px;
   background: #fff;
   box-shadow: inset 0 0 0 1px var(--lime-line);
 }
@@ -120,15 +124,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 21px;
-  padding: 0 8px;
-  border-radius: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
   background: var(--lime-wash);
   color: var(--lime-ink);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .is-order .agent__badge {
@@ -154,9 +156,9 @@
 .agent__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--hair);
 }
 

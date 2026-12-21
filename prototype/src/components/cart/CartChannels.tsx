@@ -3,7 +3,7 @@ import type { PendingGapItem, Scene } from '../../app/types';
 import Btn from '../Btn';
 import type { VenueOption } from './CartConfirmModal';
 
-/** Normalizes heterogeneous Food, Dineout, and Scenes MCP tool responses into display rows. */
+/** Normalizes heterogeneous Food, Dineout, and Scenes MCP responses into display rows. */
 export function parseList(data: unknown, fallbackDish: string): VenueOption[] {
   const obj = data as {
     restaurants?: { id?: string; name?: string; area?: string; cuisines?: string[]; etaMinutes?: number; price?: number; costForTwo?: number }[];
@@ -29,20 +29,18 @@ export function parseList(data: unknown, fallbackDish: string): VenueOption[] {
   });
 }
 
-function McpToolTrace({ header, tool, latencyMs }: { header: string; tool: string; latencyMs: number }) {
+function StatusBanner({ heading, action }: { heading: string; action: string }) {
   return (
     <div className="tools">
-      <p className="tools__title micro">{header}</p>
+      <p className="tools__title micro">{heading}</p>
       <p className="tools__line">
-        <span className="tools__ok">✓</span> {tool}
-        <span className="tools__meta">{latencyMs}ms</span>
+        <span className="tools__ok">✓</span> {action}
       </p>
     </div>
   );
 }
 
 function ConnectSwiggyCard({
-  eyebrow,
   heading,
   copy,
   externalHref,
@@ -50,7 +48,6 @@ function ConnectSwiggyCard({
   connecting,
   onConnect,
 }: {
-  eyebrow: string;
   heading: string;
   copy?: string;
   externalHref: string;
@@ -60,12 +57,11 @@ function ConnectSwiggyCard({
 }) {
   return (
     <div className="agent__connect">
-      <span className="agent__connect-sub">{eyebrow}</span>
       <p className="h3">{heading}</p>
       {copy ? <p className="small">{copy}</p> : null}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <Btn size="sm" onClick={onConnect} disabled={connecting}>
-          {connecting ? 'Waiting for approval…' : 'Connect Swiggy (OTP)'}
+          {connecting ? 'Connecting…' : 'Connect Swiggy'}
         </Btn>
         <a
           href={externalHref}
@@ -112,8 +108,7 @@ export function InstamartChannel({
   if (bill?.blocked) {
     return (
       <div className="agent__connect" role="status">
-        <span className="agent__connect-sub">SWIGGY MCP · LIVE · ADDRESS OUT OF ZONE</span>
-        <p className="h3">Checkout needs a serviceable address</p>
+        <p className="h3">Delivery address outside zone</p>
         <p className="small">{bill.blocked.message}</p>
         <a
           href="https://www.swiggy.com/instamart"
@@ -122,7 +117,7 @@ export function InstamartChannel({
           className="btn btn--secondary btn--sm"
           style={{ textDecoration: 'none' }}
         >
-          Open Instamart to change address ↗
+          Change address on Instamart ↗
         </a>
       </div>
     );
@@ -155,7 +150,7 @@ export function InstamartChannel({
           <div className="cart__total"><span>To pay</span><span>₹{bill.total}</span></div>
         </div>
 
-        <McpToolTrace header="SWIGGY MCP · INSTAMART LIVE" tool="view_cart" latencyMs={bill.toolCall?.latencyMs ?? 0} />
+        <StatusBanner heading="Live Instamart cart" action={`${bill.items.length} items synced (${bill.toolCall?.latencyMs ?? 0}ms)`} />
       </>
     );
   }
@@ -163,12 +158,10 @@ export function InstamartChannel({
   if (gapItems.length > 0) {
     return (
       <>
-        <div className="agent__block" style={{ marginBottom: 4 }}>
-          <p className="micro" style={{ color: 'var(--coral-ink)' }}>
-            GAP BASKET FOR {dishTitle?.toUpperCase() ?? 'TONIGHT'}
-          </p>
+        <div className="agent__block">
+          <p className="h3">{dishTitle ? `For ${dishTitle}` : 'Missing items'}</p>
           <p className="small" style={{ marginTop: 4 }}>
-            Exact missing weights &amp; packs ready to buy on Instamart:
+            Estimated Instamart prices before linking Swiggy.
           </p>
         </div>
 
@@ -177,7 +170,7 @@ export function InstamartChannel({
             <li key={item.name}>
               <div className="cart__item-info">
                 <p className="cart__item-name">{item.name}</p>
-                <p className="micro">{item.quantity || '1 pack'} · Instamart dark-store match</p>
+                <p className="micro">{item.quantity || '1 pack'}</p>
               </div>
               <span className="cart__item-price">~₹{item.estPrice}</span>
             </li>
@@ -185,17 +178,16 @@ export function InstamartChannel({
         </ul>
 
         <div className="cart__bill">
-          <div><span>Estimated items</span><span>₹{estGapSubtotal}</span></div>
-          <div><span>Est. delivery</span><span>₹{estDelivery}</span></div>
+          <div><span>Items (est.)</span><span>₹{estGapSubtotal}</span></div>
+          <div><span>Delivery (est.)</span><span>₹{estDelivery}</span></div>
           <div><span>Handling</span><span>₹{estHandling}</span></div>
           <div className="cart__total"><span>Estimated total</span><span>~₹{estTotal}</span></div>
         </div>
 
         {notConnected ? (
           <ConnectSwiggyCard
-            eyebrow="MCP.SWIGGY.COM/IM · 16 TOOLS"
-            heading="Connect Swiggy to push directly to your cart"
-            copy="Approve once with OTP for real SKU prices & 10-min checkout, or open Instamart web directly."
+            heading="Link Swiggy for live prices"
+            copy="Load real dark-store stock and checkout here."
             externalHref={swiggyInstamartUrl}
             externalLabel="Open Instamart ↗"
             connecting={connecting}
@@ -208,21 +200,21 @@ export function InstamartChannel({
 
   return (
     <div className="cart__empty">
-      <p className="h2">Nothing in the Instamart basket yet</p>
-      <p className="small">Run Tonight&rsquo;s call on a recipe or send items from your Shop list.</p>
+      <p className="h2">Basket is empty</p>
+      <p className="small">Check a recipe or add items from your shop list.</p>
       <div style={{ display: 'flex', gap: 8 }}>
         <Btn variant="secondary" size="sm" onClick={() => onGo('shoplist')}>
           Open shop list
         </Btn>
         <Btn size="sm" onClick={() => onGo('discover')}>
-          Pick a recipe
+          Browse recipes
         </Btn>
       </div>
     </div>
   );
 }
 
-/** Swiggy Food channel showing restaurant results from `mcp.swiggy.com/food`. */
+/** Swiggy Food channel showing restaurant results. */
 export function FoodChannel({
   dishQuery,
   venues,
@@ -246,37 +238,23 @@ export function FoodChannel({
 }) {
   if (notConnected) {
     return (
-      <>
-        <div className="agent__verdict is-order">
-          <div className="agent__verdict-head">
-            <span className="agent__badge">SWIGGY FOOD · MCP.SWIGGY.COM/FOOD</span>
-            <span className="agent__conf">20 tools</span>
-          </div>
-          <h2 className="h2" style={{ marginBottom: 6 }}>Order &ldquo;{dishQuery}&rdquo; instead</h2>
-          <p className="small">
-            Cook In routes skipped-cooking nights directly into Swiggy Food so dinner isn&rsquo;t skipped —
-            connect your Swiggy account to browse live restaurants, or continue straight on Swiggy.com.
-          </p>
-        </div>
-
-        <ConnectSwiggyCard
-          eyebrow="LIVE SEARCH_RESTAURANTS → PLACE_FOOD_ORDER"
-          heading="Connect Swiggy to pick a live restaurant"
-          externalHref={swiggyFoodUrl}
-          externalLabel="Order on Swiggy ↗"
-          connecting={connecting}
-          onConnect={onConnect}
-        />
-      </>
+      <ConnectSwiggyCard
+        heading={`Order ${dishQuery} on Swiggy Food`}
+        copy="Link your account to browse nearby kitchens and live ETAs."
+        externalHref={swiggyFoodUrl}
+        externalLabel="Open Swiggy.com ↗"
+        connecting={connecting}
+        onConnect={onConnect}
+      />
     );
   }
 
   return (
     <>
-      <p className="micro">LIVE RESTAURANTS NEAR YOU FOR &ldquo;{dishQuery.toUpperCase()}&rdquo;</p>
+      <p className="small">Restaurants for {dishQuery}</p>
       {venues.length === 0 ? (
         <div className="cart__empty">
-          <p className="h3">No matching restaurants returned</p>
+          <p className="h3">No restaurants found nearby</p>
           <a
             href={swiggyFoodUrl}
             target="_blank"
@@ -317,13 +295,13 @@ export function FoodChannel({
         </ul>
       )}
       {lastToolCall ? (
-        <McpToolTrace header="SWIGGY MCP · FOOD LIVE" tool={lastToolCall.tool} latencyMs={lastToolCall.latencyMs} />
+        <StatusBanner heading="Live Swiggy Food" action={`${lastToolCall.tool} (${lastToolCall.latencyMs}ms)`} />
       ) : null}
     </>
   );
 }
 
-/** Dineout + Scenes discovery channel combining `mcp.swiggy.com/dineout` and `/scenes`. */
+/** Dineout + Scenes discovery channel. */
 export function DineoutChannel({
   venues,
   lastToolCall,
@@ -342,9 +320,8 @@ export function DineoutChannel({
   if (notConnected) {
     return (
       <ConnectSwiggyCard
-        eyebrow="DINEOUT (11 TOOLS) + SCENES (15 TOOLS)"
-        heading="Eat out or grab campus experiences"
-        copy="Connect Swiggy to discover real student Dineout tables (mcp.swiggy.com/dineout) and campus events (mcp.swiggy.com/scenes)."
+        heading="Explore Dineout & campus spots"
+        copy="Link Swiggy to browse nearby tables and weekend scenes."
         externalHref={swiggyDineoutUrl}
         externalLabel="Open Dineout ↗"
         connecting={connecting}
@@ -355,14 +332,11 @@ export function DineoutChannel({
 
   return (
     <>
-      <p className="micro">LIVE DINEOUT TABLES &amp; CAMPUS SCENES</p>
+      <p className="small">Tables &amp; campus scenes nearby</p>
       {venues.length === 0 ? (
         <div className="agent__error" role="status">
-          <p className="h3">No tables near you</p>
-          <p className="small">
-            Dineout returned no restaurants for your saved location. Nothing is broken — there is simply
-            nothing inside the search radius. Try another area, or browse Dineout directly.
-          </p>
+          <p className="h3">No tables nearby</p>
+          <p className="small">No open spots matched your saved area.</p>
           <a
             href={swiggyDineoutUrl}
             target="_blank"
@@ -388,9 +362,8 @@ export function DineoutChannel({
         ))}
       </ul>
       {lastToolCall ? (
-        <McpToolTrace header="SWIGGY MCP · DINEOUT / SCENES" tool={lastToolCall.tool} latencyMs={lastToolCall.latencyMs} />
+        <StatusBanner heading="Live Dineout" action={`${lastToolCall.tool} (${lastToolCall.latencyMs}ms)`} />
       ) : null}
     </>
   );
 }
-

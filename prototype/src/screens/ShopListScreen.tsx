@@ -92,8 +92,7 @@ export default function ShopListScreen() {
       <div className="body">
         <div className="pad">
           <p className="small">
-            {pending.length} to buy · {bought.length} bought. This is your market run: tick items off as you buy
-            them, or send the list to Instamart when you would rather not go out.
+            {pending.length} to buy · {bought.length} done
           </p>
         </div>
 

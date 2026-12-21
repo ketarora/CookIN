@@ -104,17 +104,19 @@ export function CartOrderReceipt({ order, onGo, onLogAndTrack }: ReceiptProps) {
           </p>
           <p className="micro">
             {order.kind === 'instamart'
-              ? 'Your missing ingredients are arriving — ready for step-by-step cook mode.'
-              : 'Swiggy Food is handling dinner tonight — logged without breaking your streak.'}
+              ? 'Groceries on the way — start step-by-step cook mode.'
+              : 'Dinner is on the way.'}
           </p>
         </div>
-        <div className="tools">
-          <p className="tools__title micro">SWIGGY MCP · {order.toolCall?.transport.toUpperCase() ?? 'LIVE'}</p>
-          <p className="tools__line">
-            <span className="tools__ok">✓</span> {order.toolCall?.tool ?? 'checkout'}
-            <span className="tools__meta">{order.toolCall?.latencyMs ?? 0}ms</span>
-          </p>
-        </div>
+        {order.toolCall ? (
+          <div className="tools">
+            <p className="tools__title micro">Order synced</p>
+            <p className="tools__line">
+              <span className="tools__ok">✓</span> {order.toolCall.tool}
+              <span className="tools__meta">{order.toolCall.latencyMs}ms</span>
+            </p>
+          </div>
+        ) : null}
       </div>
       <div className="dock">
         {order.kind === 'instamart' ? (
