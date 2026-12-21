@@ -15,7 +15,7 @@
 
 **One verdict on what to eat tonight — priced against your pantry, your budget and your patience.**
 
-[Live Prototype (`cookin-qkvs.onrender.com`)](https://cookin-qkvs.onrender.com) · [5-Slide Pitch Deck (Drive)](https://drive.google.com/file/d/1HEO8kyinc-kahXB6YAb57mof48jT22Jj/view?usp=sharing) · [Submission PDF (`_deck/Cook-In-Submission-5-Slides.pdf`)](_deck/Cook-In-Submission-5-Slides.pdf)
+[Live Prototype (`cookin-qkvs.onrender.com`)](https://cookin-qkvs.onrender.com) · [Walkthrough Video (Drive)](https://drive.google.com/file/d/1oBiYtItKEfqgzpWbSvxGeY7jOo0f125N/view?usp=sharing) · [5-Slide Pitch Deck (Drive)](https://drive.google.com/file/d/1HEO8kyinc-kahXB6YAb57mof48jT22Jj/view?usp=sharing) · [Submission PDF](_deck/Cook-In-Submission-5-Slides.pdf)
 
 </div>
 
