@@ -5,8 +5,15 @@
  */
 
 const envApi = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL;
+const hostedSameOrigin =
+  typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+    ? window.location.origin
+    : undefined;
 const BASE =
-  envApi ?? (window as unknown as { COOKIN_API?: string }).COOKIN_API ?? 'http://127.0.0.1:8787';
+  envApi ??
+  (window as unknown as { COOKIN_API?: string }).COOKIN_API ??
+  hostedSameOrigin ??
+  'http://127.0.0.1:8787';
 
 type Session = {
   accessToken: string;
