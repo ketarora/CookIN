@@ -150,8 +150,18 @@ function saveSession(next: Session): void {
   }
 }
 
+function clearSession(): void {
+  session = null;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 /** Shared in-flight bootstrap so StrictMode double-mounts cannot create two accounts. */
 let booting: Promise<Session> | null = null;
+let recovering: Promise<Session | null> | null = null;
 
 /** Creates or signs into a stable demo account for this browser. */
 async function bootstrapSession(): Promise<Session> {
@@ -166,7 +176,7 @@ async function bootstrapSession(): Promise<Session> {
 /** Performs the actual demo signup/login exchange. */
 async function doBootstrap(): Promise<Session> {
   const existing = session ?? loadSession();
-  if (existing) {
+  if (existing?.email && existing?.password) {
     try {
       const res = await fetch(`${BASE}/auth/login`, {
         method: 'POST',
@@ -185,7 +195,7 @@ async function doBootstrap(): Promise<Session> {
   }
 
   const email = existing?.email ?? `demo-${Date.now().toString(36)}@cookin.app`;
-  const password = 'cookin-demo-2026';
+  const password = existing?.password || 'cookin-demo-2026';
   const displayName = existing?.displayName ?? 'Isha';
 
   const signup = await fetch(`${BASE}/auth/signup`, {
@@ -201,6 +211,26 @@ async function doBootstrap(): Promise<Session> {
     return next;
   }
 
+  const fallbackEmail = `demo-${Date.now().toString(36)}@cookin.app`;
+  const fallbackPassword = 'cookin-demo-2026';
+  const fallbackSignup = await fetch(`${BASE}/auth/signup`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: fallbackEmail, password: fallbackPassword, displayName }),
+  });
+  if (fallbackSignup.ok) {
+    const data = (await fallbackSignup.json()) as { accessToken: string; refreshToken: string };
+    const next = {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      email: fallbackEmail,
+      password: fallbackPassword,
+      displayName,
+    };
+    saveSession(next);
+    return next;
+  }
+
   const login = await fetch(`${BASE}/auth/login`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -211,6 +241,51 @@ async function doBootstrap(): Promise<Session> {
   const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, email, password, displayName };
   saveSession(next);
   return next;
+}
+
+/** Recovers silently when a stored JWT/refresh token outlived an ephemeral database reset. */
+async function recoverSession(failed: Session): Promise<Session | null> {
+  if (!recovering) {
+    recovering = (async () => {
+      try {
+        clearSession();
+        if (failed.email && failed.password) {
+          const login = await fetch(`${BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ email: failed.email, password: failed.password }),
+          });
+          if (login.ok) {
+            const data = (await login.json()) as { accessToken: string; refreshToken: string };
+            const next = { ...failed, ...data };
+            saveSession(next);
+            return next;
+          }
+          const signup = await fetch(`${BASE}/auth/signup`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              email: failed.email,
+              password: failed.password,
+              displayName: failed.displayName || 'Isha',
+            }),
+          });
+          if (signup.ok) {
+            const data = (await signup.json()) as { accessToken: string; refreshToken: string };
+            const next = { ...failed, ...data };
+            saveSession(next);
+            return next;
+          }
+        }
+        return await doBootstrap();
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      recovering = null;
+    });
+  }
+  return recovering;
 }
 
 /** Exchanges the refresh token for a new access token. */
@@ -251,6 +326,8 @@ async function requestWith<T>(path: string, init: RequestInit, current: Session,
   if (res.status === 401 && !retried) {
     const next = await refresh(current);
     if (next) return requestWith<T>(path, init, next, true);
+    const recovered = await recoverSession(current);
+    if (recovered) return requestWith<T>(path, init, recovered, true);
   }
 
   if (!res.ok) {
@@ -268,15 +345,40 @@ async function requestWith<T>(path: string, init: RequestInit, current: Session,
 
 /**
  * Opens Swiggy's approval page and resolves true once the server reports a session.
- * Shared by every screen that needs a live connection.
+ * Opens the tab synchronously during the user click gesture to avoid popup blockers.
  */
-export async function connectSwiggyFlow(): Promise<boolean> {
-  const { url } = await api.connectSwiggy();
-  window.open(url, '_blank', 'noopener');
+export async function connectSwiggyFlow(
+  onUrl?: (url: string, popupOpened: boolean) => void,
+): Promise<boolean> {
+  const popup = typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
+  let url: string;
+  try {
+    ({ url } = await api.connectSwiggy());
+  } catch (err) {
+    if (popup && !popup.closed) popup.close();
+    throw err;
+  }
+
+  let popupOpened = false;
+  if (popup && !popup.closed) {
+    try {
+      popup.opener = null;
+      popup.location.href = url;
+      popup.focus();
+      popupOpened = true;
+    } catch {
+      /* fall through to direct open / inline fallback link */
+    }
+  }
+  if (!popupOpened && typeof window !== 'undefined') {
+    popupOpened = Boolean(window.open(url, '_blank', 'noopener'));
+  }
+  onUrl?.(url, popupOpened);
+
   for (let attempt = 0; attempt < 60; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    const session = await api.swiggySession();
-    if (session.connected) return true;
+    const swiggySession = await api.swiggySession();
+    if (swiggySession.connected) return true;
   }
   return false;
 }

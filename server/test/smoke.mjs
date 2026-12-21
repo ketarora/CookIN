@@ -45,6 +45,13 @@ test('Cook In API end-to-end smoke test', async () => {
   const cart = await json('/swiggy/cart', { headers: hdr });
   assert.equal(cart.status, 428);
 
+  // Disconnecting when idle is idempotent and OAuth callback rejects empty queries cleanly
+  const disconnect = await json('/swiggy/session', { method: 'DELETE', headers: hdr });
+  assert.equal(disconnect.status, 200);
+  assert.equal(disconnect.body.connected, false);
+  const badCallback = await fetch(`${BASE}/swiggy/callback`);
+  assert.equal(badCallback.status, 400);
+
   // Live Swiggy OAuth DCR + PKCE URL generation
   const oauth = await json('/swiggy/connect', { method: 'POST', headers: hdr, body: '{}' });
   assert.equal(oauth.status, 200);

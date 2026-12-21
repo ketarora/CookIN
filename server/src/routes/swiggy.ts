@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db';
-import { asyncHandler, parseBody } from '../lib/http';
+import { ApiError, asyncHandler, parseBody } from '../lib/http';
 import { requireAuth, type AuthedRequest } from '../lib/auth';
-import { mcpAddresses, mcpEcosystem, mcpIntent, mcpStatus, mcpTools, type ToolCall } from '../mcp';
+import { clearAddressCache, mcpAddresses, mcpEcosystem, mcpIntent, mcpStatus, mcpTools, type ToolCall } from '../mcp';
 import { beginAuth, completeAuth, disconnect, redirectUri, sessionInfo } from '../mcp/oauth';
 import { forgetClients, forgetReadCache, type Domain } from '../mcp/client';
 import { clearToolCache } from '../mcp/resolve';
@@ -88,6 +88,7 @@ router.delete(
     disconnect(userId);
     forgetClients(userId);
     clearToolCache(userId);
+    clearAddressCache(userId);
     clearTrace(userId);
     res.json({ connected: false });
   }),
@@ -234,12 +235,36 @@ router.get(
   '/cart',
   asyncHandler(async (req, res) => {
     const { id: userId } = (req as AuthedRequest).user;
-    const { data, call } = await mcpIntent('viewCart', {}, userId);
-    res.json({
-      ...normalizeCart(data),
-      toolCall: call,
-      ...(call.ok ? {} : { blocked: blockReason(call.error) }),
-    });
+    try {
+      const { data, call } = await mcpIntent('viewCart', {}, userId);
+      res.json({
+        ...normalizeCart(data),
+        toolCall: call,
+        ...(call.ok ? {} : { blocked: blockReason(call.error) }),
+      });
+    } catch (err) {
+      if (
+        err instanceof ApiError &&
+        err.status === 502 &&
+        /address|serviceable|empty|cart/i.test(err.message)
+      ) {
+        res.json({
+          ...normalizeCart({}),
+          toolCall: {
+            tool: 'viewCart',
+            domain: 'instamart' as Domain,
+            transport: 'live' as const,
+            ok: false,
+            latencyMs: 0,
+            args: {},
+            error: err.message,
+          },
+          blocked: blockReason(err.message),
+        });
+        return;
+      }
+      throw err;
+    }
   }),
 );
 

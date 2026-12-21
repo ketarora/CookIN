@@ -35,6 +35,7 @@ export default function CartScreen() {
   const [placing, setPlacing] = useState(false);
   const [notConnected, setNotConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [authUrl, setAuthUrl] = useState<string | null>(null);
   /** Nothing is ever placed on a single tap — every order passes a confirm sheet. */
   const [confirming, setConfirming] = useState<null | 'instamart' | 'food'>(null);
 
@@ -127,10 +128,17 @@ export default function CartScreen() {
 
   const connect = async () => {
     setConnecting(true);
+    setAuthUrl(null);
     try {
       notify('Approve access in the Swiggy tab', 'info');
-      const connected = await connectSwiggyFlow();
+      const connected = await connectSwiggyFlow((url, popupOpened) => {
+        setAuthUrl(url);
+        if (!popupOpened) {
+          notify('Tap "Open Swiggy approval" below to continue', 'info');
+        }
+      });
       if (connected) {
+        setAuthUrl(null);
         setNotConnected(false);
         notify('Swiggy connected', 'success');
         await loadChannel();
@@ -256,10 +264,46 @@ export default function CartScreen() {
               {/rate-limit|429/i.test(error) ? 'Too many requests' : "Couldn't reach Swiggy"}
             </p>
             <p className="small">{error}</p>
-            <Btn size="sm" variant="secondary" onClick={() => void loadChannel()}>
-              Retry
-            </Btn>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <Btn size="sm" variant="secondary" onClick={() => void loadChannel()}>
+                Retry
+              </Btn>
+              {!/rate-limit|429/i.test(error) ? (
+                <Btn size="sm" onClick={() => void connect()} disabled={connecting}>
+                  {connecting ? 'Waiting for approval…' : 'Reconnect Swiggy'}
+                </Btn>
+              ) : null}
+              {authUrl ? (
+                <a
+                  href={authUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--secondary btn--sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  Open Swiggy approval ↗
+                </a>
+              ) : null}
+            </div>
           </div>
+        ) : null}
+
+        {phase === 'error' && mode === 'instamart' && gapItems.length > 0 ? (
+          <InstamartChannel
+            bill={bill}
+            gapItems={gapItems}
+            dishTitle={ctx?.dishTitle}
+            estGapSubtotal={estGapSubtotal}
+            estDelivery={estDelivery}
+            estHandling={estHandling}
+            estTotal={estTotal}
+            notConnected={false}
+            connecting={connecting}
+            authUrl={authUrl}
+            swiggyInstamartUrl={swiggyInstamartUrl}
+            onConnect={() => void connect()}
+            onGo={go}
+          />
         ) : null}
 
         {phase === 'ready' && mode === 'instamart' ? (
@@ -273,6 +317,7 @@ export default function CartScreen() {
             estTotal={estTotal}
             notConnected={notConnected}
             connecting={connecting}
+            authUrl={authUrl}
             swiggyInstamartUrl={swiggyInstamartUrl}
             onConnect={() => void connect()}
             onGo={go}
@@ -287,6 +332,7 @@ export default function CartScreen() {
             lastToolCall={lastToolCall}
             notConnected={notConnected}
             connecting={connecting}
+            authUrl={authUrl}
             swiggyFoodUrl={swiggyFoodUrl}
             onSelectVenue={setSelectedVenue}
             onConnect={() => void connect()}
@@ -299,6 +345,7 @@ export default function CartScreen() {
             lastToolCall={lastToolCall}
             notConnected={notConnected}
             connecting={connecting}
+            authUrl={authUrl}
             swiggyDineoutUrl={swiggyDineoutUrl}
             onConnect={() => void connect()}
           />
@@ -321,7 +368,7 @@ export default function CartScreen() {
         </div>
       ) : null}
 
-      {phase === 'ready' && (mode === 'instamart' && (!bill || bill.items.length === 0) && gapItems.length > 0) ? (
+      {phase !== 'loading' && (mode === 'instamart' && (!bill || bill.items.length === 0) && gapItems.length > 0) ? (
         <div className="dock">
           <a
             href={swiggyInstamartUrl}

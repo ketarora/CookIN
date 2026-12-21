@@ -132,7 +132,12 @@ export default function ForkScreen() {
     setConnecting(true);
     try {
       notify('Approve access in the Swiggy tab', 'info');
-      const connected = await connectSwiggyFlow();
+      const connected = await connectSwiggyFlow((url, popupOpened) => {
+        if (!popupOpened) {
+          notify('Allow popups or link Swiggy inside Instamart basket', 'info');
+          window.open(url, '_blank', 'noopener');
+        }
+      });
       if (connected) {
         notify('Swiggy connected', 'success');
         await decide(minutesAvailable, budgetRupees);
@@ -158,17 +163,25 @@ export default function ForkScreen() {
     if (!result) return;
     setPushingCart(true);
     try {
+      let liveBasket = result.basket;
       if (result.swiggyConnected && result.basket.length > 0) {
-        await api.addToCart(result.basket.map((b) => ({ skuId: b.skuId, spinId: b.spinId, qty: b.qty })));
+        try {
+          await api.addToCart(result.basket.map((b) => ({ skuId: b.skuId, spinId: b.spinId, qty: b.qty })));
+        } catch (err) {
+          if (err instanceof ApiError && err.status === 428) {
+            liveBasket = [];
+            notify('Swiggy session expired — reconnect on the basket screen', 'info');
+          } else {
+            notify(err instanceof Error ? err.message : 'Showing estimated Instamart basket');
+          }
+        }
       }
       openCart({
         mode: 'instamart',
         dishTitle: recipe.title,
         missingItems: result.missing,
-        liveBasket: result.basket,
+        liveBasket,
       });
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Could not add items to Instamart');
     } finally {
       setPushingCart(false);
     }

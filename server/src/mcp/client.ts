@@ -66,6 +66,8 @@ function cacheWrite(key: string, value: unknown): void {
   readCache.set(key, { at: Date.now(), value });
 }
 
+const AUTH_ERROR_RE = /unauthori|invalid.?token|token.?expired|expired.?token|access.?denied|not authenticated/i;
+
 export class McpClient {
   private sessionId: string | null = null;
   private nextId = 1;
@@ -74,13 +76,40 @@ export class McpClient {
   constructor(
     private readonly endpoint: string,
     private readonly getToken: () => Promise<string>,
+    private readonly onUnauthorized?: () => void,
   ) {}
+
+  private resetSession(): void {
+    this.ready = null;
+    this.sessionId = null;
+  }
+
+  private invalidateAndDisconnect(): never {
+    this.resetSession();
+    this.onUnauthorized?.();
+    throw new SwiggyNotConnected();
+  }
+
+  /** Runs an MCP operation once, re-initializing if an existing session went stale. */
+  private async withSessionRecovery<T>(op: () => Promise<T>): Promise<T> {
+    const hadSession = Boolean(this.sessionId);
+    try {
+      await this.ensureReady();
+      return await op();
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      if (!hadSession || status === 428 || status === 429) throw err;
+      this.resetSession();
+      await this.ensureReady();
+      return await op();
+    }
+  }
 
   /** Opens the session once; later calls reuse it. */
   private async ensureReady(): Promise<void> {
     if (!this.ready) {
       this.ready = this.initialize().catch((err) => {
-        this.ready = null;
+        this.resetSession();
         throw err;
       });
     }
@@ -99,7 +128,13 @@ export class McpClient {
         clientInfo: { name: 'cook-in', version: '1.0.0' },
       },
     });
-    await res.text();
+    const init = await this.readJsonRpc(res).catch(() => null);
+    if (init?.error) {
+      const msg = init.error.message ?? 'Swiggy MCP initialize failed';
+      if (AUTH_ERROR_RE.test(msg)) this.invalidateAndDisconnect();
+      this.resetSession();
+      throw new Error(msg);
+    }
     this.sessionId = res.headers.get('mcp-session-id');
     await this.post({ jsonrpc: '2.0', method: 'notifications/initialized' }, true);
   }
@@ -126,14 +161,20 @@ export class McpClient {
       };
       if (this.sessionId) headers['mcp-session-id'] = this.sessionId;
 
-      const res = await paced(() =>
-        fetch(this.endpoint, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(25_000),
-        }),
-      );
+      let res: Response;
+      try {
+        res = await paced(() =>
+          fetch(this.endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(25_000),
+          }),
+        );
+      } catch (err) {
+        this.resetSession();
+        throw err;
+      }
 
       if (res.status === 429) {
         await res.text().catch(() => undefined);
@@ -156,26 +197,34 @@ export class McpClient {
 
       if (notification) return res;
       if (res.status === 401 || res.status === 403) {
-        this.ready = null;
-        this.sessionId = null;
-        throw new SwiggyNotConnected();
+        this.invalidateAndDisconnect();
       }
-      if (!res.ok) throw new Error(`Swiggy MCP responded ${res.status}`);
+      if (!res.ok) {
+        await res.text().catch(() => undefined);
+        this.resetSession();
+        throw new Error(`Swiggy MCP responded ${res.status}`);
+      }
       return res;
     }
   }
 
   /** Lists the tools available to the signed-in Swiggy user. */
   async listTools(): Promise<{ name: string; description?: string; inputSchema?: unknown }[]> {
-    await this.ensureReady();
-    const res = await this.post({ jsonrpc: '2.0', id: this.nextId++, method: 'tools/list', params: {} });
-    const payload = await this.readJsonRpc(res);
-    return (payload.result?.tools ?? []) as { name: string; description?: string; inputSchema?: unknown }[];
+    return this.withSessionRecovery(async () => {
+      const res = await this.post({ jsonrpc: '2.0', id: this.nextId++, method: 'tools/list', params: {} });
+      const payload = await this.readJsonRpc(res);
+      if (payload.error) {
+        const msg = payload.error.message ?? 'Swiggy tool discovery error';
+        if (AUTH_ERROR_RE.test(msg)) this.invalidateAndDisconnect();
+        this.resetSession();
+        throw new Error(msg);
+      }
+      return (payload.result?.tools ?? []) as { name: string; description?: string; inputSchema?: unknown }[];
+    });
   }
 
   /** Invokes one tool and returns its result payload. */
   async callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
-    await this.ensureReady();
     const cacheable = CACHEABLE.test(name);
     const key = `${this.endpoint}|${name}|${JSON.stringify(args)}`;
     if (cacheable) {
@@ -183,16 +232,24 @@ export class McpClient {
       if (cached.hit) return cached.value;
     }
 
-    const res = await this.post({
-      jsonrpc: '2.0',
-      id: this.nextId++,
-      method: 'tools/call',
-      params: { name, arguments: args },
+    const result = await this.withSessionRecovery(async () => {
+      const res = await this.post({
+        jsonrpc: '2.0',
+        id: this.nextId++,
+        method: 'tools/call',
+        params: { name, arguments: args },
+      });
+      const payload = await this.readJsonRpc(res);
+      if (payload.error) {
+        const msg = payload.error.message ?? 'Swiggy tool error';
+        if (AUTH_ERROR_RE.test(msg)) this.invalidateAndDisconnect();
+        if (/session|initialize/i.test(msg)) this.resetSession();
+        throw new Error(msg);
+      }
+      return payload.result;
     });
-    const payload = await this.readJsonRpc(res);
-    if (payload.error) throw new Error(payload.error.message ?? 'Swiggy tool error');
-    if (cacheable) cacheWrite(key, payload.result);
-    return payload.result;
+    if (cacheable) cacheWrite(key, result);
+    return result;
   }
 
   /** Reads a JSON or SSE JSON-RPC response and extracts the matching message. */
@@ -215,7 +272,13 @@ export class McpClient {
       }
       throw new Error('Swiggy stream contained no JSON-RPC result');
     }
-    return JSON.parse(text);
+    if (!text.trim()) return {};
+    try {
+      return JSON.parse(text);
+    } catch {
+      this.resetSession();
+      throw new Error('Swiggy returned an invalid MCP response');
+    }
   }
 }
 
@@ -231,12 +294,17 @@ export const SWIGGY_SERVERS: Record<Domain, { label: string; endpoint: string; a
 const clients = new Map<string, McpClient>();
 
 /** Returns a cached live client for a user and any of the 4 Swiggy MCP domains. */
-export function liveClient(domain: Domain, userId: string, getToken: () => Promise<string>): McpClient {
+export function liveClient(
+  domain: Domain,
+  userId: string,
+  getToken: () => Promise<string>,
+  onUnauthorized?: () => void,
+): McpClient {
   const key = `${domain}:${userId}`;
   const cached = clients.get(key);
   if (cached) return cached;
   const endpoint = SWIGGY_SERVERS[domain].endpoint;
-  const client = new McpClient(endpoint, getToken);
+  const client = new McpClient(endpoint, getToken, onUnauthorized);
   clients.set(key, client);
   return client;
 }

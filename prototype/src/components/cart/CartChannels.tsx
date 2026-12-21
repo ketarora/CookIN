@@ -46,6 +46,7 @@ function ConnectSwiggyCard({
   externalHref,
   externalLabel,
   connecting,
+  authUrl,
   onConnect,
 }: {
   heading: string;
@@ -53,6 +54,7 @@ function ConnectSwiggyCard({
   externalHref: string;
   externalLabel: string;
   connecting: boolean;
+  authUrl?: string | null;
   onConnect: () => void;
 }) {
   return (
@@ -61,17 +63,29 @@ function ConnectSwiggyCard({
       {copy ? <p className="small">{copy}</p> : null}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <Btn size="sm" onClick={onConnect} disabled={connecting}>
-          {connecting ? 'Connecting…' : 'Connect Swiggy'}
+          {connecting ? 'Waiting for approval…' : 'Connect Swiggy'}
         </Btn>
-        <a
-          href={externalHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn--secondary btn--sm"
-          style={{ textDecoration: 'none' }}
-        >
-          {externalLabel}
-        </a>
+        {authUrl ? (
+          <a
+            href={authUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn--secondary btn--sm"
+            style={{ textDecoration: 'none' }}
+          >
+            Open Swiggy approval ↗
+          </a>
+        ) : (
+          <a
+            href={externalHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn--secondary btn--sm"
+            style={{ textDecoration: 'none' }}
+          >
+            {externalLabel}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -88,6 +102,7 @@ export function InstamartChannel({
   estTotal,
   notConnected,
   connecting,
+  authUrl,
   swiggyInstamartUrl,
   onConnect,
   onGo,
@@ -101,6 +116,7 @@ export function InstamartChannel({
   estTotal: number;
   notConnected: boolean;
   connecting: boolean;
+  authUrl?: string | null;
   swiggyInstamartUrl: string;
   onConnect: () => void;
   onGo: (scene: Scene) => void;
@@ -191,10 +207,25 @@ export function InstamartChannel({
             externalHref={swiggyInstamartUrl}
             externalLabel="Open Instamart ↗"
             connecting={connecting}
+            authUrl={authUrl}
             onConnect={onConnect}
           />
         ) : null}
       </>
+    );
+  }
+
+  if (notConnected) {
+    return (
+      <ConnectSwiggyCard
+        heading="Link Swiggy to view your Instamart basket"
+        copy="Check out missing ingredients or browse recipes first."
+        externalHref={swiggyInstamartUrl}
+        externalLabel="Open Instamart ↗"
+        connecting={connecting}
+        authUrl={authUrl}
+        onConnect={onConnect}
+      />
     );
   }
 
@@ -222,6 +253,7 @@ export function FoodChannel({
   lastToolCall,
   notConnected,
   connecting,
+  authUrl,
   swiggyFoodUrl,
   onSelectVenue,
   onConnect,
@@ -232,6 +264,7 @@ export function FoodChannel({
   lastToolCall: ToolCall | null;
   notConnected: boolean;
   connecting: boolean;
+  authUrl?: string | null;
   swiggyFoodUrl: string;
   onSelectVenue: (v: VenueOption) => void;
   onConnect: () => void;
@@ -244,6 +277,7 @@ export function FoodChannel({
         externalHref={swiggyFoodUrl}
         externalLabel="Open Swiggy.com ↗"
         connecting={connecting}
+        authUrl={authUrl}
         onConnect={onConnect}
       />
     );
@@ -307,6 +341,7 @@ export function DineoutChannel({
   lastToolCall,
   notConnected,
   connecting,
+  authUrl,
   swiggyDineoutUrl,
   onConnect,
 }: {
@@ -314,6 +349,7 @@ export function DineoutChannel({
   lastToolCall: ToolCall | null;
   notConnected: boolean;
   connecting: boolean;
+  authUrl?: string | null;
   swiggyDineoutUrl: string;
   onConnect: () => void;
 }) {
@@ -325,6 +361,7 @@ export function DineoutChannel({
         externalHref={swiggyDineoutUrl}
         externalLabel="Open Dineout ↗"
         connecting={connecting}
+        authUrl={authUrl}
         onConnect={onConnect}
       />
     );

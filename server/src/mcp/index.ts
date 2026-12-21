@@ -1,7 +1,7 @@
 import { ApiError } from '../lib/http';
-import { accessToken, sessionInfo } from './oauth';
-import { liveClient, SWIGGY_SERVERS, type Domain } from './client';
-import { domainForIntent, resolveTool, toolList, type DiscoveredTool, type Intent } from './resolve';
+import { accessToken, disconnect, sessionInfo, SwiggyNotConnected } from './oauth';
+import { forgetClients, liveClient, SWIGGY_SERVERS, type Domain } from './client';
+import { clearToolCache, domainForIntent, resolveTool, toolList, type DiscoveredTool, type Intent } from './resolve';
 import { recordTrace } from './trace';
 
 /** A tool call plus its measured latency — surfaced in the UI as evidence. */
@@ -166,7 +166,12 @@ export async function mcpCall(
   domain: Domain = 'instamart',
 ): Promise<{ data: unknown; call: ToolCall }> {
   const started = Date.now();
-  const client = liveClient(domain, userId, () => accessToken(userId));
+  const client = liveClient(domain, userId, () => accessToken(userId), () => {
+    disconnect(userId);
+    clearToolCache(userId);
+    forgetClients(userId);
+    books.delete(userId);
+  });
 
   // Instamart rejects most tools when the delivery address is missing, and
   // rejects the call entirely when the selected address is not serviceable.
@@ -235,11 +240,18 @@ export async function mcpCall(
     if (err instanceof ApiError) throw err;
     const message = err instanceof Error ? err.message : String(err);
     console.error('[mcp]', domain, tool, message);
+    if (/\b(401|403)\b|unauthori|invalid.?token/i.test(message)) {
+      disconnect(userId);
+      clearToolCache(userId);
+      forgetClients(userId);
+      books.delete(userId);
+      throw new SwiggyNotConnected();
+    }
     // Surface the rate limit as itself; a 502 hides the one thing the user can act on.
     if (/\b429\b/.test(message)) {
       throw new ApiError(429, 'Swiggy is rate-limiting requests right now. Wait about a minute and try again.');
     }
-    throw new ApiError(502, `Swiggy ${domain} call failed: ${tool}`);
+    throw new ApiError(502, `Swiggy ${domain} (${tool}): ${message.slice(0, 120)}`);
   }
 }
 

@@ -22,9 +22,9 @@ const app = express();
 
 /** Only the prototype origin (or Render's own URL) may call this API; no wildcard in production. */
 const allowed = new Set(
-  [config.APP_ORIGIN, process.env.RENDER_EXTERNAL_URL, 'http://localhost:4321', 'http://127.0.0.1:4321'].filter(
-    (origin): origin is string => Boolean(origin),
-  ),
+  [config.APP_ORIGIN, process.env.RENDER_EXTERNAL_URL, 'http://localhost:4321', 'http://127.0.0.1:4321']
+    .filter((origin): origin is string => Boolean(origin))
+    .map((origin) => origin.replace(/\/$/, '')),
 );
 app.use(
   cors({

@@ -52,7 +52,8 @@ function open(sealed: string): string {
 
 /** Registers (once) and returns the client id Swiggy issues for this deployment. */
 async function clientId(): Promise<string> {
-  const row = db.prepare('SELECT client_id FROM swiggy_clients WHERE id = ?').get('default') as
+  const uri = redirectUri();
+  const row = db.prepare('SELECT client_id FROM swiggy_clients WHERE id = ?').get(uri) as
     | { client_id: string }
     | undefined;
   if (row) return row.client_id;
@@ -62,7 +63,7 @@ async function clientId(): Promise<string> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       client_name: 'Cook In',
-      redirect_uris: [redirectUri()],
+      redirect_uris: [uri],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],
       token_endpoint_auth_method: 'none',
@@ -77,7 +78,7 @@ async function clientId(): Promise<string> {
   const json = (await res.json()) as { client_id?: string };
   if (!json.client_id) throw new ApiError(502, 'Swiggy returned no client id');
   db.prepare('INSERT OR REPLACE INTO swiggy_clients (id,client_id,registered_at) VALUES (?,?,?)').run(
-    'default', json.client_id, new Date().toISOString(),
+    uri, json.client_id, new Date().toISOString(),
   );
   return json.client_id;
 }

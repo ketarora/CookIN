@@ -1,6 +1,6 @@
 import { ApiError } from '../lib/http';
-import { accessToken } from './oauth';
-import { liveClient, type Domain } from './client';
+import { accessToken, disconnect } from './oauth';
+import { forgetClients, liveClient, type Domain } from './client';
 
 /** App-level intents mapped onto live Swiggy Builders Club MCP servers (Food, Instamart, Dineout, Scenes). */
 export type Intent =
@@ -66,16 +66,23 @@ export async function toolList(userId: string, domain: Domain): Promise<Discover
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.tools;
 
   try {
-    const client = liveClient(domain, userId, () => accessToken(userId));
+    const client = liveClient(domain, userId, () => accessToken(userId), () => {
+      disconnect(userId);
+      clearToolCache(userId);
+      forgetClients(userId);
+    });
     const tools = (await client.listTools()) as DiscoveredTool[];
-    toolCache.set(key, { at: Date.now(), tools });
+    if (tools.length > 0) toolCache.set(key, { at: Date.now(), tools });
     return tools;
   } catch (err) {
+    if (err instanceof ApiError && err.status === 428) throw err;
     if (hit) {
       console.warn('[mcp:resolve] discovery failed, serving cached tool list for', domain);
       return hit.tools;
     }
-    throw err;
+    if (err instanceof ApiError) throw err;
+    const message = err instanceof Error ? err.message : String(err);
+    throw new ApiError(502, `Swiggy ${domain} discovery failed: ${message.slice(0, 120)}`);
   }
 }
 
