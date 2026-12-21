@@ -7,8 +7,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  /* Keep the last block clear of the fixed dock. */
-  padding-bottom: 104px;
+  /* Keep the last block comfortably clear of the fixed dock. */
+  padding-bottom: 112px;
 }
 
 /* Stack two full-width buttons in the dock without touching the base rule. */

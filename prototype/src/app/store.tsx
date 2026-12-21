@@ -22,7 +22,6 @@ import {
 import type { CartContext, MealSlot, PlanEntry, Scene } from './types';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SHOP_EMPTY_FLAG = 'cookin_shop_empty_ok';
 
 type AppContextValue = {
   state: State;
@@ -57,22 +56,6 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function markShopEmptyAllowed() {
-  try {
-    window.localStorage.setItem(SHOP_EMPTY_FLAG, '1');
-  } catch {
-    /* ignore storage errors in private frames */
-  }
-}
-
-function isShopEmptyAllowed(): boolean {
-  try {
-    return window.localStorage.getItem(SHOP_EMPTY_FLAG) === '1';
-  } catch {
-    return false;
-  }
-}
-
 /** Provides the prototype store to the whole screen tree. */
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -81,8 +64,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const back = useCallback(() => dispatch({ type: 'back' }), []);
   const hydrated = useRef(false);
 
-  // Server SQLite is the source of truth once signed in; starter demo rows are
-  // seeded once per fresh account so ticks, shop items, and schedules survive reload.
+  // Server SQLite is the source of truth once signed in. Demo accounts get
+  // starter rows at signup, so every device reads the same pantry, lists and plan.
   useEffect(() => {
     if (!state.signedIn) {
       hydrated.current = false;
@@ -117,26 +100,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        let shopRes = await api.shopping();
-        if (shopRes.items.length === 0 && !isShopEmptyAllowed() && initialState.shopping.length > 0) {
-          await api
-            .addShoppingItems(
-              initialState.shopping.map((item) => ({ name: item.name, quantity: item.quantity, addedFrom: 'starter' })),
-            )
-            .catch(() => undefined);
-          shopRes = await api.shopping();
-        }
-        if (shopRes.items.length > 0 || isShopEmptyAllowed()) {
-          dispatch({
-            type: 'hydrateShopping',
-            items: shopRes.items.map((i) => ({
-              id: i.id,
-              name: i.name,
-              quantity: i.quantity,
-              purchased: i.purchased,
-            })),
-          });
-        }
+        const shopRes = await api.shopping();
+        dispatch({
+          type: 'hydrateShopping',
+          items: shopRes.items.map((i) => ({
+            id: i.id,
+            name: i.name,
+            quantity: i.quantity,
+            purchased: i.purchased,
+          })),
+        });
       } catch {
         /* offline: keep local shopping list */
       }
@@ -144,42 +117,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         const todayStr = dateOffsetISO(0);
         const tomorrowStr = dateOffsetISO(1);
-        let planRes = await api.plan();
-        let relevant = planRes.entries.filter((e) => e.scheduled_date === todayStr || e.scheduled_date === tomorrowStr);
-        if (relevant.length === 0) {
-          for (const entry of initialState.plan) {
-            const created = await api
-              .addPlanEntry({
-                recipeId: entry.recipeId,
-                scheduledDate: entry.day === 'today' ? todayStr : tomorrowStr,
-                mealSlot: slotToServer(entry.slot),
-              })
-              .catch(() => null);
-            if (created && entry.status !== 'pending') {
-              await api
-                .patchPlanEntry(created.entry.id, entry.status === 'done' ? 'completed' : 'in_progress')
-                .catch(() => undefined);
-            }
-          }
-          planRes = await api.plan();
-          relevant = planRes.entries.filter((e) => e.scheduled_date === todayStr || e.scheduled_date === tomorrowStr);
+        const planRes = await api.plan();
+        const relevant = planRes.entries.filter(
+          (e) => e.scheduled_date === todayStr || e.scheduled_date === tomorrowStr,
+        );
+        const deduped = new Map<string, PlanEntry>();
+        for (const row of relevant) {
+          const day = row.scheduled_date === todayStr ? 'today' : 'tomorrow';
+          const slot = slotFromServer(row.meal_slot);
+          deduped.set(`${day}:${slot}`, {
+            id: row.id,
+            day,
+            slot,
+            recipeId: row.recipe_id,
+            status: statusFromServer(row.status),
+            time: slot === 'Snacks' ? '5 pm' : undefined,
+          });
         }
-        if (relevant.length > 0) {
-          const deduped = new Map<string, PlanEntry>();
-          for (const row of relevant) {
-            const day = row.scheduled_date === todayStr ? 'today' : 'tomorrow';
-            const slot = slotFromServer(row.meal_slot);
-            deduped.set(`${day}:${slot}`, {
-              id: row.id,
-              day,
-              slot,
-              recipeId: row.recipe_id,
-              status: statusFromServer(row.status),
-              time: slot === 'Snacks' ? '5 pm' : undefined,
-            });
-          }
-          dispatch({ type: 'hydratePlan', entries: Array.from(deduped.values()) });
-        }
+        dispatch({ type: 'hydratePlan', entries: Array.from(deduped.values()) });
       } catch {
         /* offline: keep local meal plan */
       }
@@ -224,79 +179,127 @@ export function AppProvider({ children }: { children: ReactNode }) {
       applyScan: (detected) => dispatch({ type: 'applyScan', detected }),
       clearStock: () => dispatch({ type: 'clearStock' }),
       addToShopping: (names: string[]) => {
-        const fresh = names.filter(
-          (name) => !state.shopping.some((item) => item.name.toLowerCase() === name.toLowerCase()),
+        const clean = names.map((name) => name.trim()).filter(Boolean);
+        const fresh = clean.filter(
+          (name, index) =>
+            !state.shopping.some((item) => item.name.toLowerCase() === name.toLowerCase()) &&
+            clean.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index,
         );
-        dispatch({ type: 'addToShopping', names });
-        if (state.signedIn && fresh.length > 0) {
-          void api
-            .addShoppingItems(fresh.map((name) => ({ name, quantity: '1 pack', addedFrom: 'recipe' })))
-            .then((res) => {
-              if (res.items.length > 0) {
-                dispatch({
-                  type: 'syncShoppingServerIds',
-                  items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
-                });
-              }
-            })
-            .catch(() => undefined);
+        if (fresh.length === 0) {
+          dispatch({ type: 'toast', message: 'Already in your shop list', tone: 'info' });
+          return;
         }
+        if (!state.signedIn) {
+          dispatch({ type: 'addToShopping', names: fresh });
+          return;
+        }
+        void api
+          .addShoppingItems(fresh.map((name) => ({ name, quantity: '1 pack', addedFrom: 'recipe' })))
+          .then((res) => {
+            if (res.items.length === 0) {
+              dispatch({ type: 'toast', message: 'Already in your shop list', tone: 'info' });
+              return;
+            }
+            dispatch({
+              type: 'mergeShopping',
+              items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
+            });
+            dispatch({ type: 'toast', message: `Added ${res.items.length} to your shop list`, tone: 'success' });
+          })
+          .catch(() => {
+            dispatch({ type: 'addToShopping', names: fresh });
+            dispatch({ type: 'toast', message: 'Saved on this device only — API unreachable', tone: 'info' });
+          });
       },
       addShopItem: (name: string, quantity?: string) => {
         const trimmed = name.trim();
-        const exists = state.shopping.some((item) => item.name.toLowerCase() === trimmed.toLowerCase());
-        dispatch({ type: 'addShopItem', name, quantity });
-        if (state.signedIn && trimmed && !exists) {
-          void api
-            .addShoppingItems([{ name: trimmed, quantity: quantity?.trim() || '1 pack', addedFrom: 'manual' }])
-            .then((res) => {
-              if (res.items.length > 0) {
-                dispatch({
-                  type: 'syncShoppingServerIds',
-                  items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
-                });
-              }
-            })
-            .catch(() => undefined);
+        if (!trimmed) return;
+        const qty = quantity?.trim() || '1 pack';
+        if (state.shopping.some((item) => item.name.toLowerCase() === trimmed.toLowerCase())) {
+          dispatch({ type: 'toast', message: `${trimmed} is already in your shop list`, tone: 'info' });
+          return;
         }
+        if (!state.signedIn) {
+          dispatch({ type: 'addShopItem', name: trimmed, quantity: qty });
+          return;
+        }
+        void api
+          .addShoppingItems([{ name: trimmed, quantity: qty, addedFrom: 'manual' }])
+          .then((res) => {
+            if (res.items.length === 0) {
+              dispatch({ type: 'toast', message: `${trimmed} is already in your shop list`, tone: 'info' });
+              return;
+            }
+            dispatch({
+              type: 'mergeShopping',
+              items: res.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, purchased: i.purchased })),
+            });
+            dispatch({ type: 'toast', message: `Added ${trimmed}`, tone: 'success' });
+          })
+          .catch(() => {
+            dispatch({ type: 'addShopItem', name: trimmed, quantity: qty });
+            dispatch({ type: 'toast', message: 'Saved on this device only — API unreachable', tone: 'info' });
+          });
       },
       togglePurchased: (id: string) => {
         const item = state.shopping.find((i) => i.id === id);
+        const previous = state.shopping;
         dispatch({ type: 'togglePurchased', id });
         if (state.signedIn && item && UUID_RE.test(id)) {
-          void api.patchShoppingItem(id, !item.purchased).catch(() => undefined);
+          void api.patchShoppingItem(id, !item.purchased).catch(() => {
+            dispatch({ type: 'hydrateShopping', items: previous });
+            dispatch({ type: 'toast', message: 'Could not save the shop list — try again', tone: 'info' });
+          });
         }
       },
       markAllPurchased: () => {
+        const previous = state.shopping;
         dispatch({ type: 'markAllPurchased' });
-        if (state.signedIn) void api.markAllShoppingPurchased().catch(() => undefined);
+        if (state.signedIn) {
+          void api.markAllShoppingPurchased().catch(() => {
+            dispatch({ type: 'hydrateShopping', items: previous });
+            dispatch({ type: 'toast', message: 'Could not save the shop list — try again', tone: 'info' });
+          });
+        }
       },
       clearPurchased: () => {
-        markShopEmptyAllowed();
+        const previous = state.shopping;
         dispatch({ type: 'clearPurchased' });
-        if (state.signedIn) void api.clearPurchasedShopping().catch(() => undefined);
+        if (state.signedIn) {
+          void api.clearPurchasedShopping().catch(() => {
+            dispatch({ type: 'hydrateShopping', items: previous });
+            dispatch({ type: 'toast', message: 'Could not clear bought items — try again', tone: 'info' });
+          });
+        }
       },
       removeShopItem: (id: string) => {
-        markShopEmptyAllowed();
+        const previous = state.shopping;
         dispatch({ type: 'removeShopItem', id });
-        if (state.signedIn && UUID_RE.test(id)) void api.removeShoppingItem(id).catch(() => undefined);
+        if (state.signedIn && UUID_RE.test(id)) {
+          void api.removeShoppingItem(id).catch(() => {
+            dispatch({ type: 'hydrateShopping', items: previous });
+            dispatch({ type: 'toast', message: 'Could not remove the item — try again', tone: 'info' });
+          });
+        }
       },
       schedule: (recipeId, day, slot) => {
         dispatch({ type: 'schedule', recipeId, day, slot });
-        if (state.signedIn) {
-          void api
-            .addPlanEntry({
-              recipeId,
-              scheduledDate: dateOffsetISO(day === 'today' ? 0 : 1),
-              mealSlot: slotToServer(slot),
-            })
-            .then((res) => {
-              const serverId = res.entry.id;
-              dispatch({ type: 'syncPlanServerId', day, slot, recipeId, serverId });
-              void api.patchPlanEntry(serverId, 'in_progress').catch(() => undefined);
-            })
-            .catch(() => undefined);
-        }
+        if (!state.signedIn) return;
+        void api
+          .addPlanEntry({
+            recipeId,
+            scheduledDate: dateOffsetISO(day === 'today' ? 0 : 1),
+            mealSlot: slotToServer(slot),
+          })
+          .then((res) => {
+            const serverId = res.entry.id;
+            dispatch({ type: 'syncPlanServerId', day, slot, recipeId, serverId });
+            // 'in_progress' maps to the resume card on the plan screen.
+            void api.patchPlanEntry(serverId, 'in_progress').catch(() => undefined);
+          })
+          .catch(() => {
+            dispatch({ type: 'toast', message: 'Saved on this device only — API unreachable', tone: 'info' });
+          });
       },
       openRecipe: (id: string) => dispatch({ type: 'openRecipe', id }),
       openArticle: (id: string) => dispatch({ type: 'openArticle', id }),

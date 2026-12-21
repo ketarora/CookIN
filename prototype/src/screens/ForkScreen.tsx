@@ -96,9 +96,11 @@ export default function ForkScreen() {
       setError('');
       try {
         const stock = await api.stock();
+        let importedThisCall = false;
         if (stock.items.length === 0) {
           try {
             await api.importPantry();
+            importedThisCall = true;
             setPulledFromHistory(true);
           } catch (err) {
             if (!(err instanceof ApiError && err.status === 428)) throw err;
@@ -108,7 +110,7 @@ export default function ForkScreen() {
           dish: recipe.title,
           ingredients,
           pantry: localPantry,
-          preferPantry: !pulledFromHistory,
+          preferPantry: !importedThisCall,
           cookMinutes: recipe.cookMinutes + recipe.prepMinutes,
           minutesAvailable: mins,
           budgetRupees: budget,

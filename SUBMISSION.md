@@ -16,7 +16,7 @@ Cook In is the AI planning layer for India’s college students that decides *co
 | 2 | `_deck/deck.html` | Extended 14-slide deep-dive appendix. |
 | 3 | `BUSINESS_CASE.md` | The full argument: campus insight, solution, journey and stakeholders, student-cohort model with cannibalisation and sensitivity, risks, and a defined 6-week campus pilot. |
 | 4 | `research/` | Google Form builder (`code.gs`), deploy guide (`DEPLOY-SURVEY.md`), pre-registered protocol (`protocol.md`), execution roadmap (`execution-plan.md`), video script (`VIDEO-SCRIPT.md`), honesty ledger (`honesty.md`), impact model (`model.mjs`) and analysis script (`analyze.mjs`). |
-| 5 | `prototype/` + `server/` | The working product (React 19 + Express/SQLite + Gemini 3 Flash/Vision + live Swiggy MCP OAuth 2.1 PKCE). |
+| 5 | `prototype/` + `server/` + `render.yaml` | The working product (React 19 + Express/SQLite + Gemini 3 Flash/Vision + live Swiggy MCP OAuth 2.1 PKCE), hosted live at `https://cookin-qkvs.onrender.com`. |
 
 ## Run the prototype
 
@@ -41,8 +41,8 @@ node research/analyze.mjs projected-responses.csv projected-diary.csv   # test 6
 ## What is real & verified
 
 - **Swiggy MCP (4 Builders Club Servers · 62 Tools):** dynamic client registration, OAuth 2.1 with PKCE S256, tokens sealed with AES-256-GCM across `/im` (16), `/food` (20), `/dineout` (11), and `/scenes` (15). Tool names resolve dynamically from live `tools/list`, with sanitized session tracing (`GET /swiggy/trace`). Unconnected accounts get HTTP 428 — zero mock transport anywhere in the codebase.
-- **AI & Vision:** Live Gemini powers real-time `cook` vs `order` verdicts across dynamic `15m / 35m / 60m` & budget constraints, plus real fridge-photo ingredient detection (`POST /stock/scan`). Two API keys rotate per request when one hits its free-tier quota, and a model ladder (`gemini-3-flash-preview` → `gemini-flash-lite-latest` → `gemini-3.5-flash-lite`) sits behind it, then cross-provider OpenRouter, then a deterministic heuristic. `GET /health` reports the model that actually answered (`aiModel`) and per-key cooldown, so the AI claim is checkable rather than asserted.
-- **Backend:** Express + zod + `node:sqlite`, JWT with refresh rotation, bcrypt, rate limiting, persistent meal logs (`POST /logs`) backing the monthly receipt.
+- **AI & Vision:** Live Gemini powers real-time `cook` vs `order` verdicts across dynamic `15m / 35m / 60m` & budget constraints, plus real fridge-photo ingredient detection (`POST /stock/scan`). Both local (`127.0.0.1:8787`) and hosted (`https://cookin-qkvs.onrender.com`) APIs verified live `200 OK` on `/stock/scan` (`8` detected ingredients via `gemini-3-flash-preview`), with two rotating keys, a Gemini model ladder, OpenRouter Vision/text failover (`openrouterConfigured: true`), and a deterministic heuristic fallback. `GET /health` reports `aiModel` and per-key cooldown live.
+- **Backend:** Express + zod + `node:sqlite`, JWT with refresh rotation, bcrypt, rate limiting, persistent `/stock`, `/shopping`, `/plan`, and `/logs` backing the monthly receipt.
 - **UI:** 22-scene Cook In design system with micro-interactions, real photo upload scan sheet, empty-state onboarding, and a 9:16 shareable savings card (`ShareCard`).
 - **Demo data:** the receipt on the demo account (₹8,820 / 49 meals / 17.2 kg food / 117.6 kg CO₂) comes from **seeded demo meal logs**, not a real user. CO₂ uses 2.4 kg CO₂e per delivery avoided; food waste uses 0.35 kg per meal.
 

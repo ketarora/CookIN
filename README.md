@@ -112,15 +112,17 @@ Unconnected accounts get `HTTP 428` with an actionable body. `GET /swiggy/trace`
 ## The AI layer
 
 ```jsonc
-// GET /health — the model that actually answered, not the one in the config
+// GET /health — exact live capability map (reported from running server)
 {
   "ok": true,
-  "aiProvider": "gemini",
-  "aiModel": "gemini-flash-lite-latest",
-  "geminiKeys": [
-    { "index": 1, "status": "configured", "nextRetryInSeconds": 0 },
-    { "index": 2, "status": "cooling",    "nextRetryInSeconds": 214 }
-  ]
+  "service": "cookin-api",
+  "ai": "gemini",
+  "aiModel": "gemini-3-flash-preview",
+  "geminiKeys": { "configured": 2, "cooling": 0, "nextRetryInSeconds": 0 },
+  "openrouterConfigured": true,
+  "swiggy": "oauth",
+  "recipes": 6,
+  "version": "1.0.0"
 }
 ```
 
@@ -197,7 +199,7 @@ npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:4321**. A demo account is seeded on first boot, so onboarding, verdict, receipt and monthly log all have data. Deep-link any screen: `#home`, `#fork`, `#cart`, `#receipt`, `#recipe`, `#stocklist`, `#track`.
+Open **http://127.0.0.1:4321** (or the hosted single-service build at **https://cookin-qkvs.onrender.com**). A demo account is seeded on first boot, so onboarding, verdict, receipt and monthly log all have data. Deep-link any screen: `#home`, `#fork`, `#cart`, `#receipt`, `#recipe`, `#stocklist`, `#track`.
 
 <details>
 <summary><b>Environment variables</b></summary>
@@ -226,6 +228,7 @@ All authenticated routes require `Authorization: Bearer <token>`, and every requ
 | Pantry | `GET /stock` · `POST /stock/items` · `PATCH /stock/items/:id` · `DELETE /stock/items/:id` · `POST /stock/scan` |
 | Recipes | `GET /recipes` · `GET /recipes/:id` |
 | Plan | `GET /plan` · `POST /plan/entries` · `PATCH /plan/entries` |
+| Shopping | `GET /shopping` · `POST /shopping/items` · `PATCH /shopping/items/:id` · `POST /shopping/mark-all` · `DELETE /shopping/purchased` · `DELETE /shopping/items/:id` |
 | Logs | `GET /logs` · `POST /logs` |
 | Agent | `POST /agent/decide` · `POST /agent/pantry-import` · `GET /agent/receipt` |
 | Swiggy | `POST /swiggy/connect` · `GET /swiggy/callback` · `GET/DELETE /swiggy/session` · `GET /swiggy/ecosystem` · `GET /swiggy/trace` · `GET /swiggy/addresses` · `GET /swiggy/tools` · `POST /swiggy/search` · `POST /swiggy/bulk-cart` · `POST/GET /swiggy/cart` · `POST /swiggy/checkout` · `POST /swiggy/order-food` · `GET /swiggy/track/:orderId` · `POST /swiggy/restaurants` · `POST /swiggy/dineout` · `POST /swiggy/scenes` · `GET /swiggy/orders` |
@@ -236,14 +239,16 @@ All authenticated routes require `Authorization: Bearer <token>`, and every requ
 
 ```
 prototype/          React 19 + Vite app — 22 screens, one design-token system
+  src/app/          API client · store · pure storeReducer · types · recipe seed
   src/screens/      onboarding · home · verdict · cart · cook mode · receipt · monthly
-  src/components/   sheet, gauge, toast, scan, share card
+  src/components/   sheet · gauge · toast · scan · share card · cart/ channels & modal
   src/styles/       tokens.css is the only place a colour is allowed to be defined
 server/             Express + TypeScript API
-  src/mcp/          OAuth 2.1 PKCE, tool resolution, pacing, cart normalisation, trace
-  src/services/     Gemini client with rotation + ladder · recognition · agent
-  src/routes/       auth · stock · recipes · plan · logs · agent · swiggy
-  test/             smoke tests
+  src/mcp/          OAuth 2.1 PKCE · tool resolution · pacing · cart normalisation · trace · HTML views
+  src/services/     Gemini client with rotation + ladder · OpenRouter fallback · recognition · agent
+  src/routes/       auth · stock · recipes · plan · shopping · logs · agent · swiggy
+  test/             end-to-end API smoke suite
+render.yaml         Single-service Render Blueprint (Node 24 + static build)
 research/           pre-registered protocol, survey form builder, impact model, analysis scripts
 _deck/              5-slide submission PDF, 14-slide appendix, source HTML
 assets/             README banner, architecture & flow diagrams, impact chart, product screenshots
@@ -256,7 +261,7 @@ PRD.md · ARCHITECTURE.md · SCHEMA.md   product and system docs
 
 ```bash
 cd server    && npx tsc --noEmit && npm test     # typecheck + smoke
-cd prototype && npx tsc -b --noEmit && npm run build
+cd prototype && npx tsc --noEmit && npm run build
 node research/model.mjs                           # the impact tables above
 ```
 

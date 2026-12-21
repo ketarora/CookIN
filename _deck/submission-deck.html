@@ -39,13 +39,13 @@
   .card.dark h3,.card.dark strong{color:#fff}
   .card.dark p,.card.dark li{color:rgba(255,255,255,.78)}
   .chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.07em;
-    text-transform:uppercase;background:var(--field);border-radius:99px;padding:4px 9px;color:var(--body)}
+    text-transform:uppercase;background:var(--field);border-radius:99px;padding:4px 9px;color:var(--body);white-space:nowrap;flex:none}
   .chip.hot{background:var(--coral-wash);color:var(--coral-ink)}
   .chip.good{background:rgba(203,242,99,.55);color:var(--lime-ink)}
   .chip.dark{background:rgba(255,255,255,.12);color:var(--lime)}
   .foot{position:absolute;bottom:20px;left:56px;right:56px;display:flex;justify-content:space-between;
-    align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
-  .foot .num{color:var(--ink);font-weight:900}
+    align-items:center;gap:16px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+  .foot .num{color:var(--ink);font-weight:900;white-space:nowrap;flex:none}
   .srcline{font-size:10.5px;color:var(--mute);line-height:1.35}
   .neg{color:var(--coral-ink)} .pos{color:var(--lime-ink)}
 
@@ -339,7 +339,7 @@
     </div>
 
     <div class="foot">
-      <span>22-scene React 19 + Express/SQLite build · Live Gemini 3 Flash &amp; Vision · All 4 Swiggy Builders Club MCP servers wired (/im, /food, /dineout, /scenes)</span>
+      <span>22-scene React 19 + Express/SQLite build · Hosted at <code style="font-size:10px;background:var(--field);padding:2px 5px;border-radius:4px">cookin-qkvs.onrender.com</code> · Live Gemini 3 Flash/Vision &amp; 4 Swiggy MCP servers</span>
       <span class="num">03 / 05</span>
     </div>
   </section>
@@ -439,15 +439,15 @@
       </div>
 
       <div class="card phase">
-        <div class="when">Weeks 5–12 · Measure the Habit</div>
-        <h3>7-Day Instrumented Diary</h3>
-        <span class="chip" style="align-self:flex-start">+1 Analyst · ₹5,400 Stipends</span>
+        <div class="when">Weeks 5–12 · Diary → 2-Campus Pilot</div>
+        <h3>Diary (n = 12) + 500-User Pilot</h3>
+        <span class="chip" style="align-self:flex-start">Diary ₹5.4k · 6-Wk Pilot ₹0.57 L</span>
         <ul>
-          <li>Track 84 student-nights: verdict → basket → meal cooked.</li>
-          <li>Tune Gemini prompts for hostel constraints (kettle/induction).</li>
-          <li>Run <code style="font-size:10.5px">analyze.mjs</code> on raw CSVs &amp; publish pass/fail gate.</li>
+          <li>Track 84 student-nights across the 2 opted-in + 10 PG diary students.</li>
+          <li>Run 6-week pilot across 2 campuses (500 students, 2 campus leads).</li>
+          <li>Audit <code style="font-size:10.5px">analyze.mjs</code> gates before greenlighting full build.</li>
         </ul>
-        <div class="gate">Gate: ≥4/12 cook 3+ days/wk; ≥50% basket accept; ≤90s decision</div>
+        <div class="gate">Gate: ≥50% basket accept · ≥4/12 cook 3+ days · ≤22% Food displaced</div>
       </div>
 
       <div class="card lime phase">
@@ -490,7 +490,7 @@
         <div>
           <div class="eyebrow" style="color:var(--lime)">The Ask to Swiggy Leadership</div>
           <h3 style="font-size:21px;line-height:1.15;margin-top:4px">One surface inside Student Rewards &amp; Instamart — and one quarter to prove the basket.</h3>
-          <p style="margin-top:10px;font-size:12px">Working prototype, live Gemini 3 engine, DCR+PKCE MCP client, and pre-registered research pack are ready to pilot today.</p>
+          <p style="margin-top:10px;font-size:12px">Hosted build (<code style="color:var(--lime);font-size:11px">cookin-qkvs.onrender.com</code>), live Gemini 3 engine, DCR+PKCE MCP client, and pre-registered research pack are ready today.</p>
         </div>
         <div class="ask-cta">Cook in → Plan tonight → Swiggy the gap</div>
       </div>

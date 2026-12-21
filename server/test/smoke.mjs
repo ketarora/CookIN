@@ -140,6 +140,20 @@ test('Cook In API end-to-end smoke test', async () => {
   assert.equal(planList.status, 200);
   assert.ok(planList.body.entries.some((e) => e.id === planId && e.status === 'completed'));
 
+  // Rescheduling the same day and slot replaces the earlier entry instead of duplicating it.
+  const planReschedule = await json('/plan/entries', {
+    method: 'POST',
+    headers: hdr,
+    body: JSON.stringify({ recipeId: 'beetroot-tikki', scheduledDate: today, mealSlot: 'dinner' }),
+  });
+  assert.equal(planReschedule.status, 201);
+  const planAfterReschedule = await json('/plan', { headers: hdr });
+  const dinnerRows = planAfterReschedule.body.entries.filter(
+    (e) => e.scheduled_date === today && e.meal_slot === 'dinner',
+  );
+  assert.equal(dinnerRows.length, 1);
+  assert.equal(dinnerRows[0].id, planReschedule.body.entry.id);
+
   // Privacy deletion cascade removes the test user cleanly
   const del = await json('/auth/me', { method: 'DELETE', headers: hdr });
   assert.equal(del.status, 200);
@@ -162,6 +176,10 @@ test('Auth, validation, ownership and refresh rotation hold', async () => {
   assert.equal(anon.status, 401);
   const anonRecipes = await json('/recipes');
   assert.equal(anonRecipes.status, 401);
+  const anonPlan = await json('/plan');
+  assert.equal(anonPlan.status, 401);
+  const anonShop = await json('/shopping');
+  assert.equal(anonShop.status, 401);
 
   const email = `audit-${Date.now()}@cookin.app`;
   const signup = await json('/auth/signup', {
@@ -249,6 +267,20 @@ test('Auth, validation, ownership and refresh rotation hold', async () => {
   assert.equal(planned.status, 201);
   const entryId = planned.body.entry.id;
 
+  // Shopping and plan bodies are validated before any write.
+  const badShop = await json('/shopping/items', {
+    method: 'POST',
+    headers: hdr2,
+    body: JSON.stringify({ items: [] }),
+  });
+  assert.equal(badShop.status, 400);
+  const badPlan = await json('/plan/entries', {
+    method: 'POST',
+    headers: hdr2,
+    body: JSON.stringify({ recipeId: 'beetroot-tikki', scheduledDate: '20-12-2026', mealSlot: 'dinner' }),
+  });
+  assert.equal(badPlan.status, 400);
+
   const other = await json('/auth/signup', {
     method: 'POST',
     body: JSON.stringify({ email: `other-${Date.now()}@cookin.app`, password: 'cookin-other-password', displayName: 'Other' }),
@@ -267,14 +299,44 @@ test('Auth, validation, ownership and refresh rotation hold', async () => {
   });
   assert.equal(mine.status, 200);
 
-  // A rejected CORS origin is a clean 403; unknown routes return JSON 404.
+  // A rejected CORS origin is a clean 403; unknown API routes return JSON 404 (even behind SPA fallback).
   const cors = await fetch(`${BASE}/health`, { headers: { origin: 'https://evil.example' } });
   assert.equal(cors.status, 403);
-  const unknown = await json('/no-such-route');
+  const unknown = await json('/auth/no-such-route');
   assert.equal(unknown.status, 404);
 
   // Clean up both accounts.
   await json('/auth/me', { method: 'DELETE', headers: hdr2 });
   await json('/auth/me', { method: 'DELETE', headers: otherHdr });
+});
+
+test('Demo starter plan and shop list persist across logins', async () => {
+  const email = `demo-smoke-${Date.now()}@cookin.app`;
+  const password = 'cookin-demo-password';
+  const signup = await json('/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, displayName: 'Demo Student' }),
+  });
+  assert.equal(signup.status, 201);
+  const hdr = { authorization: `Bearer ${signup.body.accessToken}` };
+
+  const seededShop = await json('/shopping', { headers: hdr });
+  assert.equal(seededShop.body.items.length, 2);
+  const seededPlan = await json('/plan', { headers: hdr });
+  assert.equal(seededPlan.body.entries.length, 7);
+
+  // Remove one starter item, then log in again as a new device would.
+  const removedId = seededShop.body.items[0].id;
+  const removed = await json(`/shopping/items/${removedId}`, { method: 'DELETE', headers: hdr });
+  assert.equal(removed.status, 200);
+
+  const login = await json('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+  assert.equal(login.status, 200);
+  const hdr2 = { authorization: `Bearer ${login.body.accessToken}` };
+  const afterLogin = await json('/shopping', { headers: hdr2 });
+  assert.equal(afterLogin.body.items.length, 1);
+  assert.ok(!afterLogin.body.items.some((i) => i.id === removedId));
+
+  await json('/auth/me', { method: 'DELETE', headers: hdr2 });
 });
 

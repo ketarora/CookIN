@@ -108,7 +108,7 @@ export type Action =
   | { type: 'toggleStock'; id: string }
   | { type: 'hydrateStock'; items: StockItem[] }
   | { type: 'hydrateShopping'; items: ShopItem[] }
-  | { type: 'syncShoppingServerIds'; items: ShopItem[] }
+  | { type: 'mergeShopping'; items: ShopItem[] }
   | { type: 'hydratePlan'; entries: PlanEntry[] }
   | { type: 'syncPlanServerId'; day: 'today' | 'tomorrow'; slot: MealSlot; recipeId: string; serverId: string }
   | { type: 'applyScan'; detected?: { name: string; quantity: string; category: string; confidence: number | null }[] }
@@ -206,15 +206,14 @@ export function reducer(state: State, action: Action): State {
       return { ...state, stock: action.items };
     case 'hydrateShopping':
       return { ...state, shopping: action.items };
-    case 'syncShoppingServerIds': {
-      const byName = new Map(action.items.map((item) => [item.name.toLowerCase(), item.id]));
-      return {
-        ...state,
-        shopping: state.shopping.map((item) => {
-          const serverId = byName.get(item.name.toLowerCase());
-          return serverId ? { ...item, id: serverId } : item;
-        }),
-      };
+    case 'mergeShopping': {
+      const merged = [...state.shopping];
+      for (const item of action.items) {
+        const idx = merged.findIndex((s) => s.name.toLowerCase() === item.name.toLowerCase());
+        if (idx >= 0) merged[idx] = item;
+        else merged.push(item);
+      }
+      return { ...state, shopping: merged };
     }
     case 'hydratePlan':
       return { ...state, plan: action.entries };

@@ -1,144 +1,60 @@
-# Cook In — Video Walkthrough Script
+# Cook In — Final Video Walkthrough Script
 
-**Duration target: 2:30 – 3:00 minutes**
-**Format: Screen recording of the prototype running in Chrome, with voiceover**
-
----
-
-## Setup Before Recording
-
-1. Start the server: `cd server && npx tsx src/index.ts`
-2. Start the prototype: `cd prototype && npx vite --host 127.0.0.1 --port 4321`
-3. Open Chrome → `http://127.0.0.1:4321`
-4. Set Chrome to mobile device mode: iPhone 14 Pro (393×852) or similar
-5. Clear localStorage (DevTools → Application → Clear site data) for fresh demo
-6. Screen recorder: OBS Studio or Windows Game Bar (Win+G)
-7. Resolution: 1080p minimum, 60fps preferred
-8. If using OBS, crop to just the mobile viewport — no browser chrome visible
+**Target duration:** 2:30 – 2:45 minutes (tight, no dead air)
+**Target URL:** `https://cookin-qkvs.onrender.com` (or local `http://127.0.0.1:4321`)
 
 ---
 
-## Scene-by-Scene Script
+## Pre-Flight Before Recording (3 Minutes)
 
-### SCENE 1: The Problem (0:00 – 0:20)
-**Screen:** Show the submission deck slide 1 briefly, or a text card
-
-**Voiceover:**
-> "Every day, millions of Swiggy Instamart users order small top-up baskets — a bag of chips, one onion, a packet of Maggi. These orders lose money for Swiggy: contribution margin is still negative at minus 1 percent of gross order value. The problem isn't demand. It's that users open the app without a plan."
-
-### SCENE 2: Splash → Home (0:20 – 0:35)
-**Screen:** App opens, splash → home screen
-
-**Voiceover:**
-> "Cook In is the planning layer. It sits upstream of the grocery order and answers one question: should you cook tonight, or should you order? Watch how it works."
-
-**Actions:**
-1. App loads → splash screen (2 sec)
-2. Home screen appears with greeting
-3. Briefly show the recipe feed
-
-### SCENE 3: Pick a Recipe (0:35 – 0:55)
-**Screen:** Discover → Recipe detail
-
-**Voiceover:**
-> "Isha picks a recipe — tonight it's Paneer Tikka. The app shows full ingredients, nutrition, and cook time. But the real value starts on the next screen."
-
-**Actions:**
-1. Tap "Discover" tab or browse from home
-2. Tap on Paneer Tikka (or the first attractive recipe)
-3. Scroll recipe detail briefly — show ingredients, nutrition panel
-4. Tap "Tonight's Call" button
-
-### SCENE 4: The Verdict — The Core Product (0:55 – 1:35)
-**Screen:** Fork Screen — the agent working, then verdict
-
-**Voiceover (while loading):**
-> "The agent reads Isha's pantry — imported from her actual Instamart order history through Swiggy's MCP API — checks the recipe, and makes a call."
-
-**Voiceover (when verdict appears):**
-> "Cook tonight. 85% confidence. She has 7 of 9 ingredients. Two things missing: paneer and capsicum. The Instamart basket is ₹140. That's the whole decision — made in 3 seconds, backed by real data."
-
-**Voiceover (pointing at tool strip):**
-> "Look at the bottom of the screen. Those are real Swiggy MCP tool calls — search_products returned live SKU prices from Instamart. This is not mock data."
-
-**Actions:**
-1. Watch loading animation (agent checking pantry)
-2. Verdict appears with confidence score
-3. Scroll to show missing ingredients with real prices
-4. Point at the MCP tool strip at the bottom
-5. Tap "Add ₹140 to Instamart"
-
-### SCENE 5: The Basket (1:35 – 1:55)
-**Screen:** Cart screen with real SKUs
-
-**Voiceover:**
-> "The basket is built from real Instamart SKUs — brand names, unit sizes, actual prices. The bill shows delivery fee, handling, and savings. One tap to place the order."
-
-**Actions:**
-1. Cart screen shows items with real brand names
-2. Show the bill breakdown
-3. Tap "Place order"
-4. Order confirmation appears with order ID and ETA
-
-### SCENE 6: Cook Mode (1:55 – 2:10)
-**Screen:** Cook mode → Cooked screen
-
-**Voiceover:**
-> "When the ingredients arrive, Isha enters cook mode — step-by-step instructions, hands-free. When she finishes, the meal is logged."
-
-**Actions:**
-1. Tap "Start cooking" from order confirmation
-2. Show 2-3 cook mode steps (swipe through quickly)
-3. Tap "Finish Recipe"
-4. Cooked celebration screen
-
-### SCENE 7: The Receipt (2:10 – 2:30)
-**Screen:** Monthly receipt / Track screen
-
-**Voiceover:**
-> "At the end of the month, Isha sees her receipt: meals cooked, rupees saved, deliveries avoided. This is the habit loop — the proof that planning paid off. And every missed plan? That's still a Swiggy order. Both outcomes are Swiggy transactions."
-
-**Actions:**
-1. Navigate to Track → Monthly view
-2. Show the receipt with stats
-3. Show the calendar heatmap
-
-### SCENE 8: Close (2:30 – 2:50)
-**Screen:** Back to home or show the Connect Swiggy screen
-
-**Voiceover:**
-> "Cook In connects to Swiggy through real OAuth 2.1 with PKCE — dynamic client registration, AES-256 encrypted tokens, live tool discovery. No mock transport, no fake data. This is a working product that talks to real Swiggy infrastructure. Give us one surface in Instamart and one quarter to prove the basket."
-
-**Actions:**
-1. If Swiggy is connected, show the connection status
-2. If not, briefly show the Connect Swiggy screen
-3. End on the home screen
+1. Wake Render once: open `https://cookin-qkvs.onrender.com/health` in another tab (~40s on cold start) and confirm `"ai": "gemini"` and `"openrouterConfigured": true`.
+2. Open `https://cookin-qkvs.onrender.com` in Chrome **393 × 852 (or default desktop centered 390×844 phone canvas)** and press `Ctrl + Shift + R` so the latest build is active.
+3. Have a Swiggy test account ready (or clear site data cleanly if showcasing onboarding).
+4. Optional backup: open `_deck/Cook-In-Submission-5-Slides.pdf` Slide 1 in a tab if you want a 10s visual intro card.
 
 ---
 
-## Recording Tips
+## Shot-by-Shot Script
 
-1. **Practice the flow 3 times** before recording. Muscle memory matters.
-2. **Keep mouse movements slow and deliberate** — judges watch at 1x speed
-3. **Pause 1-2 seconds on each important screen** so it registers
-4. **Don't rush the verdict screen** — that's the money shot. Let it breathe.
-5. **Record audio separately** if possible — it's cleaner than live narration
-6. **If the AI takes >5 seconds to respond**, edit the video to trim the wait
-7. **Show the MCP tool strip** prominently — this is your competitive moat
-8. **End strong** — the closing line should feel like a pitch, not a fade-out
+### 0:00 – 0:20 · Hook & Campus Insight (Slide 1 or `#carousel`)
+**On screen:** Onboarding slides (`Pantry first` → `One decision at 6 pm` → `4 Swiggy MCP servers`) or Slide 1.
 
-## Alternative: If Swiggy OTP is not completed
-If the live OAuth handshake isn't done:
-1. Record the flow normally — it still works with the heuristic agent
-2. Add a text overlay: "OAuth handshake demonstrated separately — see deck for trace"
-3. Show the Connect Swiggy button briefly to prove it exists
-4. Focus on the AI verdict, basket pricing, and cooking flow instead
+**Say:**
+> "Students don’t skip cooking because they lack recipes — in our 28-student campus survey, 82.6% ran into a cook-vs-order failure this past week, and 88% only have a mess or a kettle. They lack one honest 6 PM decision that respects their time, their budget, and what’s already in the room."
 
-## Thumbnail
-Take a screenshot of the Fork Screen showing the verdict card with the confidence ring and the MCP tool strip visible. This is your video thumbnail.
+### 0:20 – 0:50 · Pantry Scan via Live Gemini Vision (`#home` → `#stocklist`)
+**On screen:** Tap **Your stock** → camera icon → **Scan sample shelf with AI** (or upload a fridge photo) → wait 2s → **Review detected items in stocklist**.
 
-## Upload
-- YouTube (unlisted) or Google Drive (anyone with link)
-- Title: "Cook In — Prototype Walkthrough | Swiggy Food for Thought 2.0"
-- Include the prototype run instructions in the description
+**Say:**
+> "Instead of typing 20 ingredients, Cook In populates your kitchen either from Swiggy Instamart order history (`get_orders`) or a 3-second fridge photo sent live to Gemini Vision. Anything under 55% confidence stays unchecked so the student stays in control."
 
+### 0:50 – 1:35 · The Core Moment: Tonight's Call + `<₹100 Gap Cap` (`#fork`)
+**On screen:** Open **Beetroot tikki** → **Tonight's call** (`#fork`).
+1. First leave `35m std` · `₹200` selected: show the live AI **Cook** verdict, `Why this verdict?` trace, missing items list, and the lime **`Under ₹100 gap cap`** indicator.
+2. Then tap **`15m rushed`**: watch the verdict **flip live to Order tonight**.
+3. Switch back to `35m std` and tap **Shop on Instamart**.
+
+**Say:**
+> "Here’s Tonight’s Call on Beetroot tikki. At 35 minutes and ₹200, Gemini weighs pantry coverage and recommends cooking, pricing only the missing grams against Swiggy. Notice the lime `<₹100 gap cap` badge — in our fieldwork, blind 1-tap checkout only got 6.3% adoption because students fear delivery fees; under ₹100 transparent gap baskets, acceptance jumped 6× to 37.5%. And when tonight is actually 15 minutes rushed? One tap flips the verdict to Order instead, routing directly to Swiggy Food so neither outcome hurts Swiggy’s P&L."
+
+### 1:35 – 2:05 · Live 4-Server Swiggy MCP Hub (`#cart` + `#profile`)
+**On screen:** Show `#cart` (`Instamart` / `Swiggy Food` / `Dineout` tabs, transparent fee bill, review sheet — never silent 1-tap checkout). If OTP-connected, show the live cart & `update_cart` trace; if disconnected, point cleanly at **Connect Swiggy (OTP)** + `/profile` showing all 4 Builders Club servers (`62 tools`).
+
+**Say:**
+> "Both cook and order land in Swiggy’s real ecosystem: 4 Builders Club MCP servers — Instamart, Food, Dineout, and Scenes — 62 tools discovered live over OAuth 2.1 with PKCE S256 and zero mock transport. Unconnected sessions get a clean connect prompt; connected accounts resolve real dark-store SKUs and require explicit bill confirmation before ordering."
+
+### 2:05 – 2:35 · Closed Habit Loop & Closing Ask (`#cook` → `#track` / `#monthly` → `#receipt`)
+**On screen:** Flash Cook Mode (`#cook`) → Monthly Calendar (`#monthly`) → **Monthly Receipt** (`#receipt`) & **Share your month** 9:16 card.
+
+**Say:**
+> "Step-by-step cook mode logs finished meals to SQLite, updating the monthly streak calendar and receipt — showing rupees kept and deliveries avoided, turning cooking into verifiable habit proof inside Student Rewards. Built live at `cookin-qkvs.onrender.com`. Give us one surface in Instamart and one quarter to prove the basket."
+
+---
+
+## Pre-Submission Final Checklist (Tonight / Morning of Dec 22)
+
+1. Push / deploy latest commits → wake `https://cookin-qkvs.onrender.com/health` (`"ai": "gemini"`, `"openrouterConfigured": true`).
+2. Complete one OTP session on `#fork` / `#cart` (with a serviceable Instamart PIN in Swiggy app) + export screenshots / video.
+3. Add 15–30 PG/shared-flat student survey rows (`responses.csv`) + quick diary check-in (`diary.csv`), then run `node research/analyze.mjs`.
+4. Confirm `_deck/Cook-In-Submission-5-Slides.pdf` is ≤ 5 slides and opens cleanly.
+5. Keep GitHub repository **private** until Swiggy approves public sharing; submit the **unlisted** video link + 5-slide PDF on the FFT 2.0 form.

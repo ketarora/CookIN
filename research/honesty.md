@@ -10,7 +10,7 @@ This document explicitly separates **what is engineered and verified today** fro
 |---|---|---|
 | **Swiggy MCP Auth Handshake** | ✅ Implemented & standards-compliant | `server/src/mcp/oauth.ts` — Dynamic Client Registration (`POST /auth/register`), OAuth 2.1 + PKCE `S256`, AES-256-GCM encrypted tokens at rest. |
 | **Dynamic MCP Tool Discovery** | ✅ Implemented | `server/src/mcp/resolve.ts` — Runtime `tools/list` resolution across `/im` and `/food`, zero mock transport (`HTTP 428` when unconnected). |
-| **Live AI Decision & Vision Stack** | ✅ Verified `200 OK` | `server/src/services/ai.ts` — Verified live against `gemini-3-flash-preview` and `gemini-flash-lite-latest`, with automatic failover to OpenRouter (`openrouter/free`, `nvidia/nemotron-3.5-super-vl:free`) and deterministic heuristic fallback. |
+| **Live AI Decision & Vision Stack** | ✅ Verified `200 OK` (Local + Render) | `server/src/services/ai.ts` — Verified live `200 OK` on both local and `https://cookin-qkvs.onrender.com` (`/stock/scan` detected `8` ingredients via `gemini-3-flash-preview`, `/agent/decide` `200 OK`, `openrouterConfigured: true`, `geminiKeys: { configured: 2 }`). |
 | **End-to-End Prototype App** | ✅ Builds & runs cleanly | `prototype/` (22 React 19 scenes, constraint controls, Vision fridge scan sheet, animated monthly receipt + 9:16 share card) backed by Express + SQLite (`server/`). |
 | **Reproducible Economics Model** | ✅ Audited & reproducible | `research/model.mjs` + `BUSINESS_CASE.md` — Cites Swiggy FY25–26 Annual Report & Q2 FY27 Shareholder Letter verbatim. |
 | **Pre-Registered Research Pack** | ✅ Locked & automated | `research/survey.md`, `research/protocol.md`, `research/DEPLOY-SURVEY.md`, `research/analyze.mjs`. |

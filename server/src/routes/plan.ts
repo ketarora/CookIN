@@ -41,6 +41,9 @@ router.post(
     const { id: userId } = (req as AuthedRequest).user;
     const body = parseBody(entrySchema, req.body);
     const id = randomUUID();
+    // One meal per slot per day: rescheduling replaces the earlier choice.
+    db.prepare('DELETE FROM meal_plan_entries WHERE user_id = ? AND scheduled_date = ? AND meal_slot = ?')
+      .run(userId, body.scheduledDate, body.mealSlot);
     db.prepare(
       'INSERT INTO meal_plan_entries (id,user_id,recipe_id,scheduled_date,meal_slot,status,created_at) VALUES (?,?,?,?,?,?,?)',
     ).run(id, userId, body.recipeId, body.scheduledDate, body.mealSlot, 'pending', new Date().toISOString());

@@ -8,6 +8,7 @@ import { issueTokens, requireAuth, revokeAllForUser, rotateRefreshToken, type Au
 import { rateLimit } from '../lib/rateLimit';
 import { config } from '../config';
 import { seedDemoHistory } from '../seed/demoHistory';
+import { seedStarterPlanAndShopping } from '../seed/demoStarter';
 
 /** Only prototype demo accounts get seeded history; real signups start empty. */
 export function isDemoAccount(email: string): boolean {
@@ -42,8 +43,11 @@ router.post(
       'INSERT INTO users (id,email,password_hash,display_name,segment,created_at) VALUES (?,?,?,?,?,?)',
     ).run(id, email, hash, body.displayName, body.segment, new Date().toISOString());
 
-    // Demo accounts only: a populated history makes the receipt/track screens reviewable.
-    if (config.SEED_DEMO_HISTORY && isDemoAccount(email)) seedDemoHistory(id);
+    // Demo accounts only: starter rows make the plan, shop list and receipt reviewable.
+    if (isDemoAccount(email)) {
+      seedStarterPlanAndShopping(id);
+      if (config.SEED_DEMO_HISTORY) seedDemoHistory(id);
+    }
 
     const user = { id, email, displayName: body.displayName, segment: body.segment };
     res.status(201).json({ user, ...issueTokens(user) });
