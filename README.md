@@ -179,6 +179,8 @@ This section exists because a prototype that overclaims is worse than a smaller 
 | Gemini cook-vs-order verdict, including a live 95%-confidence run | **Live** — `aiModel` reported in `/health` |
 | Receipt screen (₹8,820 / 49 meals / 17.2 kg / 117.6 kg CO₂) | **Demo data** — seeded meal logs on the demo account. CO₂ uses 2.4 kg CO₂e per delivery avoided; food waste uses 0.35 kg per meal |
 | `update_cart` → `checkout` | **Blocked by Swiggy**, not by code: every saved address on the test account is outside an Instamart zone. The UI says so and keeps prices real |
+| Cook Mode voice narration (`"Next" / "Back" / "Repeat"` + `Auto` advance) | **Live** — Web Speech synthesis + `SpeechRecognition` with manual fallback |
+| SQLite persistence across reloads (`/stock`, `/shopping`, `/plan`, `/logs`) | **Live** — validated `3/3` locally & on Render (`cookin-qkvs.onrender.com`); demo starter seeded at signup |
 | Campus survey (`n = 28`, Dec 3–18) | **Real primary data (`synthetic: false`)** — `n = 25` hostel/PG (`3` family-home excluded; PII redacted in `research/responses.csv`). **PASS** on H3 (`4/5` weekly intent); honest misses on H1 (`47.8%` `2+/wk`), H2 (`₹450` median spend across mess hostelers), & H4 blind 1-tap (`6.3%` → `37.5%` under `<₹100` cap). Run `node research/analyze.mjs` |
 | 7-day instrumented diary (`n = 12`) | **Pending fieldwork** — `2` leads opted in; `diary` marked `pending_fieldwork` in `findings.json` |
 
@@ -247,9 +249,10 @@ server/             Express + TypeScript API
   src/mcp/          OAuth 2.1 PKCE · tool resolution · pacing · cart normalisation · trace · HTML views
   src/services/     Gemini client with rotation + ladder · OpenRouter fallback · recognition · agent
   src/routes/       auth · stock · recipes · plan · shopping · logs · agent · swiggy
-  test/             end-to-end API smoke suite
+  src/seed/         recipes · demo meal history · demo starter plan & shopping list
+  test/             end-to-end API smoke suite (3 tests)
 render.yaml         Single-service Render Blueprint (Node 24 + static build)
-research/           pre-registered protocol, survey form builder, impact model, analysis scripts
+research/           pre-registered protocol, n = 28 survey CSV, impact model, analysis scripts
 _deck/              5-slide submission PDF, 14-slide appendix, source HTML
 assets/             README banner, architecture & flow diagrams, impact chart, product screenshots
 PRD.md · ARCHITECTURE.md · SCHEMA.md   product and system docs
@@ -260,11 +263,10 @@ PRD.md · ARCHITECTURE.md · SCHEMA.md   product and system docs
 ## Checks
 
 ```bash
-cd server    && npx tsc --noEmit && npm test     # typecheck + smoke
+cd server    && npx tsc --noEmit && npm test     # typecheck + smoke (3/3)
 cd prototype && npx tsc --noEmit && npm run build
 node research/model.mjs                           # the impact tables above
+node research/analyze.mjs                         # survey metrics -> research/findings.json
 ```
-
----
 
 
