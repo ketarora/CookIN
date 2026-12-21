@@ -131,9 +131,11 @@ export default function ForkScreen() {
   const connectSwiggy = async () => {
     setConnecting(true);
     try {
-      notify('Checking Swiggy connection…', 'info');
+      notify('Approve access in the Swiggy tab', 'info');
       const connected = await connectSwiggyFlow((url, popupOpened, meta) => {
-        if (meta && !meta.whitelisted) return;
+        if (meta && !meta.whitelisted) {
+          notify('If Swiggy asks to allowlist this URL, test locally on http://127.0.0.1:4321', 'info');
+        }
         if (!popupOpened) {
           notify('Allow popups or link Swiggy inside Instamart basket', 'info');
           window.open(url, '_blank', 'noopener');

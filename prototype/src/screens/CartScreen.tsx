@@ -133,13 +133,12 @@ export default function CartScreen() {
     setAuthUrl(null);
     setWhitelistNotice(null);
     try {
-      notify('Checking Swiggy connection…', 'info');
+      notify('Approve access in the Swiggy tab', 'info');
       const connected = await connectSwiggyFlow((url, popupOpened, meta) => {
+        setAuthUrl(url);
         if (meta && !meta.whitelisted) {
           setWhitelistNotice({ redirectUri: meta.redirectUri, buildersAccessUrl: meta.buildersAccessUrl });
-          return;
         }
-        setAuthUrl(url);
         if (!popupOpened) {
           notify('Tap "Open Swiggy approval" below to continue', 'info');
         }

@@ -351,8 +351,8 @@ export type ConnectSwiggyMeta = {
 
 /**
  * Opens Swiggy's approval page and resolves true once the server reports a session.
- * Checks Swiggy's redirect-URI whitelist first so unapproved hosted domains show
- * Builders Club guidance instead of flashing Swiggy's dead-end error tab.
+ * Never blocks navigation to mcp.swiggy.com; also passes allowlist metadata so
+ * screens can display helpful Builders Club / localhost guidance if Swiggy rejects.
  */
 export async function connectSwiggyFlow(
   onUrl?: (url: string, popupOpened: boolean, meta?: ConnectSwiggyMeta) => void,
@@ -364,20 +364,6 @@ export async function connectSwiggyFlow(
   } catch (err) {
     if (popup && !popup.closed) popup.close();
     throw err;
-  }
-
-  const whitelisted = info.whitelisted !== false;
-  if (!whitelisted) {
-    if (popup && !popup.closed) popup.close();
-    onUrl?.(info.url, false, {
-      whitelisted: false,
-      redirectUri: info.redirectUri,
-      buildersAccessUrl: info.buildersAccessUrl,
-    });
-    throw new ApiError(
-      403,
-      `Hosted callback (${info.redirectUri ?? 'this URL'}) is not allowlisted by Swiggy yet. Run locally on http://127.0.0.1:4321 for live OTP or request access on Swiggy Builders Club.`,
-    );
   }
 
   let popupOpened = false;
@@ -395,7 +381,7 @@ export async function connectSwiggyFlow(
     popupOpened = Boolean(window.open(info.url, '_blank', 'noopener'));
   }
   onUrl?.(info.url, popupOpened, {
-    whitelisted: true,
+    whitelisted: info.whitelisted !== false,
     redirectUri: info.redirectUri,
     buildersAccessUrl: info.buildersAccessUrl,
   });

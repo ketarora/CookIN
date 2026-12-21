@@ -76,7 +76,7 @@ export default function ProfileScreen() {
     }
     setConnecting(true);
     try {
-      notify('Checking Swiggy connection…', 'info');
+      notify('Approve access in Swiggy tab', 'info');
       const ok = await connectSwiggyFlow();
       if (ok) {
         notify('Swiggy MCP connected across all 4 servers', 'success');

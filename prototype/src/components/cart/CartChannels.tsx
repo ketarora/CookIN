@@ -64,42 +64,6 @@ function ConnectSwiggyCard({
   whitelistNotice?: WhitelistNotice | null;
   onConnect: () => void;
 }) {
-  if (whitelistNotice) {
-    return (
-      <div className="agent__connect" role="status">
-        <p className="h3">Hosted domain awaiting Swiggy allowlist</p>
-        <p className="small">
-          Swiggy MCP enables live sign-in on localhost (<code>http://127.0.0.1:4321</code>) immediately, while hosted
-          HTTPS callbacks{whitelistNotice.redirectUri ? ` (${whitelistNotice.redirectUri})` : ''} require Builders Club
-          whitelisting.
-        </p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <a
-            href={whitelistNotice.buildersAccessUrl ?? 'https://mcp.swiggy.com/builders/access/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--primary btn--sm"
-            style={{ textDecoration: 'none' }}
-          >
-            Request allowlist ↗
-          </a>
-          <a
-            href={externalHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--secondary btn--sm"
-            style={{ textDecoration: 'none' }}
-          >
-            {externalLabel}
-          </a>
-          <Btn size="sm" variant="secondary" onClick={onConnect} disabled={connecting}>
-            {connecting ? 'Checking…' : 'Check again'}
-          </Btn>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="agent__connect">
       <p className="h3">{heading}</p>
@@ -130,6 +94,20 @@ function ConnectSwiggyCard({
           </a>
         )}
       </div>
+      {whitelistNotice ? (
+        <p className="micro" style={{ marginTop: 8 }}>
+          If Swiggy says this hosted domain isn&apos;t whitelisted yet, use{' '}
+          <code>http://127.0.0.1:4321</code> locally or{' '}
+          <a
+            href={whitelistNotice.buildersAccessUrl ?? 'https://mcp.swiggy.com/builders/access/'}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            request Builders Club allowlist ↗
+          </a>
+          .
+        </p>
+      ) : null}
     </div>
   );
 }
