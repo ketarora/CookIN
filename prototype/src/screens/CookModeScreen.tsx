@@ -1,30 +1,182 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../app/store';
 import { recipeById } from '../app/data';
 import Btn from '../components/Btn';
 import Icon from '../components/Icon';
 
-/** Cook mode — one step at a time, optional audio, offline-safe by design. */
+type SpeechRecInstance = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+type SpeechRecCtor = new () => SpeechRecInstance;
+
+function getSpeechRecognition(): SpeechRecCtor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechRecCtor;
+    webkitSpeechRecognition?: SpeechRecCtor;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+/** Cook mode — step-by-step guidance with hands-free narration, voice commands, and auto-advance. */
 export default function CookModeScreen() {
   const { state, back, setStep, finishCooking } = useApp();
   const [audio, setAudio] = useState(false);
+  const [autoNext, setAutoNext] = useState(false);
+  const [speakTick, setSpeakTick] = useState(0);
+  const [voiceState, setVoiceState] = useState<'idle' | 'speaking' | 'listening' | 'advancing' | 'denied'>('idle');
+
   const recipe = recipeById(state.activeRecipeId);
   const total = recipe.steps.length;
   const index = Math.min(Math.max(state.cookStep, 1), total);
   const step = recipe.steps[index - 1];
   const isLast = index === total;
   const speechOk = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const voiceOk = getSpeechRecognition() !== null;
 
-  // Hands-free cooking: narrate the current step when the toggle is on.
+  const actionsRef = useRef({ index, isLast, setStep, finishCooking });
+  actionsRef.current = { index, isLast, setStep, finishCooking };
+
+  // Narrates the current step, then either auto-advances or listens for "next / back / repeat".
   useEffect(() => {
-    if (!audio || !speechOk) return;
-    const utterance = new SpeechSynthesisUtterance(`${step.title}. ${step.body.join('. ')}`);
+    if (!audio || !speechOk) {
+      setVoiceState('idle');
+      return;
+    }
+
+    let cancelled = false;
+    let timer: number | undefined;
+    let rec: SpeechRecInstance | null = null;
+
+    const stopRec = () => {
+      if (!rec) return;
+      try {
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        rec.stop();
+      } catch {
+        /* ignore stop race */
+      }
+      rec = null;
+    };
+
+    const startListening = () => {
+      const Ctor = getSpeechRecognition();
+      if (!Ctor || cancelled) {
+        if (!cancelled) setVoiceState('idle');
+        return;
+      }
+      stopRec();
+      try {
+        rec = new Ctor();
+        rec.lang = 'en-IN';
+        rec.interimResults = false;
+        rec.continuous = false;
+        setVoiceState('listening');
+
+        rec.onresult = (ev) => {
+          const text = ev.results?.[0]?.[0]?.transcript ?? '';
+          const cur = actionsRef.current;
+          if (/\b(next|forward|continue|aage|agla)\b/i.test(text)) {
+            stopRec();
+            if (cur.isLast) cur.finishCooking();
+            else cur.setStep(cur.index + 1);
+            return;
+          }
+          if (/\b(back|previous|prev|peeche|pichla)\b/i.test(text)) {
+            stopRec();
+            if (cur.index > 1) cur.setStep(cur.index - 1);
+            return;
+          }
+          if (/\b(repeat|again|replay|dobara)\b/i.test(text)) {
+            stopRec();
+            setSpeakTick((t) => t + 1);
+            return;
+          }
+          if (/\b(finish|done|complete)\b/i.test(text) && cur.isLast) {
+            stopRec();
+            cur.finishCooking();
+          }
+        };
+
+        rec.onerror = (ev) => {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            setVoiceState('denied');
+            stopRec();
+          }
+        };
+
+        rec.onend = () => {
+          if (!cancelled && rec) {
+            timer = window.setTimeout(() => {
+              if (!cancelled) startListening();
+            }, 250);
+          }
+        };
+
+        rec.start();
+      } catch {
+        setVoiceState('idle');
+      }
+    };
+
+    window.speechSynthesis.cancel();
+    setVoiceState('speaking');
+    const utterance = new SpeechSynthesisUtterance(`Step ${index}. ${step.title}. ${step.body.join('. ')}`);
     utterance.lang = 'en-IN';
     utterance.rate = 0.95;
-    window.speechSynthesis.cancel();
+
+    utterance.onend = () => {
+      if (cancelled) return;
+      if (autoNext) {
+        if (!actionsRef.current.isLast) {
+          setVoiceState('advancing');
+          timer = window.setTimeout(() => {
+            if (!cancelled) actionsRef.current.setStep(actionsRef.current.index + 1);
+          }, 2500);
+        } else {
+          setVoiceState('idle');
+        }
+        return;
+      }
+      if (voiceOk) startListening();
+      else setVoiceState('idle');
+    };
+
     window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [audio, speechOk, step]);
+
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+      window.speechSynthesis.cancel();
+      stopRec();
+    };
+  }, [audio, autoNext, speakTick, speechOk, voiceOk, index, step]);
+
+  const audioHint = !speechOk
+    ? 'Audio unavailable in this browser'
+    : !audio
+      ? voiceOk
+        ? 'Audio · say "Next" when hands are busy'
+        : 'Read steps aloud'
+      : voiceState === 'advancing'
+        ? 'Next step in 2s…'
+        : voiceState === 'listening'
+          ? 'Say "Next", "Back", or "Repeat"'
+          : voiceState === 'denied'
+            ? 'Mic off — use Auto or tap Next'
+            : autoNext
+              ? 'Auto-advancing after read'
+              : 'Reading step…';
 
   return (
     <div className="scene scene--push">
@@ -72,13 +224,28 @@ export default function CookModeScreen() {
           >
             <span className="toggle__knob" />
           </button>
-          <span className="micro cook__audio-hint">
-            {!speechOk
-              ? 'Audio narration is not supported in this browser'
-              : audio
-                ? 'Reading the step aloud'
-                : 'Hands-free narration'}
-          </span>
+          <span className="micro cook__audio-hint">{audioHint}</span>
+          {audio ? (
+            <>
+              <button
+                type="button"
+                className="cook__chip"
+                onClick={() => setSpeakTick((t) => t + 1)}
+              >
+                Repeat
+              </button>
+              {!isLast ? (
+                <button
+                  type="button"
+                  className={`cook__chip ${autoNext ? 'is-on' : ''}`.trim()}
+                  aria-pressed={autoNext}
+                  onClick={() => setAutoNext((v) => !v)}
+                >
+                  Auto
+                </button>
+              ) : null}
+            </>
+          ) : null}
         </div>
 
         <ol className="cook__steps pad">
@@ -92,14 +259,13 @@ export default function CookModeScreen() {
 
         {recipe.proTip && isLast ? (
           <div className="protip pad">
-            <span className="protip__label">PRO TIP</span>
+            <span className="protip__label">Tip</span>
             <p className="protip__text">{recipe.proTip}</p>
           </div>
         ) : null}
 
         <p className="micro cook__offline pad">
-          <Icon name="check" size={11} strokeWidth={3} /> This step works offline — everything is already on
-          your phone.
+          <Icon name="check" size={11} strokeWidth={3} /> Available offline
         </p>
       </div>
 
